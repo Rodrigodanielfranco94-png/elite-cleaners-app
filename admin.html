@@ -1896,11 +1896,76 @@ function formatAMPM(hora24) {
 function limpiarTelefonoSMS(telefono) {
   return (telefono || "").replace(/\D/g, "");
 }
+function eliteCopiarTextoSMS(texto) {
+  const value = String(texto || "");
+  if (navigator.clipboard && window.isSecureContext) {
+    return navigator.clipboard.writeText(value).catch(() => {
+      const ta = document.createElement("textarea");
+      ta.value = value; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove();
+    });
+  }
+  const ta = document.createElement("textarea");
+  ta.value = value; ta.style.position = "fixed"; ta.style.opacity = "0";
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand("copy"); } catch (_) {}
+  ta.remove();
+  return Promise.resolve();
+}
+function eliteSMSModalPC(numero, mensaje) {
+  let modal = document.getElementById("elite-sms-pc-modal");
+  if (!modal) {
+    modal = document.createElement("div");
+    modal.id = "elite-sms-pc-modal";
+    modal.style.cssText = "position:fixed;inset:0;z-index:99999999;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:18px;box-sizing:border-box";
+    modal.innerHTML = `
+      <div style="width:min(620px,96vw);max-height:90vh;overflow:auto;background:#111827;border:1px solid #3b82f6;border-radius:18px;padding:20px;color:#fff;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;box-shadow:0 20px 60px rgba(0,0,0,.55)">
+        <h3 style="margin:0 0 14px;color:#60a5fa">Enviar contrato desde la PC</h3>
+        <div style="font-size:12px;color:#94a3b8;margin-bottom:6px">NÚMERO DEL CLIENTE</div>
+        <div id="elite-sms-pc-number" style="background:#020617;border:1px solid #334155;border-radius:10px;padding:12px;font-size:17px;font-weight:700;word-break:break-all"></div>
+        <button id="elite-sms-copy-number" style="width:100%;margin:9px 0 16px;padding:12px;border:0;border-radius:10px;background:#2563eb;color:white;font-weight:800">COPIAR NÚMERO</button>
+        <div style="font-size:12px;color:#94a3b8;margin-bottom:6px">MENSAJE DEL CONTRATO</div>
+        <textarea id="elite-sms-pc-message" readonly style="width:100%;height:190px;box-sizing:border-box;background:#020617;color:white;border:1px solid #334155;border-radius:10px;padding:12px;resize:vertical"></textarea>
+        <button id="elite-sms-copy-message" style="width:100%;margin:9px 0;padding:12px;border:0;border-radius:10px;background:#16a34a;color:white;font-weight:800">COPIAR MENSAJE</button>
+        <button id="elite-sms-open-link" style="width:100%;margin:9px 0;padding:12px;border:0;border-radius:10px;background:#0ea5e9;color:white;font-weight:800">ABRIR ENLACE MÓVIL</button>
+        <button id="elite-sms-close" style="width:100%;margin-top:9px;padding:12px;border:1px solid #475569;border-radius:10px;background:#1e293b;color:white;font-weight:800">CERRAR</button>
+        <p style="margin:14px 0 0;color:#94a3b8;font-size:12px;line-height:1.45">Enlace Móvil con iPhone no está aceptando desde el navegador el número y el texto prellenados. Esta ventana conserva ambos datos para que puedas pegarlos sin perder el contrato.</p>
+      </div>`;
+    document.body.appendChild(modal);
+  }
+  modal.style.display = "flex";
+  document.getElementById("elite-sms-pc-number").textContent = numero;
+  document.getElementById("elite-sms-pc-message").value = mensaje;
+  document.getElementById("elite-sms-copy-number").onclick = () => eliteCopiarTextoSMS(numero).then(() => alert("Número copiado ✅"));
+  document.getElementById("elite-sms-copy-message").onclick = () => eliteCopiarTextoSMS(mensaje).then(() => alert("Mensaje copiado ✅"));
+  document.getElementById("elite-sms-open-link").onclick = () => { window.location.href = "sms:"; };
+  document.getElementById("elite-sms-close").onclick = () => { modal.style.display = "none"; };
+}
+function eliteBase64UrlUtf8(texto) {
+  const bytes = new TextEncoder().encode(String(texto || ""));
+  let binary = "";
+  bytes.forEach(b => binary += String.fromCharCode(b));
+  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+}
 function abrirSMS(telefono, mensaje = "") {
   const numero = limpiarTelefonoSMS(telefono);
   if (!numero) return alert("El cliente no tiene un teléfono registrado.");
-  const body = encodeURIComponent(mensaje || "");
-  window.location.href = body ? "sms:".concat(numero, "&body=").concat(body) : "sms:".concat(numero);
+  const esAppleMovil = /iPhone|iPad|iPod/i.test(navigator.userAgent || "");
+  let numeroSMS = numero;
+  if (numero.length === 10) numeroSMS = "+1" + numero;
+  else if (numero.length === 11 && numero.startsWith("1")) numeroSMS = "+" + numero;
+  else if (String(telefono || "").trim().startsWith("+")) numeroSMS = "+" + numero;
+
+  if (esAppleMovil) {
+    const body = encodeURIComponent(mensaje || "");
+    window.location.href = body ? "sms:" + numeroSMS + "&body=" + body : "sms:" + numeroSMS;
+    return;
+  }
+
+  // Windows: entrega número + mensaje al Elite SMS Bridge instalado localmente.
+  const bridgeUrl = "elite-sms-v6://send?phone=" + encodeURIComponent(numeroSMS) +
+    "&body64=" + encodeURIComponent(eliteBase64UrlUtf8(mensaje || ""));
+  window.location.href = bridgeUrl;
 }
 function cambiarVista(v) {
   vistaActual = v;
@@ -2678,10 +2743,24 @@ async function asignarTrabajo() {
     }
     let avisoRepeticion = "";
     try {
-      await sincronizarRepeticionesServicio(data, data.repetir, editIdReal || data.id);
+      if (editId) {
+        // v9.0.57: una edición manual de UNA cita no debe reconstruir ni mover la serie completa.
+        await db.collection("servicios").doc(String(editIdReal || data.id)).set({
+          edicion_manual_admin: true,
+          editado_desde_calendario: true,
+          edicion_solo_este_trabajo: true,
+          ultima_edicion_admin: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true });
+        data.edicion_manual_admin = true;
+        data.editado_desde_calendario = true;
+        data.edicion_solo_este_trabajo = true;
+      } else {
+        // Solo los trabajos NUEVOS generan sus repeticiones automáticamente.
+        await sincronizarRepeticionesServicio(data, data.repetir, data.id);
+      }
     } catch (repeticionError) {
-      console.error("El servicio se guardó, pero falló la sincronización de repeticiones:", repeticionError);
-      avisoRepeticion = "\n\nEl servicio principal quedó guardado, pero no se pudieron crear todas las repeticiones. Puedes encontrarlo con la lupa y volver a editar la frecuencia.";
+      console.error("El servicio se guardó, pero falló la preparación de repeticiones:", repeticionError);
+      avisoRepeticion = editId ? "" : "\n\nEl servicio principal quedó guardado, pero no se pudieron crear todas las repeticiones. Puedes encontrarlo con la lupa y volver a editar la frecuencia.";
     }
     alert((editId ? "Cambios guardados correctamente ✅" : "Trabajo asignado correctamente ✅") + avisoRepeticion);
     location.reload();
@@ -3073,7 +3152,7 @@ function renderHistorial() {
     if (hayBusqueda || vistaActual === "todos" || vistaActual === "pendiente" && s.estado !== "completado" || vistaActual === "completado" && s.estado === "completado") {
       const infoTiempo = calcularTiempoTrabajado(s.hora_inicio, s.hora_fin);
       const clienteHabitual = s.proceso_cliente === "habitual" || s.cliente_habitual === true || s.deposito_requerido === false;
-      const btnFirma = clienteHabitual ? "" : s.contrato_firmado ? '<button class="btn-action" style="background:#22c55e;" onclick="verFirma(\''.concat(s.id, "')\">✍️ Ver Firma</button>") : '<button class="btn-action btn-contract" onclick="enviarContrato(\''.concat(s.id, "', '").concat(s.whatsapp, "', '").concat(s.cliente, "')\">📄 Acuerdo</button>");
+      const btnFirma = clienteHabitual ? "" : (s.contrato_firmado || s.firma_cliente || s.fecha_firma || s.firma_imagen || s.firma_url) ? '<button class="btn-action" style="background:#22c55e;" onclick="eliteV9042VerificarOVerFirma(\''.concat(s.id, "')\">✍️ Ver Firma</button>") : '<button class="btn-action btn-contract" onclick="enviarContrato(\''.concat(s.id, "', '").concat(s.whatsapp, "', '").concat(s.cliente, "')\">📄 Acuerdo</button>");
       const depositoMonto = Number(s.deposito_monto || 0).toFixed(2);
       const pagoNormalizado = elitePaymentState(s);
       const estadoDeposito = clienteHabitual ? '<p style="color:#60a5fa;font-weight:bold;">🤝 Cliente habitual · Sin acuerdo ni depósito</p>' : pagoNormalizado.deposito ? '<p style="color:#22c55e; font-weight:bold;">✅ Depósito confirmado: $'.concat(depositoMonto, "</p>") : '<p style="color:#f59e0b; font-weight:bold;">🔒 Depósito pendiente: $'.concat(depositoMonto, "</p>");
@@ -9447,6 +9526,28 @@ var __spreadValues = (a, b) => {
     if (Array.isArray(window.eliteV55Catalog)) return window.eliteV55Catalog;
     return [];
   }
+  // Firestore limita cada documento a ~1 MiB. Las fotos del catálogo pueden
+  // estar guardadas como data:image/... (base64), y al copiar muchas dentro
+  // de un solo gasto el documento supera ese límite. En Contabilidad solo
+  // guardamos una referencia ligera al producto; la foto se obtiene del
+  // catálogo cuando se muestra el detalle.
+  function eliteExpenseSafePhoto(value) {
+    const v = String(value || "").trim();
+    return /^data:/i.test(v) ? "" : v;
+  }
+  function eliteExpenseCompactProducts(items) {
+    return (Array.isArray(items) ? items : []).map((product) => ({
+      catalogo_id: product.catalogo_id || "",
+      nombre: product.nombre || "Producto",
+      marca: product.marca || "",
+      tienda: product.tienda || "",
+      tipo: product.tipo || "",
+      tamano: product.tamano || "",
+      foto_url: eliteExpenseSafePhoto(product.foto_url || product.foto_producto_url || ""),
+      cantidad: Math.max(1, Number(product.cantidad || 1)),
+      costo_unitario: Math.max(0, Number(product.costo_unitario || 0))
+    }));
+  }
   function syncAmount() {
     const total = [...selected.values()].reduce((sum, x) => sum + (Number(x.cantidad) || 0) * (Number(x.costo_unitario) || 0), 0);
     const amount = document.getElementById("gasto-monto");
@@ -9600,7 +9701,7 @@ var __spreadValues = (a, b) => {
         categoria,
         monto: Math.round(monto * 100) / 100,
         nota,
-        productos,
+        productos: eliteExpenseCompactProducts(productos),
         actualizado_en: firebase.firestore.FieldValue.serverTimestamp()
       };
       if (id) {
@@ -9682,17 +9783,7 @@ var __spreadValues = (a, b) => {
         // Guardar solamente datos serializables del producto en el gasto.
         // Las referencias temporales usadas para sincronizar Firestore no deben
         // terminar dentro del documento contable.
-        datos.productos = productos.map((product) => ({
-          catalogo_id: product.catalogo_id || "",
-          nombre: product.nombre || "Producto",
-          marca: product.marca || "",
-          tienda: product.tienda || "",
-          tipo: product.tipo || "",
-          tamano: product.tamano || "",
-          foto_url: product.foto_url || "",
-          cantidad: Math.max(1, Number(product.cantidad || 1)),
-          costo_unitario: Math.max(0, Number(product.costo_unitario || 0))
-        }));
+        datos.productos = eliteExpenseCompactProducts(productos);
         // 1) Guardar primero el gasto. Una falla secundaria nunca debe impedir
         // que Contabilidad registre una compra válida.
         await expenseRef.set(datos);
@@ -12033,14 +12124,9 @@ var __spreadValues = (a, b) => {
 
 <!-- ===== ELITE ADMIN CORE v8.2 — REPARACIÓN AUTOMÁTICA DE SERVICIOS RECURRENTES ===== -->
 <script id="elite-admin-v82-recurring-repair-startup">(function() {
-  let ejecutado = false;
-  function iniciar() {
-    if (ejecutado || typeof window.eliteV82RepararSeriesRecurrentes !== "function") return;
-    ejecutado = true;
-    setTimeout(() => window.eliteV82RepararSeriesRecurrentes(), 1800);
-  }
-  document.addEventListener("DOMContentLoaded", iniciar);
-  if (document.readyState !== "loading") iniciar();
+  // v9.0.57: reparación automática DESACTIVADA.
+  // Las ediciones y eliminaciones manuales del Admin son la fuente de verdad.
+  console.info("[Elite Admin] v9.0.57 · Reparación automática de recurrencias desactivada para proteger cambios manuales.");
 })();
 </script>
 
@@ -14400,7 +14486,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
   function idOf(service){return String(service.id||service.firestore_id||"");}
   function isGenerated(service){return service.repeticion_generada===true;}
   function isProtected(service){
-    return service.estado==="completado"||service.estado_calendario==="completado"||service.editado_desde_calendario===true||service.edicion_solo_este_trabajo===true;
+    return service.estado==="completado"||service.estado_calendario==="completado"||service.editado_desde_calendario===true||service.edicion_solo_este_trabajo===true||service.edicion_manual_admin===true;
   }
   function canonical(rows,fallback){
     const sorted=rows.slice().sort((a,b)=>{
@@ -14944,6 +15030,108 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
 </script>
 <!-- ===== FIN FIX v9.0.28 ===== -->
 
+
+<!-- ===== ELITE ADMIN v9.0.42 — SOLO FLUJO CONTRATO / VER FIRMA ===== -->
+
+
+<!-- v9.0.52: eliminado override ms-chat conflictivo; se conserva abrirSMS estable existente -->
+
+
+<!-- ===== ELITE ADMIN v9.0.57 — BORRADO INDIVIDUAL + EDICIONES PERSISTENTES ===== -->
+<script id="elite-admin-v9057-manual-calendar-protection">
+(function(){
+  "use strict";
+
+  const idOf = s => String((s && (s.id || s.firestore_id)) || "");
+  const norm = v => String(v || "").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+  const recurring = s => {
+    const r = norm(s && (s.repetir || s.frecuencia));
+    return !!r && !["ninguno","none","once","unica vez","única vez","una vez"].includes(r);
+  };
+  const sameSeries = (a,b) => {
+    if(!a || !b) return false;
+    const aSerie=String(a.serie_id||a.serie_origen_id||"");
+    const bSerie=String(b.serie_id||b.serie_origen_id||"");
+    if(aSerie && bSerie && aSerie===bSerie) return true;
+    return norm(a.cliente)===norm(b.cliente) &&
+      norm(a.direccion)===norm(b.direccion) &&
+      norm(a.repetir||a.frecuencia)===norm(b.repetir||b.frecuencia);
+  };
+
+  async function rememberExcludedDate(service){
+    if(!service || !service.fecha || !recurring(service) || typeof db==="undefined") return;
+    const snap=await db.collection("servicios").get();
+    const refs=[];
+    snap.forEach(doc=>{
+      const row=Object.assign({},doc.data()||{},{id:doc.id,firestore_id:doc.id});
+      if(doc.id!==idOf(service) && sameSeries(service,row)) refs.push(doc.ref);
+    });
+    for(let start=0; start<refs.length; start+=400){
+      const batch=db.batch();
+      refs.slice(start,start+400).forEach(ref=>batch.set(ref,{
+        fechas_excluidas: firebase.firestore.FieldValue.arrayUnion(String(service.fecha)),
+        actualizado_en: firebase.firestore.FieldValue.serverTimestamp()
+      },{merge:true}));
+      await batch.commit();
+    }
+  }
+
+  async function deleteOne(service, source){
+    if(!service) return alert("No se encontró el trabajo seleccionado.");
+    const id=idOf(service);
+    if(!id) return alert("No se encontró el ID del trabajo seleccionado.");
+    const ok=confirm(
+      "⚠️ ELIMINAR SOLO ESTE TRABAJO\\n\\n"+
+      "Cliente: "+(service.cliente||"Cliente")+"\\n"+
+      "Fecha: "+(service.fecha||"Sin fecha")+"\\n\\n"+
+      "Se eliminará únicamente esta cita.\\n"+
+      "Las demás citas recurrentes NO se modificarán y esta fecha no volverá a generarse.\\n\\n"+
+      "¿Deseas continuar?"
+    );
+    if(!ok) return;
+    try{
+      await rememberExcludedDate(service);
+      await db.collection("servicios").doc(id).delete();
+      if(Array.isArray(window.todosLosServicios)){
+        window.todosLosServicios = window.todosLosServicios.filter(s=>idOf(s)!==id);
+        try{ todosLosServicios = window.todosLosServicios; }catch(_e){}
+      }
+      if(typeof window.cerrarEditorEvento==="function") window.cerrarEditorEvento();
+      window.opsSelectedJobId=null;
+      if(typeof window.renderHistorial==="function") window.renderHistorial();
+      if(typeof window.renderCentroOperacionesV601==="function") window.renderCentroOperacionesV601();
+      if(typeof window.generarNomina==="function") window.generarNomina();
+      alert("Trabajo eliminado ✅\\n\\nSolo se eliminó esta cita. Las demás repeticiones se conservaron.");
+    }catch(error){
+      console.error("[Elite v9.0.57] Error eliminando cita individual:",error);
+      alert("No se pudo eliminar este trabajo. Revisa la conexión o los permisos de Firebase e inténtalo nuevamente.");
+    }
+  }
+
+  // Calendario: ELIMINAR siempre significa SOLO la cita seleccionada.
+  window.eliminarEventoCalendario = async function(){
+    const input=document.getElementById("edit-cal-id");
+    const id=String((input&&input.value)||window.opsSelectedJobId||"").trim();
+    const service=(window.todosLosServicios||[]).find(s=>idOf(s)===id);
+    return deleteOne(service,"calendar");
+  };
+
+  // Servicios: Borrar Trabajo también registra la excepción si es recurrente.
+  window.borrar = async function(id){
+    let service=(window.todosLosServicios||[]).find(s=>idOf(s)===String(id));
+    if(!service && typeof db!=="undefined"){
+      try{
+        const snap=await db.collection("servicios").doc(String(id)).get();
+        if(snap.exists) service=Object.assign({},snap.data()||{},{id:snap.id,firestore_id:snap.id});
+      }catch(_e){}
+    }
+    return deleteOne(service,"services");
+  };
+
+  console.info("[Elite Admin] v9.0.57 · Cambios manuales protegidos; borrado individual activado.");
+})();
+</script>
+
 </body>
 </html>
 
@@ -15157,3 +15345,188 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
   };
 })();
 </script>
+
+<!-- ===== ELITE ADMIN v9.0.44 — SOLO ETIQUETA VISUAL DE 3 ESTADOS DE CONTRATO ===== -->
+
+<!-- ===== ELITE ADMIN v9.0.45 — SOLO DETECCIÓN ROBUSTA DE FIRMA ===== -->
+<script id="elite-v9045-robust-signature-detection">
+(function(){
+  "use strict";
+
+  const txt = v => typeof v === "string" ? v.trim() : "";
+  const truthySigned = v => v === true || ["true","signed","firmado","completed","complete","approved"].includes(String(v||"").trim().toLowerCase());
+
+  function walk(obj, cb, depth=0){
+    if(!obj || typeof obj !== "object" || depth>3) return;
+    Object.keys(obj).forEach(k=>{
+      const v=obj[k];
+      cb(k,v,obj);
+      if(v && typeof v === "object" && !(v instanceof Date)) walk(v,cb,depth+1);
+    });
+  }
+
+  function signatureImage(data){
+    if(!data) return "";
+    const direct=[
+      data.firma_imagen,data.firma_url,data.signature_image,data.signature_url,
+      data.signature,data.firma,data.signatureData,data.signature_data,
+      data.firma_base64,data.signature_base64,data.signed_signature,data.agreement_signature
+    ];
+    for(const v of direct){
+      if(typeof v === "string" && v.trim()){
+        const s=v.trim();
+        if(/^data:image\//i.test(s) || /^https?:\/\//i.test(s) || /^blob:/i.test(s)) return s;
+        if(s.length>500 && /^[A-Za-z0-9+/=\s]+$/.test(s)) return "data:image/png;base64,"+s.replace(/\s+/g,"");
+      }
+      if(v && typeof v === "object"){
+        const nested=v.url||v.image||v.data||v.src||v.base64||v.dataUrl||v.data_url||"";
+        if(typeof nested === "string" && nested.trim()){
+          const s=nested.trim();
+          if(/^data:image\//i.test(s) || /^https?:\/\//i.test(s) || /^blob:/i.test(s)) return s;
+          if(s.length>500 && /^[A-Za-z0-9+/=\s]+$/.test(s)) return "data:image/png;base64,"+s.replace(/\s+/g,"");
+        }
+      }
+    }
+    let found="";
+    walk(data,(k,v)=>{
+      if(found || typeof v!=="string") return;
+      const key=String(k||"").toLowerCase();
+      if(!(key.includes("firma")||key.includes("signature")||key.includes("sign"))) return;
+      const s=v.trim();
+      if(/^data:image\//i.test(s)||/^https?:\/\//i.test(s)||/^blob:/i.test(s)) found=s;
+      else if(s.length>500 && /^[A-Za-z0-9+/=\s]+$/.test(s)) found="data:image/png;base64,"+s.replace(/\s+/g,"");
+    });
+    return found;
+  }
+
+  function signatureDate(data){
+    const keys=["fecha_firma","signed_at","signedAt","signature_date","signatureDate","fechaFirma","fecha_firmado","contract_signed_at"];
+    for(const k of keys) if(data && data[k]) return data[k];
+    let found="";
+    walk(data,(k,v)=>{
+      if(found || !v) return;
+      const key=String(k||"").toLowerCase();
+      if((key.includes("firma")||key.includes("sign")) && (key.includes("fecha")||key.includes("date")||key.includes("at"))) found=v;
+    });
+    return found;
+  }
+
+  function signedSignal(data){
+    if(!data) return false;
+    if(data.contrato_firmado===true || data.firma_cliente===true || data.signed===true || data.is_signed===true || data.agreement_signed===true) return true;
+    if(signatureImage(data) || signatureDate(data)) return true;
+    let yes=false;
+    walk(data,(k,v)=>{
+      if(yes) return;
+      const key=String(k||"").toLowerCase();
+      if(key.includes("firm")||key.includes("sign")){
+        if(truthySigned(v)) yes=true;
+      }
+    });
+    return yes;
+  }
+
+  async function safeGetDoc(collection,id){
+    if(!id) return null;
+    try{
+      const s=await db.collection(collection).doc(String(id)).get();
+      return s.exists ? Object.assign({__source:collection,__docId:s.id},s.data()||{}) : null;
+    }catch(_){ return null; }
+  }
+
+  async function safeQuery(collection,field,value){
+    if(!value) return [];
+    try{
+      const s=await db.collection(collection).where(field,"==",value).limit(5).get();
+      return s.docs.map(d=>Object.assign({__source:collection,__docId:d.id},d.data()||{}));
+    }catch(_){ return []; }
+  }
+
+  async function relatedSignatureRecords(service,id){
+    const code=String(service.contract_code||service.contrato_codigo||service.codigo_contrato||"").trim();
+    const records=[service];
+
+    if(code){
+      records.push(...await safeQuery("servicios","contract_code",code));
+      records.push(...await safeQuery("servicios","contrato_codigo",code));
+    }
+
+    const collections=["contratos","contratos_firmados","firmas","signatures","agreements","contract_signatures"];
+    for(const col of collections){
+      const byId=await safeGetDoc(col,id); if(byId) records.push(byId);
+      if(code){ const byCode=await safeGetDoc(col,code); if(byCode) records.push(byCode); }
+      records.push(...await safeQuery(col,"servicio_id",String(id)));
+      records.push(...await safeQuery(col,"service_id",String(id)));
+      if(code){
+        records.push(...await safeQuery(col,"contract_code",code));
+        records.push(...await safeQuery(col,"codigo",code));
+        records.push(...await safeQuery(col,"code",code));
+      }
+    }
+    return records;
+  }
+
+  window.eliteV9042VerificarOVerFirma = async function(id){
+    try{
+      id=String(id||"").trim();
+      if(!id) return alert("No se encontró este trabajo.");
+      const ref=db.collection("servicios").doc(id);
+      const snap=await ref.get();
+      if(!snap.exists) return alert("No se encontró este trabajo.");
+
+      const service=Object.assign({},snap.data()||{},{id:snap.id,firestore_id:snap.id});
+      const records=await relatedSignatureRecords(service,id);
+      const signedRecord=records.find(signedSignal);
+
+      if(!signedRecord){
+        return alert("✍️ Firma pendiente\n\nEl contrato ya fue enviado, pero todavía no encontré una firma registrada para este trabajo. Si el cliente acaba de firmar, vuelve a tocar CONTRATO ENVIADO en unos segundos.");
+      }
+
+      const src=signatureImage(signedRecord) || signatureImage(service);
+      const fecha=signatureDate(signedRecord) || signatureDate(service) || new Date().toISOString();
+      const nombre=signedRecord.cliente_firma || signedRecord.customer_name || signedRecord.customer || signedRecord.nombre || service.cliente || "";
+
+      const normalized={
+        contrato_firmado:true,
+        firma_cliente:true,
+        fecha_firma:fecha,
+        cliente_firma:nombre,
+        actualizado_en:firebase.firestore.FieldValue.serverTimestamp()
+      };
+      if(src) normalized.firma_imagen=src;
+
+      await ref.set(normalized,{merge:true});
+
+      const rows=Array.isArray(window.todosLosServicios)?window.todosLosServicios:[];
+      let i=rows.findIndex(s=>String(s.id||s.firestore_id)===id);
+      const merged=Object.assign({},service,normalized,{firma_imagen:src||service.firma_imagen||service.firma_url||""});
+      if(i>=0) rows[i]=Object.assign({},rows[i],merged); else rows.push(merged);
+
+      if(typeof window.renderHistorial==="function") window.renderHistorial();
+
+      if(src && typeof window.verFirma==="function"){
+        window.verFirma(id);
+        const img=document.getElementById("modal-img-firma");
+        if(img) img.src=src;
+        return;
+      }
+
+      if(typeof window.verFirma==="function"){
+        window.verFirma(id);
+        return alert("✅ El contrato aparece como firmado.\n\nLa fecha y los datos de la firma fueron encontrados, pero no se encontró una imagen de firma para mostrar.");
+      }
+
+      alert("✅ El contrato aparece como firmado, pero el visor de firma no está disponible.");
+    }catch(error){
+      console.error("Error verificando firma:",error);
+      alert("No se pudo verificar la firma en este momento. Revisa la conexión e inténtalo nuevamente.");
+    }
+  };
+})();
+</script>
+
+
+<!-- ===== ELITE ADMIN v9.0.46 — SOLO CONFIRMACIÓN REAL DE ENVÍO DE CONTRATO ===== -->
+
+<!-- ===== ELITE ADMIN v9.0.51 — RECUPERACIÓN SEGURA ===== -->
+<!-- Solo se quitó contrato_enviado como condición visual y se eliminó el monkeypatch v9.0.49. -->
