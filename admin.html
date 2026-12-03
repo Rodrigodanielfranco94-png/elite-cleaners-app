@@ -13367,7 +13367,16 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     if (!confirm("¿Deseas cancelar la confirmación del balance final?\n\nEl Invoice volverá a PARTIALLY PAID si el depósito sigue confirmado.")) return;
     try {
       const ref = db.collection("servicios").doc(String(id)), snap = await ref.get(), service = snap.data() || {}, total = Number(service.precio_total || 0), deposit = Number(service.deposito_monto || total * 0.5);
-      await updatePayment(id, { balance_pagado: false, fecha_pago_balance: "", metodo_pago_balance: "", estado_pago: service.deposito_pagado ? "deposito_pagado" : "no_pagado", balance_restante: Math.max(0, total - (service.deposito_pagado ? deposit : 0)) }, "La confirmación del balance fue cancelada y el Invoice fue actualizado.");
+      const depositPaid = service.deposito_pagado === true || Boolean(service.fecha_pago_deposito);
+      await updatePayment(id, {
+        balance_pagado: false,
+        pago_completo: false,
+        fecha_pago_balance: "",
+        metodo_pago_balance: "",
+        comprobante_balance: "",
+        estado_pago: depositPaid ? "deposito_pagado" : "no_pagado",
+        balance_restante: Math.max(0, total - (depositPaid ? deposit : 0))
+      }, "La confirmación del balance fue cancelada y el Invoice fue actualizado.");
     } catch (error) {
       console.error(error);
       alert("No se pudo cancelar el balance.");
