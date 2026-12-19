@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Elite Admin v9.0.27 Stable — Elite Cleaners Company</title>
+    <title>Elite Admin v9.0.62 — Nómina individual — Elite Cleaners Company</title>
     <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-storage.js"></script>
@@ -1677,11 +1677,12 @@ style="width:100%;"></textarea>
 <div id="historial"></div>
     <div class="payroll-container">
         <div class="accordion-title" onclick="togglePayroll()">
-            Resumen de Nómina — $20 por hora a cada empleado
+            Resumen de Nómina · Horas por empleado
             <span>⌄</span>
         </div>
 
         <div id="payroll-content" style="display:none;">
+            <p style="margin:12px 0;color:#cbd5e1;font-size:13px;line-height:1.5">Trabajos completados. Cada empleado cobra según su inicio y fin. Si falta uno de esos datos, se usa la hora correspondiente del servicio.</p>
             <table class="payroll-table">
                 <thead>
                     <tr>
@@ -1780,14 +1781,14 @@ style="width:100%;"></textarea>
         <div class="acc-card acc-metric"><h3>Dinero Cobrado</h3><p>Depósitos + balances</p><div class="acc-icon acc-green">👛</div><strong id="acc-cobrado" class="acc-green">$0.00</strong></div>
         <div class="acc-card acc-metric"><h3>Pendiente por Cobrar</h3><p>Cuentas por cobrar</p><div class="acc-icon acc-orange">◷</div><strong id="acc-pendiente" class="acc-orange">$0.00</strong></div>
         <div class="acc-card acc-metric"><h3>Gastos Operativos</h3><p>Combustible, productos, etc.</p><div class="acc-icon acc-red">🛒</div><strong id="acc-gastos" class="acc-red">$0.00</strong></div>
-        <div class="acc-card acc-metric"><h3>Pago de Empleados</h3><p>Horas trabajadas × $20/h por empleado</p><div class="acc-icon acc-purple">♙</div><strong id="acc-empleados" class="acc-purple">$0.00</strong></div>
+        <div class="acc-card acc-metric"><h3>Pago de Empleados</h3><p>Horas individuales × tarifa por hora</p><div class="acc-icon acc-purple">♙</div><strong id="acc-empleados" class="acc-purple">$0.00</strong></div>
       </section>
       <section class="acc-card acc-panel acc-employee-panel">
-        <div class="acc-employee-heading"><div><h3>Pago semanal detallado por empleado</h3><p>Semana 1: días 1–7 · Semana 2: 8–14 · Semana 3: 15–21 · Semana 4: 22–28 · Semana 5: 29–fin de mes.</p></div><b class="acc-purple">$20/h por empleado</b></div>
+        <div class="acc-employee-heading"><div><h3>Pago semanal detallado por empleado</h3><p>Semana 1: días 1–7 · Semana 2: 8–14 · Semana 3: 15–21 · Semana 4: 22–28 · Semana 5: 29–fin de mes.</p></div><b class="acc-purple">Horas individuales</b></div>
         <div id="acc-empleados-detalle" class="acc-employee-breakdown"></div>
       </section>
       <section class="acc-row3">
-        <div class="acc-card acc-panel"><h3>Resumen Financiero del Mes</h3><div class="acc-summary-line"><span>Dinero Cobrado</span><b class="acc-green" id="acc-res-cobrado">$0.00</b></div><div class="acc-summary-line"><span>(−) Empleados primero: horas × $20/h</span><b class="acc-red" id="acc-res-nomina">-$0.00</b></div><div class="acc-summary-line"><span>(−) Gastos Operativos</span><b class="acc-red" id="acc-res-gastos">-$0.00</b></div><div class="acc-summary-line total"><span>= Fondo repartible después de empleados y gastos</span><b class="acc-green" id="acc-neta">$0.00</b></div></div>
+        <div class="acc-card acc-panel"><h3>Resumen Financiero del Mes</h3><div class="acc-summary-line"><span>Dinero Cobrado</span><b class="acc-green" id="acc-res-cobrado">$0.00</b></div><div class="acc-summary-line"><span>(−) Empleados · Horas × tarifa</span><b class="acc-red" id="acc-res-nomina">-$0.00</b></div><div class="acc-summary-line"><span>(−) Gastos Operativos</span><b class="acc-red" id="acc-res-gastos">-$0.00</b></div><div class="acc-summary-line total"><span>= Fondo repartible después de empleados y gastos</span><b class="acc-green" id="acc-neta">$0.00</b></div></div>
         <div class="acc-card acc-panel"><h3>Distribución del restante (35% / 35% / 30%)</h3><div class="acc-distribution"><div class="acc-split"><b class="acc-blue">Rodrigo 35%</b><strong class="acc-blue" id="acc-rodrigo">$0.00</strong></div><div class="acc-split"><b class="acc-purple">Dayana 35%</b><strong class="acc-purple" id="acc-dayana">$0.00</strong></div><div class="acc-split"><b class="acc-green">Empresa 30%</b><strong class="acc-green" id="acc-empresa">$0.00</strong></div></div><div class="acc-company-money"><span>Dinero Disponible para Empresa</span><span id="acc-empresa-neto">$0.00</span></div></div>
         <div class="acc-card acc-panel"><h3>Cuentas por Cobrar</h3><div class="acc-receivable-line"><span>Total Vendido</span><b class="acc-blue" id="acc-cxc-vendido">$0.00</b></div><div class="acc-receivable-line"><span>Total Cobrado</span><b class="acc-green" id="acc-cxc-cobrado">$0.00</b></div><div class="acc-receivable-line acc-subline"><span>• Depósitos Recibidos</span><b class="acc-blue" id="acc-depositos">$0.00</b></div><div class="acc-receivable-line acc-subline"><span>• Balances Recibidos</span><b class="acc-blue" id="acc-balances">$0.00</b></div><div class="acc-receivable-line"><b>Pendiente por Cobrar</b><b class="acc-orange" id="acc-cxc-pendiente">$0.00</b></div><div class="acc-progress"><div id="acc-progress-bar" style="width:0%"></div></div><div class="acc-progress-label" id="acc-progress-label">0% cobrado</div></div>
       </section>
@@ -2300,6 +2301,7 @@ function filtrarEmpleados(num) {
       input.value = e.nombre || "";
       const emailInput = document.getElementById(emailId);
       if (emailInput) emailInput.value = e.email || "";
+      input.dispatchEvent(new Event("elite-personal-elegido",{bubbles:true}));
       lista.innerHTML = "";
       lista.style.display = "none";
       input.blur();
@@ -2321,6 +2323,7 @@ document.addEventListener("mousedown", (event) => {
 function togglePayroll() {
   const box = document.getElementById("payroll-content");
   if (!box) return;
+  if (box.style.display === "none") generarNomina();
   box.style.display = box.style.display === "none" ? "block" : "none";
 }
 function toggleSection(id) {
@@ -2913,6 +2916,7 @@ async function sincronizarRepeticionesServicio(data, repeticion, documentoOrigen
   const baseLimpia = __spreadValues({}, data);
   delete baseLimpia.id;
   delete baseLimpia.firestore_id;
+  quitarHorariosDeCopia(baseLimpia);
   let batch = db.batch();
   let operaciones = 0;
   for (let i = 1; i <= cantidadFutura; i++) {
@@ -3195,43 +3199,142 @@ async function borrar(id) {
     alert("❌ No se pudo borrar el trabajo.");
   }
 }
-function calcularPagoEmpleadoEnServicio(emp, servicio) {
-  const horas = calcularTiempoTrabajado(servicio.hora_inicio, servicio.hora_fin).minutos / 60;
-  const tarifa = Math.max(0, Number(emp && emp.pago_hora || 20)) || 20;
-  return horas * tarifa;
+// v9.0.62 · Cálculo compartido por Nómina, Contabilidad y los reportes.
+function quitarHorariosDeCopia(copia) {
+  delete copia.staff_horarios;
+  delete copia.horarios_individuales_admin;
+  delete copia.horarios_individuales_actualizados_en;
+  for (const i of [1,2,3]) {
+    for (const k of ["inicio","fin","llegada"]) delete copia["empleado_hora_" + k + "_" + i];
+  }
+}
+function clavePersonal(valor) {
+  return String(valor || "").trim().replace(/\s+/g, " ").toLowerCase();
+}
+function personalEnPuesto(s, puesto) {
+  const sufijo = puesto === 1 ? "" : "_" + puesto;
+  return {puesto, nombre: String(s["empleado_nombre" + sufijo] || "").trim(),
+    email: String(s["empleado_email" + sufijo] || "").trim()};
+}
+function buscarPersonal(persona, opciones) {
+  const email = clavePersonal(persona.email);
+  const nombre = clavePersonal(persona.nombre);
+  if (email) {
+    const exacto = opciones.find(e => clavePersonal(e.email) === email);
+    if (exacto) return exacto;
+  }
+  if (!nombre) return null;
+  const porNombre = opciones.filter(e => (!email || !clavePersonal(e.email)) && clavePersonal(e.nombre) === nombre);
+  return porNombre.length === 1 ? porNombre[0] : null;
+}
+function horaPersonal(valor) {
+  const texto = String(valor ?? "").trim();
+  return texto === "--:--" ? "" : texto;
+}
+function horaParaEditor(valor) {
+  const texto = horaPersonal(valor);
+  if (!texto) return "";
+  const t = calcularTiempoTrabajado("00:00", texto);
+  if (!t.valido) return "";
+  return String(Math.floor(t.minutos / 60)).padStart(2, "0") + ":" + String(t.minutos % 60).padStart(2, "0");
+}
+function horarioDelPuesto(s, puesto) {
+  const persona = personalEnPuesto(s, puesto);
+  const mapa = s.staff_horarios || {};
+  const registros = [1,2,3].map(i => ({...mapa[i], puesto:i}));
+  const propio = registros[puesto - 1];
+  // Si cambió el orden, el horario sigue al empleado. Los campos antiguos
+  // sin identidad se interpretan únicamente en su puesto original.
+  const registro = buscarPersonal(persona, registros) ||
+    (!propio.email && !propio.nombre ? propio : null);
+  const leer = campo => registro ?
+    horaPersonal(registro[campo]) || horaPersonal(s["empleado_hora_" + campo + "_" + registro.puesto]) : "";
+  return {llegada:leer("llegada"), inicio:leer("inicio"), fin:leer("fin")};
+}
+function jornadaIndividual(s, puesto) {
+  const individual = horarioDelPuesto(s, puesto);
+  const inicio = individual.inicio || horaPersonal(s.hora_inicio);
+  const fin = individual.fin || horaPersonal(s.hora_fin);
+  const tiempo = calcularTiempoTrabajado(inicio, fin);
+  return {inicio, fin, minutos:tiempo.minutos, valido:!!tiempo.valido,
+    texto:tiempo.valido ? tiempo.texto : "Revisar horario"};
+}
+function tarifaPersonal(emp) {
+  const tarifa = Number(emp?.pago_hora ?? emp?.tarifaHora);
+  return Number.isFinite(tarifa) && tarifa > 0 ? tarifa : 20;
+}
+function calcularPagoEmpleadoEnServicio(emp, servicio, jornada) {
+  if (servicio.estado !== "completado") return 0;
+  if (!jornada) {
+    const asignado = buscarPersonal(emp, obtenerEmpleadosAsignadosServicio(servicio));
+    if (!asignado) return 0;
+    jornada = jornadaIndividual(servicio, asignado.puesto);
+  }
+  return jornada.minutos / 60 * tarifaPersonal(emp);
+}
+function resumenPorEmpleado(servicios) {
+  const totales = new Map();
+  for (const s of servicios) {
+    if (s.estado !== "completado") continue;
+    const millas = Number(obtenerMillasServicio(s)) || 0;
+    for (const e of calcularPagoEmpleadosServicio(s).detalle) {
+      const clave = clavePersonal(e.email || e.nombre);
+      const fila = totales.get(clave) || {nombre:e.nombre, tarifa:e.tarifaHora, minutos:0, millas:0, pendientes:0};
+      fila.minutos += e.minutos;
+      fila.millas += millas;
+      if (!e.valido) fila.pendientes++;
+      totales.set(clave, fila);
+    }
+  }
+  return Array.from(totales.values(), f => ({
+    Staff:f.nombre, Payment_Type:"$" + f.tarifa.toFixed(2) + "/hr",
+    Hours:Math.floor(f.minutos / 60) + "h " + f.minutos % 60 + "m",
+    Miles:f.millas.toFixed(1), Pay:(f.minutos / 60 * f.tarifa).toFixed(2),
+    Incomplete:f.pendientes
+  }));
 }
 function generarNomina() {
   const tabla = document.getElementById("lista-nomina");
-  tabla.innerHTML = "";
-  todosLosEmpleados.forEach((emp) => {
-    let min = 0;
-    let millas = 0;
-    let pago = 0;
-    todosLosServicios.filter((s) => s.estado === "completado" && (s.empleado_email === emp.email || s.empleado_email_2 === emp.email || s.empleado_email_3 === emp.email)).forEach((s) => {
-      min += calcularTiempoTrabajado(s.hora_inicio, s.hora_fin).minutos;
-      millas += Number(obtenerMillasServicio(s));
-      pago += calcularPagoEmpleadoEnServicio(emp, s);
-    });
-    if (min > 0 || millas > 0) {
-      const modalidad = "$" + Number(emp.pago_hora || 20).toFixed(2) + "/h";
-      tabla.innerHTML += "\n                <tr>\n                    <td><b>".concat(emp.nombre, "</b><br><small>").concat(modalidad, "</small></td>\n                    <td>").concat(Math.floor(min / 60), "h ").concat(min % 60, "m</td>\n                    <td>").concat(millas.toFixed(1), ' mi</td>\n                    <td class="pay-amount">$').concat(pago.toFixed(2), "</td>\n                </tr>");
+  if (!tabla) return;
+  tabla.replaceChildren();
+  for (const fila of resumenPorEmpleado(todosLosServicios)) {
+    const tr = tabla.insertRow();
+    const persona = tr.insertCell();
+    persona.appendChild(document.createElement("b")).textContent = fila.Staff;
+    persona.appendChild(document.createElement("br"));
+    persona.appendChild(document.createElement("small")).textContent = fila.Payment_Type;
+    const horas = tr.insertCell();
+    horas.textContent = fila.Hours;
+    if (fila.Incomplete) {
+      const aviso = horas.appendChild(document.createElement("small"));
+      aviso.style.cssText = "display:block;color:#fbbf24";
+      aviso.textContent = "Sin contar por horario incompleto o inválido: " + fila.Incomplete;
     }
-  });
+    tr.insertCell().textContent = fila.Miles + " mi";
+    const pago = tr.insertCell();
+    pago.className = "pay-amount";
+    pago.textContent = "$" + fila.Pay;
+  }
 }
 async function reiniciarHorasMes() {
-  const completados = todosLosServicios.filter((s) => s.estado === "completado");
-  if (completados.length === 0) return alert("No hay trabajos completados para exportar.");
+  const completados = todosLosServicios.filter(s => s.estado === "completado");
+  if (!completados.length) return alert("No hay trabajos completados para exportar.");
   if (!confirm("¿Descargar el reporte de nómina? Los trabajos NO serán eliminados.")) return;
-  const data = completados.map((s) => ({ Customer: s.cliente, Date: s.fecha, Price: s.precio_total || 0, Staff_1: s.empleado_nombre || "", Staff_2: s.empleado_nombre_2 || "", Staff_3: s.empleado_nombre_3 || "", Time: calcularTiempoTrabajado(s.hora_inicio, s.hora_fin).texto, Service_Miles: s.millas_servicio || 0, Real_Miles: s.millas_reales || 0, Total_Miles: obtenerMillasServicio(s) }));
-  const payrollData = todosLosEmpleados.map((emp) => {
-    let min = 0, millas = 0, pago = 0;
-    completados.filter((s) => s.empleado_email === emp.email || s.empleado_email_2 === emp.email || s.empleado_email_3 === emp.email).forEach((s) => {
-      min += calcularTiempoTrabajado(s.hora_inicio, s.hora_fin).minutos;
-      millas += Number(obtenerMillasServicio(s));
-      pago += calcularPagoEmpleadoEnServicio(emp, s);
-    });
-    return { Staff: emp.nombre, Payment_Type: "$".concat(Number(emp.pago_hora || 20).toFixed(2), "/hr"), Hours: "".concat(Math.floor(min / 60), "h ").concat(min % 60, "m"), Miles: millas.toFixed(1), Pay: pago.toFixed(2) };
-  }).filter((r) => r.Hours !== "0h 0m" || Number(r.Miles) > 0);
+  const data = completados.map(s => {
+    const fila = {Customer:s.cliente, Date:s.fecha, Price:s.precio_total || 0,
+      Staff_1:s.empleado_nombre || "", Staff_2:s.empleado_nombre_2 || "", Staff_3:s.empleado_nombre_3 || "",
+      Time:calcularTiempoTrabajado(s.hora_inicio,s.hora_fin).texto,
+      Service_Miles:s.millas_servicio || 0, Real_Miles:s.millas_reales || 0, Total_Miles:obtenerMillasServicio(s)};
+    for (const e of calcularPagoEmpleadosServicio(s).detalle) {
+      const key = "Staff_" + e.puesto;
+      fila[key] = e.nombre;
+      fila[key + "_Start"] = e.inicio;
+      fila[key + "_End"] = e.fin;
+      fila[key + "_Time"] = e.texto;
+    }
+    return fila;
+  });
+  const payrollData = resumenPorEmpleado(completados);
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(data), "Jobs");
   XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(payrollData), "Payroll");
@@ -3430,7 +3533,7 @@ function editar(id, s) {
   document.getElementById("email_cliente").value = s.email_cliente || "";
   document.getElementById("proceso_cliente").value = s.proceso_cliente || (s.cliente_habitual === true || s.deposito_requerido === false ? "habitual" : "nuevo");
   document.getElementById("precio_total").value = s.precio_total || 0;
-  document.getElementById("search-empleado").value = s.empleado_nombre;
+  document.getElementById("search-empleado").value = s.empleado_nombre || "";
   document.getElementById("email-empleado").value = s.empleado_email || "";
   document.getElementById("search-empleado-2").value = s.empleado_nombre_2 || "";
   document.getElementById("email-empleado-2").value = s.empleado_email_2 || "";
@@ -3466,8 +3569,8 @@ function editar(id, s) {
   document.getElementById("alfombra_notas").value = s.alfombra_notas || "";
   document.getElementById("notas_internas").value = s.notas_internas || "";
   document.getElementById("admin-correction").style.display = "block";
-  document.getElementById("hora_inicio_real").value = s.hora_inicio;
-  document.getElementById("hora_fin_real").value = s.hora_fin;
+  document.getElementById("hora_inicio_real").value = s.hora_inicio || "";
+  document.getElementById("hora_fin_real").value = s.hora_fin || "";
   document.getElementById("millas_reales").value = Number(s.millas_reales) > 0 ? s.millas_reales : "";
   document.getElementById("millas_servicio").value = s.millas_servicio || obtenerMillasServicio(s) || "";
   selectType(s.tipo || "ESTÁNDAR");
@@ -3992,46 +4095,38 @@ function datosPagoServicio(s) {
   return { vendido, depositos, balances, cobrado, pendiente, estadoPago };
 }
 function obtenerEmpleadosAsignadosServicio(s) {
-  const empleados = [
-    { nombre: s.empleado_nombre, email: s.empleado_email },
-    { nombre: s.empleado_nombre_2, email: s.empleado_email_2 },
-    { nombre: s.empleado_nombre_3, email: s.empleado_email_3 }
-  ].filter((e) => String(e.nombre || e.email || "").trim());
-  const unicos = [];
-  const vistos = /* @__PURE__ */ new Set();
-  empleados.forEach((e) => {
-    const clave = String(e.email || e.nombre || "").trim().toLowerCase();
-    if (!clave || vistos.has(clave)) return;
+  const asignados = [];
+  const vistos = new Set();
+  for (const puesto of [1,2,3]) {
+    const persona = personalEnPuesto(s, puesto);
+    if (!persona.nombre && !persona.email) continue;
+    const ficha = buscarPersonal(persona, todosLosEmpleados);
+    const email = persona.email || ficha?.email || "";
+    const nombre = ficha?.nombre || persona.nombre || email;
+    const clave = clavePersonal(email || nombre);
+    if (vistos.has(clave)) continue;
     vistos.add(clave);
-    unicos.push({
-      nombre: String(e.nombre || e.email || "Empleado").trim(),
-      email: String(e.email || "").trim()
-    });
-  });
-  return unicos.slice(0, 3);
+    asignados.push({nombre, email, puesto, tarifaHora:tarifaPersonal(ficha)});
+  }
+  return asignados;
 }
 function calcularPagoEmpleadosServicio(s, montoCobrado) {
   if (s.estado !== "completado") {
-    return { total:0, porcentajeTotal:0, detalle:[], cantidad:0, horas:0 };
+    return {total:0, porcentajeTotal:0, detalle:[], cantidad:0, horas:0};
   }
-  const empleados = obtenerEmpleadosAsignadosServicio(s);
-  const minutos = Math.max(0, Number(calcularTiempoTrabajado(s.hora_inicio, s.hora_fin).minutos || 0));
-  const horas = minutos / 60;
-  const detalle = empleados.map((e) => {
-    const ficha = (todosLosEmpleados || []).find((emp) =>
-      String(emp.email || "").trim().toLowerCase() === String(e.email || "").trim().toLowerCase() ||
-      String(emp.nombre || "").trim().toLowerCase() === String(e.nombre || "").trim().toLowerCase()
-    ) || {};
-    const tarifaHora = Math.max(0, Number(ficha.pago_hora || 20)) || 20;
-    return __spreadProps(__spreadValues({}, e), { tarifaHora, horas, monto:horas * tarifaHora });
+  const detalle = obtenerEmpleadosAsignadosServicio(s).map(e => {
+    const jornada = jornadaIndividual(s, e.puesto);
+    const horas = jornada.minutos / 60;
+    return {...e, ...jornada, horas, monto:calcularPagoEmpleadoEnServicio(e, s, jornada)};
   });
   return {
-    total: detalle.reduce((sum,e)=>sum+Number(e.monto||0),0),
-    porcentajeTotal:0,
-    detalle,
-    cantidad:empleados.length,
-    horas
+    total:detalle.reduce((sum,e) => sum + e.monto, 0),
+    porcentajeTotal:0, detalle, cantidad:detalle.length,
+    horas:detalle.reduce((sum,e) => sum + e.minutos, 0) / 60
   };
+}
+function detallePagoPersonal(e) {
+  return e.nombre + ": " + (e.valido ? e.texto + " × $" + e.tarifaHora.toFixed(2) + "/h = " + dinero(e.monto) : "Revisar horario");
 }
 function obtenerDatosContabilidad(mesForzado) {
   var _a;
@@ -4068,6 +4163,7 @@ function obtenerDatosContabilidad(mesForzado) {
       const actual = pagosPorEmpleado.get(clave) || {
         nombre: String(e.nombre || e.email || "Empleado").trim(),
         email: String(e.email || "").trim(),
+        tarifaHora: e.tarifaHora,
         monto: 0,
         servicios: 0,
         semanas: [0, 0, 0, 0, 0]
@@ -4087,6 +4183,7 @@ function obtenerDatosContabilidad(mesForzado) {
     pagosPorEmpleado.set(clave, {
       nombre: String(e.nombre || e.email || "Empleado").trim(),
       email: String(e.email || "").trim(),
+      tarifaHora: tarifaPersonal(e),
       monto: 0,
       servicios: 0,
       semanas: [0, 0, 0, 0, 0]
@@ -4168,7 +4265,7 @@ function renderDetalleEmpleadosContabilidad(d) {
     const nombre = document.createElement("b");
     nombre.textContent = e.nombre || "Empleado";
     const info = document.createElement("small");
-    info.textContent = "$20/h · " + Number(e.servicios || 0) + (Number(e.servicios || 0) === 1 ? " trabajo completado" : " trabajos completados");
+    info.textContent = "$" + e.tarifaHora.toFixed(2) + "/h · " + Number(e.servicios || 0) + (Number(e.servicios || 0) === 1 ? " trabajo completado" : " trabajos completados");
     const monto = document.createElement("strong");
     monto.textContent = dinero(e.monto || 0);
     const semanas = document.createElement("div");
@@ -4192,7 +4289,7 @@ function renderTablaContabilidad(d) {
   body.innerHTML = d.filas.length ? d.filas.sort((a, b) => a.fecha.localeCompare(b.fecha)).map((f) => {
     var _a;
     const cls = f.estadoPago === "Pagado" ? "paid" : f.estadoPago === "Depósito" ? "deposit" : f.estadoPago === "Parcial" ? "partial" : "unpaid";
-    const empleadosTexto = ((_a = f.empleadosDetalle) == null ? void 0 : _a.length) ? f.empleadosDetalle.map((e) => "".concat(e.nombre, ": ").concat(Number(e.horas || 0).toFixed(2), " h × $").concat(Number(e.tarifaHora || 20).toFixed(2), " = ").concat(dinero(e.monto))).join("<br>") : "—";
+    const empleadosTexto = ((_a = f.empleadosDetalle) == null ? void 0 : _a.length) ? f.empleadosDetalle.map(detallePagoPersonal).join("<br>") : "—";
     return "<tr>\n          <td>".concat(f.fecha, "</td>\n          <td>").concat(f.cliente, "</td>\n          <td>").concat(f.servicio, "</td>\n          <td>").concat(dinero(f.vendido), "</td>\n          <td>").concat(dinero(f.cobrado), "</td>\n          <td>").concat(dinero(f.pendiente), "</td>\n          <td>").concat(empleadosTexto, "</td>\n          <td>").concat(dinero(f.pagoEmpleados), " (").concat(f.porcentajeEmpleados, "%)</td>\n          <td>").concat(dinero(f.restanteEmpresaBruto), "</td>\n          <td>").concat(dinero(f.rodrigo), "</td>\n          <td>").concat(dinero(f.dayana), "</td>\n          <td>").concat(dinero(f.empresa), '</td>\n          <td><span class="acc-status ').concat(cls, '">').concat(f.estadoPago, "</span></td>\n        </tr>");
   }).join("") : '<tr><td colspan="13" class="acc-empty">No hay servicios registrados en este mes.</td></tr>';
   foot.innerHTML = '<tr>\n    <td colspan="3">TOTALES</td>\n    <td>'.concat(dinero(d.vendido), "</td>\n    <td>").concat(dinero(d.cobrado), "</td>\n    <td>").concat(dinero(d.pendiente), "</td>\n    <td></td>\n    <td>").concat(dinero(d.pagoEmpleados), "</td>\n    <td>").concat(dinero(d.fondoEmpresaAntesGastos), "</td>\n    <td>").concat(dinero(d.rodrigo), "</td>\n    <td>").concat(dinero(d.dayana), "</td>\n    <td>").concat(dinero(d.empresa), "</td>\n    <td></td>\n  </tr>");
@@ -4334,7 +4431,7 @@ function exportarContabilidadExcel() {
     Pendiente: d.pendiente,
     Depósitos: d.depositos,
     Balances: d.balances,
-    "Empleados primero (horas × $20/h)": d.pagoEmpleados,
+    "Empleados primero (horas × tarifa)": d.pagoEmpleados,
     "Fondo empresa antes de gastos": d.fondoEmpresaAntesGastos,
     Gastos: d.gastos,
     "Fondo repartible": d.gananciaReal,
@@ -4350,9 +4447,9 @@ function exportarContabilidadExcel() {
     Cobrado: f.cobrado,
     Pendiente: f.pendiente,
     Empleados: f.empleados,
-    "Detalle pago empleados": f.empleadosDetalle.map((e) => "".concat(e.nombre, ": ").concat(Number(e.horas || 0).toFixed(2), " h × $").concat(Number(e.tarifaHora || 20).toFixed(2), " = ").concat(dinero(e.monto))).join(" | "),
+    "Detalle pago empleados": f.empleadosDetalle.map(detallePagoPersonal).join(" | "),
     "Pago total empleados": f.pagoEmpleados,
-    "Horas por empleado": (f.empleadosDetalle[0] ? Number(f.empleadosDetalle[0].horas || 0).toFixed(2) : "0.00"),
+    "Horas por empleado": f.empleadosDetalle.map(e => e.nombre + ": " + e.texto).join(" | "),
     "Restante después de empleados": f.restanteEmpresaBruto,
     "Rodrigo 35%": f.rodrigo,
     "Dayana 35%": f.dayana,
@@ -4891,7 +4988,7 @@ function eliteV51SetLayout(module) {
   }
   if (module === "empleados") {
     [staff, payroll].forEach((x) => eliteV51Show(x, true));
-    eliteV51PageHeader("Empleados", "Gestión de personal y nómina: $20 por hora trabajada para cada empleado.");
+    eliteV51PageHeader("Empleados", "Gestión de personal y nómina según las horas y la tarifa de cada empleado.");
     staff == null ? void 0 : staff.classList.add("open");
   }
   if (module === "servicios") {
@@ -12835,13 +12932,17 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
         if (!old.exists) throw new Error("No se encontró el servicio que intentas editar.");
         existing = old.data() || {};
       } else ref = db.collection("servicios").doc();
-      const data = collect(existing, !!editId);
-      if (editId) {
+      if (String(value("edit-id")).trim() !== editId) throw new Error("Cambió el servicio seleccionado.");
+      const cambios = editId ? window.eliteCambiosHorarios(editId, existing) : null;
+      const soloHoras = cambios?.soloHoras;
+      const data = soloHoras ? cambios.datos : Object.assign(collect(existing, !!editId), cambios?.datos);
+      if (editId && !soloHoras) {
         data.editado_manualmente_admin = true;
         data.edicion_solo_este_trabajo = true;
         data.ultima_edicion_admin = firebase.firestore.FieldValue.serverTimestamp();
       }
-      await ref.set(data, { merge: !!editId });
+      if (cambios) await ref.update(data);
+      else await ref.set(data, { merge: !!editId });
       const check = await ref.get();
       if (!check.exists) throw new Error("Firebase no devolvió el servicio después de guardarlo.");
       const row = __spreadProps(__spreadValues({}, check.data() || data), { id: ref.id, firestore_id: ref.id });
@@ -12853,7 +12954,8 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       if (search) search.value = "";
       if (typeof renderHistorial === "function") renderHistorial();
       status("success", "Servicio guardado correctamente ✅ ID: ".concat(ref.id));
-      await secondary(data, ref.id, !!editId);
+      generarNomina();
+      if (!soloHoras) await secondary(data, ref.id, !!editId);
       if (editId) {
         const confirmedAfterSecondary = await ref.get();
         if (confirmedAfterSecondary.exists) {
@@ -13588,7 +13690,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
 <script id="elite-admin-v900-stable-js">
 (function(){
   'use strict';
-  const VERSION='9.0.11';
+  const VERSION='9.0.62';
   const state={searchRefreshTimer:0,searchRefreshBusy:false,searchSeq:0};
   const byId=id=>document.getElementById(id);
   const text=v=>String(v==null?'':v);
@@ -13668,7 +13770,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
 
   function health(){
     let box=byId('elite-v900-health');if(!box){box=document.createElement('div');box.id='elite-v900-health';document.body.appendChild(box)}
-    box.textContent='Admin v9.0.13 Stable · Estimate ↔ Servicios ↔ Invoice · Inventario sin duplicados · Invoice/PDF corregido · Servicios ↔ Calendario · Inicio protegido · Nómina $20/h · Firebase '+(typeof db!=='undefined'?'OK':'pendiente')+' · Buscar '+(byId('buscarTrabajo')?'OK':'pendiente');
+    box.textContent='Admin v9.0.62 · Estimate ↔ Servicios ↔ Invoice · Inventario sin duplicados · Invoice/PDF corregido · Servicios ↔ Calendario · Inicio protegido · Nómina individual · Firebase '+(typeof db!=='undefined'?'OK':'pendiente')+' · Buscar '+(byId('buscarTrabajo')?'OK':'pendiente');
   }
 
   function boot(){installSearch();guardServiceSave();health();console.info('[Elite Admin] v9.0.13 Stable activo · Estimate, Servicios e Invoice sincronizados')}
@@ -13935,6 +14037,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       "foto_propiedad","foto_propiedad_url","foto_llegada_url","fotos_count","fotos_antes_count","fotos_despues_count",
       "repetir","frecuencia","serie_id","recurrence_id","fecha_serie_origen","editado_desde_calendario","edicion_solo_este_trabajo"
     ].forEach(key=>delete copy[key]);
+    quitarHorariosDeCopia(copy);
     const habitual=source.cliente_habitual===true||source.deposito_requerido===false||String(source.proceso_cliente||"").toLowerCase()==="habitual";
     const total=Math.max(0,Number(source.precio_total||0));
     Object.assign(copy,{
@@ -14380,6 +14483,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
   function cleanTemplate(source){
     const copy=Object.assign({},source);
     ["id","firestore_id","doc_id","timestamp","actualizado","actualizado_en","fecha_completado","completado_en","cancelado_en","mes_contable","mes_cerrado","oculto_mensajes","oculto_resenas","firma_cliente","firma_imagen","firma_url","fecha_firma","cliente_firma","fecha_trabajo_firma","hora_trabajo_firma","contract_code","contrato_codigo","contrato_firmado","contrato_enviado","contrato_url","fecha_contrato","invoice_id","invoice_number","invoice_numero","invoice_url","invoice_status","factura_id","factura_numero","factura_url","factura_enviada","comprobante_deposito","fecha_pago_deposito","metodo_pago_deposito","fecha_pago_balance","metodo_pago_balance","comprobante_balance","hora_en_camino","hora_llegada","hora_inicio","hora_pausa","hora_inicio_pausa","hora_reanudacion","hora_regreso","hora_fin_pausa","hora_fin","pausa_total_minutos","tiempo_trabajado_minutos","millas_reales","gps_iniciado","gps_finalizado","ubicacion_llegada","ubicacion_inicio","ubicacion_fin","foto_propiedad","foto_propiedad_url","foto_llegada_url","fotos_count","fotos_antes_count","fotos_despues_count","editado_desde_calendario","edicion_solo_este_trabajo"].forEach(key=>delete copy[key]);
+    quitarHorariosDeCopia(copy);
     return copy;
   }
   async function commitOperations(operations){
@@ -15012,6 +15116,308 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
 <script id="elite-admin-v9059-service-edit-persistence">
 console.info("[Elite Admin] v9.0.59 · Ediciones manuales desde Servicios protegidas; recurrencias no se resincronizan al editar.");
 </script>
+
+<style id="elite-v9061-staff-times-css">
+#elite-v9061-staff-times{
+  display:none;
+  margin-top:14px;
+  padding:14px;
+  border:1px solid #2563eb;
+  border-radius:14px;
+  background:#0b1220;
+}
+#elite-v9061-staff-times .elite-v9061-title{
+  margin:0 0 5px;
+  color:#60a5fa;
+  font-size:13px;
+  font-weight:900;
+}
+#elite-v9061-staff-times .elite-v9061-help{
+  margin:0 0 12px;
+  color:#94a3b8;
+  font-size:11px;
+  line-height:1.4;
+}
+.elite-v9061-staff-row{
+  margin:10px 0;
+  padding:12px;
+  border:1px solid #334155;
+  border-radius:12px;
+  background:#111827;
+}
+.elite-v9061-staff-row strong{
+  display:block;
+  margin-bottom:9px;
+  color:#fff;
+  font-size:13px;
+}
+.elite-v9061-grid{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:8px;
+}
+.elite-v9061-grid label{
+  color:#93c5fd;
+  font-size:10px;
+  font-weight:800;
+}
+.elite-v9061-grid input{
+  width:100%;
+  margin-top:4px;
+  box-sizing:border-box;
+}
+.elite-v9061-card{
+  margin-top:10px;
+  padding:11px 12px;
+  border:1px solid #2563eb;
+  border-radius:12px;
+  background:#0b1220;
+}
+.elite-v9061-card-title{
+  color:#60a5fa;
+  font-weight:900;
+  font-size:12px;
+  margin-bottom:7px;
+}
+.elite-v9061-card-line{
+  color:#e5e7eb;
+  font-size:12px;
+  line-height:1.5;
+}
+@media(max-width:700px){
+  .elite-v9061-grid{grid-template-columns:1fr}
+}
+</style>
+
+<script id="elite-v9061-staff-times-js">
+(function(){
+  "use strict";
+
+  function q(id){ return document.getElementById(id); }
+  function val(id){ return q(id) ? String(q(id).value || "") : ""; }
+
+  function ensurePanel(){
+    if(q("elite-v9061-staff-times")) return q("elite-v9061-staff-times");
+    const correction=q("admin-correction");
+    if(!correction) return null;
+
+    const panel=document.createElement("div");
+    panel.id="elite-v9061-staff-times";
+    panel.innerHTML=`
+      <div class="elite-v9061-title">HORARIOS INDIVIDUALES DEL STAFF</div>
+      <div class="elite-v9061-help">
+        Nómina usa el inicio y el fin de cada persona. Si solo cambió su salida, completá solo Fin.
+        Los campos vacíos toman la hora general del servicio. La llegada es informativa.
+      </div>
+      ${[1,2,3].map(i=>`
+        <div class="elite-v9061-staff-row" id="elite-v9061-row-${i}">
+          <strong id="elite-v9061-name-${i}">Empleado ${i}</strong>
+          <div class="elite-v9061-grid">
+            <label>Llegada
+              <input type="time" id="elite-v9061-llegada-${i}">
+            </label>
+            <label>Inicio
+              <input type="time" id="elite-v9061-inicio-${i}">
+            </label>
+            <label>Fin
+              <input type="time" id="elite-v9061-fin-${i}">
+            </label>
+          </div>
+        </div>
+      `).join("")}
+    `;
+    correction.appendChild(panel);
+    return panel;
+  }
+
+  function staffNames(){
+    return [
+      {nombre:val("search-empleado"), email:val("email-empleado")},
+      {nombre:val("search-empleado-2"), email:val("email-empleado-2")},
+      {nombre:val("search-empleado-3"), email:val("email-empleado-3")}
+    ];
+  }
+
+  function refreshPanelNames(){
+    const panel=ensurePanel();
+    if(!panel) return;
+    const staff=staffNames();
+    let any=false;
+    staff.forEach((s,idx)=>{
+      const i=idx+1;
+      const row=q("elite-v9061-row-"+i);
+      const name=q("elite-v9061-name-"+i);
+      if(name) name.textContent=s.nombre || s.email || ("Empleado "+i);
+      if(row){
+        row.style.display=(s.nombre || s.email) ? "block" : "none";
+        if(s.nombre || s.email) any=true;
+      }
+    });
+    panel.style.display=any ? "block" : "none";
+  }
+
+  // Separar las correcciones de tiempo de los datos comerciales del servicio.
+  const campos = ["llegada","inicio","fin"];
+  const campo = (i,k) => q("elite-v9061-"+k+"-"+i);
+  let edicion = null;
+  const borradores = new Map();
+  const clave = persona => clavePersonal(persona.email || persona.nombre);
+  function firmaFormulario(){
+    const otros = Array.from(q("main-form").querySelectorAll("input,select,textarea"))
+      .filter(el => !el.closest("#elite-v9061-staff-times") && !["hora_inicio_real","hora_fin_real"].includes(el.id))
+      .map(el => [el.id,el.value,el.checked]);
+    return JSON.stringify([tipoSeleccionado, otros]);
+  }
+  function firmaHorarios(){
+    return JSON.stringify([val("hora_inicio_real"),val("hora_fin_real"),
+      ...[1,2,3].map(i=>campos.map(k=>campo(i,k).value))]);
+  }
+  function firmaGuardada(s){
+    return JSON.stringify([s.hora_inicio,s.hora_fin,...[1,2,3].map(i=>{
+      const e=personalEnPuesto(s,i), h=horarioDelPuesto(s,i);
+      return [clave(e),h.llegada,h.inicio,h.fin];
+    })]);
+  }
+  function mostrarBorradores(){
+    const staff=staffNames();
+    for(const i of [1,2,3]){
+      const row=q("elite-v9061-row-"+i);
+      if(row.dataset.persona){
+        borradores.set(row.dataset.persona, Object.fromEntries(campos.map(k=>[k,campo(i,k).value])));
+      }
+    }
+    staff.forEach((persona,idx)=>{
+      const i=idx+1;
+      const key=clave(persona);
+      q("elite-v9061-row-"+i).dataset.persona=key;
+      const h=borradores.get(key);
+      for(const k of campos) campo(i,k).value=horaParaEditor(h?.[k]);
+    });
+    refreshPanelNames();
+  }
+  function loadTimes(s){
+    ensurePanel();
+    borradores.clear();
+    for(const i of [1,2,3]){
+      const key=clave(personalEnPuesto(s,i));
+      q("elite-v9061-row-"+i).dataset.persona="";
+      if(key) borradores.set(key,horarioDelPuesto(s,i));
+    }
+    mostrarBorradores();
+    edicion={id:val("edit-id"),personal:JSON.stringify(staffNames()),otros:firmaFormulario(),
+      horarios:firmaHorarios(),guardados:firmaGuardada(s),inicio:val("hora_inicio_real"),fin:val("hora_fin_real")};
+  }
+  window.eliteCambiosHorarios=function(id,existing){
+    if(!edicion || edicion.id!==id) return null;
+    mostrarBorradores();
+    const mismaAsignacion=edicion.personal===JSON.stringify(staffNames());
+    if(mismaAsignacion && edicion.horarios===firmaHorarios()) return null;
+    if(edicion.guardados!==firmaGuardada(existing)){
+      throw new Error("Cambió el personal o el horario mientras editabas. Volvé a abrir el servicio para revisar los datos.");
+    }
+    const datos={staff_horarios:{},horarios_individuales_admin:true,
+      horarios_individuales_actualizados_en:firebase.firestore.FieldValue.serverTimestamp()};
+    if(val("hora_inicio_real")!==edicion.inicio) datos.hora_inicio=val("hora_inicio_real").trim() || "--:--";
+    if(val("hora_fin_real")!==edicion.fin) datos.hora_fin=val("hora_fin_real").trim() || "--:--";
+    staffNames().forEach((persona,idx)=>{
+      const i=idx+1, registro={...persona};
+      for(const k of campos){
+        registro[k]=clave(persona) ? campo(i,k).value : "";
+        datos["empleado_hora_"+k+"_"+i]=registro[k];
+      }
+      if(clave(persona)) datos.staff_horarios[i]=registro;
+      else datos.staff_horarios[i]=null;
+    });
+    return {datos,soloHoras:mismaAsignacion && edicion.otros===firmaFormulario()};
+  };
+  function formatTime(v){
+    if(!v || v==="--:--") return "—";
+    if(!/^\d{2}:\d{2}$/.test(v)) return v;
+    if(typeof window.formatAMPM==="function"){
+      try{return window.formatAMPM(v);}catch(_){}
+    }
+    return v;
+  }
+
+  function addTimesToCards(){
+    const rows=Array.isArray(window.todosLosServicios)?window.todosLosServicios:[];
+    document.querySelectorAll(".card-servicio").forEach(card=>{
+      const edit=card.querySelector('[id^="edit-btn-"]');
+      if(!edit) return;
+      const id=String(edit.id||"").replace("edit-btn-","");
+      const s=rows.find(x=>String(x.id||x.firestore_id)===id);
+      if(!s) return;
+
+      const old=card.querySelector(".elite-v9061-card");
+      if(old) old.remove();
+
+      const names=[s.empleado_nombre,s.empleado_nombre_2,s.empleado_nombre_3];
+      const lines=[];
+      names.forEach((name,idx)=>{
+        if(!name) return;
+        const i=idx+1;
+        const individual=horarioDelPuesto(s,i);
+        if(!individual.llegada && !individual.inicio && !individual.fin) return;
+        const {inicio,fin,texto:dur}=jornadaIndividual(s,i);
+        const line=document.createElement("div");
+        line.className="elite-v9061-card-line";
+        line.appendChild(document.createElement("b")).textContent=name;
+        line.append(" · Llegada "+formatTime(individual.llegada)+" · Inicio "+formatTime(inicio)+" · Fin "+formatTime(fin)+" · ");
+        line.appendChild(document.createElement("b")).textContent=dur;
+        lines.push(line);
+      });
+      if(!lines.length) return;
+      const box=document.createElement("div");
+      box.className="elite-v9061-card";
+      box.innerHTML='<div class="elite-v9061-card-title">👥 Horarios individuales</div>';
+      box.append(...lines);
+      const actions=card.querySelector(".action-buttons");
+      if(actions) card.insertBefore(box,actions);
+      else card.appendChild(box);
+    });
+  }
+
+  const originalEditar=window.editar;
+  if(typeof originalEditar==="function"){
+    window.editar=function(id,s){
+      const r=originalEditar.apply(this,arguments);
+      loadTimes(s||{});
+      return r;
+    };
+  }
+
+  document.addEventListener("elite-personal-elegido",()=>{
+    if(edicion) mostrarBorradores();
+    else refreshPanelNames();
+  });
+  const originalRender=window.renderHistorial;
+  if(typeof originalRender==="function"){
+    window.renderHistorial=function(){
+      const r=originalRender.apply(this,arguments);
+      setTimeout(addTimesToCards,0);
+      return r;
+    };
+  }
+
+  ["search-empleado","search-empleado-2","search-empleado-3"].forEach(id=>{
+    document.addEventListener("input",e=>{
+      if(e.target && e.target.id===id){
+        q(id.replace("search-","email-")).value="";
+        if(edicion) mostrarBorradores();
+        else refreshPanelNames();
+      }
+    });
+  });
+
+  if(document.readyState==="loading"){
+    document.addEventListener("DOMContentLoaded",()=>{ensurePanel();setTimeout(addTimesToCards,500);});
+  }else{
+    ensurePanel();
+    setTimeout(addTimesToCards,500);
+  }
+})();
+</script>
+
 </body>
 </html>
 
