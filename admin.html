@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Elite Admin v9.0.63 — Suscripciones y nómina individual — Elite Cleaners Company</title>
+    <title>Elite Admin v9.0.64 — Suscripciones y nómina individual — Elite Cleaners Company</title>
     <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-storage.js"></script>
@@ -1763,7 +1763,7 @@ style="width:100%;"></textarea>
     </aside>
     <main class="acc-main" id="accounting-capture-area">
       <button class="acc-btn gray acc-close-mobile" onclick="cerrarContabilidadElite()">← Volver</button>
-      <header class="acc-topbar"><div class="acc-heading"><h2>Contabilidad <span style="font-size:12px;color:#64748b;font-weight:700">v9.0.63</span></h2><p id="accounting-subtitle">Resumen financiero y contable de tu empresa</p></div><div class="acc-controls"><select class="acc-control" id="accounting-month-name" onchange="sincronizarMesContable()"></select><select class="acc-control" id="accounting-year" onchange="sincronizarMesContable()"></select><button class="acc-btn green" onclick="cerrarMesContable()">🔒 Cerrar Mes Contable</button><button class="acc-btn blue" onclick="exportarContabilidadExcel()">⇩ Exportar Excel</button><button class="acc-btn gray" onclick="descargarContabilidadPDF()">PDF</button><button class="acc-btn red" onclick="abrirAgregarGasto()">＋ Gasto</button></div></header>
+      <header class="acc-topbar"><div class="acc-heading"><h2>Contabilidad <span style="font-size:12px;color:#64748b;font-weight:700">v9.0.64</span></h2><p id="accounting-subtitle">Resumen financiero y contable de tu empresa</p></div><div class="acc-controls"><select class="acc-control" id="accounting-month-name" onchange="sincronizarMesContable()"></select><select class="acc-control" id="accounting-year" onchange="sincronizarMesContable()"></select><button class="acc-btn green" onclick="cerrarMesContable()">🔒 Cerrar Mes Contable</button><button class="acc-btn blue" onclick="exportarContabilidadExcel()">⇩ Exportar Excel</button><button class="acc-btn gray" onclick="descargarContabilidadPDF()">PDF</button><button class="acc-btn red" onclick="abrirAgregarGasto()">＋ Gasto</button></div></header>
       <input type="month" id="accounting-month" onchange="sincronizarSelectoresDesdeMes()" style="display:none">
 
       <section id="acc-monthly-goal" class="acc-goal-card">
@@ -1827,7 +1827,7 @@ style="width:100%;"></textarea>
 </section>
 <section class="acc-lower"><div class="acc-left-stack"><div class="acc-card acc-panel"><h3>Ganancia Neta de los Últimos 12 Meses (Empresa)</h3><div class="acc-chart-wrap"><canvas id="acc-company-chart"></canvas></div></div><div class="acc-mini-grid"><div class="acc-card acc-panel"><h3>Estado de Trabajos del Mes</h3><div class="acc-mini-chart"><canvas id="acc-status-chart"></canvas></div></div><div class="acc-card acc-panel"><h3>Gastos Operativos del Mes</h3><div class="acc-mini-chart"><canvas id="acc-expense-chart"></canvas></div><div style="display:flex;justify-content:space-between;font-size:12px;font-weight:900;margin-top:10px"><span>Total Gastos</span><span id="acc-total-gastos">$0.00</span></div><div class="acc-gasto-list"><div class="acc-gasto-list-title"><span>Detalle de gastos</span><span>Toca un gasto para editarlo</span></div><div id="acc-gastos-list"></div></div></div></div></div>
         <div class="acc-card acc-table-card"><div class="acc-table-title">Detalle de Servicios / Trabajos</div><div class="acc-table-scroll"><table class="acc-table"><thead><tr><th>Fecha</th><th>Cliente</th><th>Servicio</th><th>Vendido</th><th>Cobrado</th><th>Pendiente</th><th>Empleado(s)</th><th>Pago Staff</th><th>Restante</th><th>Rodrigo 35%</th><th>Dayana 35%</th><th>Empresa 30%</th><th>Estado Pago</th></tr></thead><tbody id="accounting-table-body"></tbody><tfoot id="accounting-table-total"></tfoot></table></div></div>
-      </section><div class="acc-footer">Elite Admin v9.0.63 • Contabilidad Profesional para tu Empresa</div>
+      </section><div class="acc-footer">Elite Admin v9.0.64 • Contabilidad Profesional para tu Empresa</div>
     </main>
   </div>
 </div>
@@ -11386,6 +11386,60 @@ var __spreadValues = (a, b) => {
       alert("No se pudo abrir la compra: " + ((e == null ? void 0 : e.message) || e));
     }
   };
+  function requestShareControls(rows, previous) {
+    const pending = rows.filter(r => String(r.estado || "").trim().toLowerCase() === "pendiente_compra");
+    const panel = document.createElement("div");
+    panel.style.cssText = "grid-column:1/-1;margin-bottom:12px;color:#e2e8f0";
+    if (!pending.length) {
+      panel.textContent = "WhatsApp · No hay solicitudes pendientes de compra.";
+      return panel;
+    }
+    const qty = r => Number(r.cantidad_solicitada || r.cantidad || 0);
+    const name = r => r.producto_nombre || r.producto || "Producto";
+    const employee = r => r.empleado_nombre || "Administración";
+    const details = document.createElement("details");
+    details.open = !!previous?.open;
+    details.innerHTML = '<summary style="padding:12px 0;cursor:pointer;color:#93c5fd;font-weight:bold">Seleccionar productos</summary>';
+    const link = document.createElement("a");
+    link.style.cssText = "display:block;text-align:center;background:#087747;color:white;padding:14px 6px;border-radius:12px;font-size:15px;font-weight:800;text-decoration:none";
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    const excluded = new Set(Array.from(previous?.querySelectorAll("input:not(:checked)") || [], el => el.value));
+    const checks = pending.map(r => {
+      const label = document.createElement("label");
+      label.style.cssText = "display:flex;align-items:center;gap:10px;min-height:44px;overflow-wrap:anywhere";
+      const input = document.createElement("input");
+      input.type = "checkbox";
+      input.value = r.id;
+      input.checked = !excluded.has(input.value);
+      input.style.cssText = "width:20px;height:20px;flex:none;accent-color:#16a34a";
+      label.append(input, name(r) + " × " + qty(r) + " · " + employee(r));
+      details.append(label);
+      return input;
+    });
+    function update() {
+      const selected = pending.filter((r, i) => checks[i].checked);
+      link.textContent = "Enviar por WhatsApp (" + selected.length + " de " + pending.length + ")";
+      link.style.opacity = selected.length ? "1" : ".55";
+      if (!selected.length) {
+        link.removeAttribute("href");
+        return;
+      }
+      const items = selected.map((r,i) => [
+        (i+1) + ". *" + name(r) + "* × " + qty(r),
+        "Urgencia: " + String(r.urgencia || "normal").replaceAll("_"," "),
+        "Solicitante: " + employee(r),
+        r.tienda_sugerida && "Tienda: " + r.tienda_sugerida,
+        r.nota && "Nota: " + r.nota,
+        "Fecha: " + eliteV54Date(r.creado || r.fecha)
+      ].filter(Boolean).join("\n"));
+      link.href = "https://wa.me/?text=" + encodeURIComponent("*Elite Cleaners Company*\nSolicitudes pendientes de compra\n\n" + items.join("\n\n"));
+    }
+    details.addEventListener("change", update);
+    update();
+    panel.append(link, details);
+    return panel;
+  }
   window.eliteV54RenderRequests = eliteV54RenderRequests = function() {
     const box = document.getElementById("elite-v54-request-list");
     if (!box) return;
@@ -11397,6 +11451,7 @@ var __spreadValues = (a, b) => {
       box.innerHTML = '<div class="elite-v51-empty">No hay solicitudes de inventario.</div>';
       return;
     }
+    const share = requestShareControls(rows, box.querySelector("details"));
     box.innerHTML = rows.map((r) => {
       const st = String(r.estado || "pendiente").toLowerCase(), diff = Number(r.cantidad_comprada || 0) - Number(r.cantidad_entregada || 0), c = countPurchases(r);
       const photos = [r.foto_recibo_url, r.foto_compra_url, r.foto_entrega_url].filter(Boolean);
@@ -11406,6 +11461,7 @@ var __spreadValues = (a, b) => {
       const delivery = ["comprada", "lista_entrega"].includes(st) ? '<button style="background:#16a34a" onclick="eliteV54Deliver(\''.concat(r.id, "')\">Registrar entrega</button>") : "";
       return '<div class="elite-v54-card">'.concat(photo, "<h4>").concat(esc(r.producto_nombre || r.producto || "Producto"), " ").concat(source, '</h4><span class="elite-v54-badge ').concat(eliteV54StatusClass(st), '">').concat(esc(st), '</span><div class="elite-v54-meta"><b>Empleado:</b> ').concat(esc(r.empleado_nombre || "Administración"), "<br><b>Cantidad solicitada:</b> ").concat(Number(r.cantidad_solicitada || r.cantidad || 0), "<br><b>Urgencia:</b> ").concat(esc((r.urgencia || "normal").replaceAll("_", " ")), "<br><b>Solicitud:</b> ").concat(eliteV54Date(r.creado || r.fecha)).concat(r.nota ? "<br><b>Nota:</b> ".concat(esc(r.nota)) : "", '</div><div class="elite-v75-purchase-count">🛒 Comprado ').concat(c, " ").concat(c === 1 ? "vez" : "veces", "</div>").concat(photos.length ? '<div class="elite-v54-photo-grid">'.concat(photos.map((u) => '<a class="elite-v54-photo" href="'.concat(esc(u), '" target="_blank"><img src="').concat(esc(u), '"></a>')).join(""), "</div>") : "").concat(["comprada", "lista_entrega", "entregada", "confirmada"].includes(st) ? diff !== 0 ? '<div class="elite-v54-warning">⚠ Diferencia entre comprado y entregado: '.concat(diff, "</div>") : '<div class="elite-v54-ok">✅ Cantidades conciliadas</div>' : "", '<div class="elite-v54-actions">').concat(buyDelete).concat(delivery, '<button style="background:#475569" onclick="eliteV54History(\'').concat(r.id, "')\">Historial</button></div></div>");
     }).join("");
+    box.prepend(share);
   };
   window.eliteV55StopScanner = eliteV55StopScanner = async function(hideBox = true) {
     var _a;
@@ -13918,7 +13974,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
 
   function health(){
     let box=byId('elite-v900-health');if(!box){box=document.createElement('div');box.id='elite-v900-health';document.body.appendChild(box)}
-    box.textContent='Admin v9.0.63 · Suscripciones · Estimate ↔ Servicios ↔ Invoice · Inventario sin duplicados · Invoice/PDF corregido · Servicios ↔ Calendario · Inicio protegido · Nómina individual · Firebase '+(typeof db!=='undefined'?'OK':'pendiente')+' · Buscar '+(byId('buscarTrabajo')?'OK':'pendiente');
+    box.textContent='Admin v9.0.64 · Suscripciones · Estimate ↔ Servicios ↔ Invoice · Inventario sin duplicados · Invoice/PDF corregido · Servicios ↔ Calendario · Inicio protegido · Nómina individual · Firebase '+(typeof db!=='undefined'?'OK':'pendiente')+' · Buscar '+(byId('buscarTrabajo')?'OK':'pendiente');
   }
 
   function boot(){installSearch();guardServiceSave();health();console.info('[Elite Admin] v9.0.13 Stable activo · Estimate, Servicios e Invoice sincronizados')}
