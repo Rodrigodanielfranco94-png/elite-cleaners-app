@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Elite Admin v9.0.66 — Suscripciones y nómina individual — Elite Cleaners Company</title>
+    <title>Elite Admin v9.0.67 — Suscripciones y nómina individual — Elite Cleaners Company</title>
     <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-storage.js"></script>
@@ -1763,7 +1763,7 @@ style="width:100%;"></textarea>
     </aside>
     <main class="acc-main" id="accounting-capture-area">
       <button class="acc-btn gray acc-close-mobile" onclick="cerrarContabilidadElite()">← Volver</button>
-      <header class="acc-topbar"><div class="acc-heading"><h2>Contabilidad <span style="font-size:12px;color:#64748b;font-weight:700">v9.0.66</span></h2><p id="accounting-subtitle">Resumen financiero y contable de tu empresa</p></div><div class="acc-controls"><select class="acc-control" id="accounting-month-name" onchange="sincronizarMesContable()"></select><select class="acc-control" id="accounting-year" onchange="sincronizarMesContable()"></select><button class="acc-btn green" onclick="cerrarMesContable()">🔒 Cerrar Mes Contable</button><button class="acc-btn blue" onclick="exportarContabilidadExcel()">⇩ Exportar Excel</button><button class="acc-btn gray" onclick="descargarContabilidadPDF()">PDF</button><button class="acc-btn red" onclick="abrirAgregarGasto()">＋ Gasto</button></div></header>
+      <header class="acc-topbar"><div class="acc-heading"><h2>Contabilidad <span style="font-size:12px;color:#64748b;font-weight:700">v9.0.67</span></h2><p id="accounting-subtitle">Resumen financiero y contable de tu empresa</p></div><div class="acc-controls"><select class="acc-control" id="accounting-month-name" onchange="sincronizarMesContable()"></select><select class="acc-control" id="accounting-year" onchange="sincronizarMesContable()"></select><button class="acc-btn green" onclick="cerrarMesContable()">🔒 Cerrar Mes Contable</button><button class="acc-btn blue" onclick="exportarContabilidadExcel()">⇩ Exportar Excel</button><button class="acc-btn gray" onclick="descargarContabilidadPDF()">PDF</button><button class="acc-btn red" onclick="abrirAgregarGasto()">＋ Gasto</button></div></header>
       <input type="month" id="accounting-month" onchange="sincronizarSelectoresDesdeMes()" style="display:none">
 
       <section id="acc-monthly-goal" class="acc-goal-card">
@@ -1827,7 +1827,7 @@ style="width:100%;"></textarea>
 </section>
 <section class="acc-lower"><div class="acc-left-stack"><div class="acc-card acc-panel"><h3>Ganancia Neta de los Últimos 12 Meses (Empresa)</h3><div class="acc-chart-wrap"><canvas id="acc-company-chart"></canvas></div></div><div class="acc-mini-grid"><div class="acc-card acc-panel"><h3>Estado de Trabajos del Mes</h3><div class="acc-mini-chart"><canvas id="acc-status-chart"></canvas></div></div><div class="acc-card acc-panel"><h3>Gastos Operativos del Mes</h3><div class="acc-mini-chart"><canvas id="acc-expense-chart"></canvas></div><div style="display:flex;justify-content:space-between;font-size:12px;font-weight:900;margin-top:10px"><span>Total Gastos</span><span id="acc-total-gastos">$0.00</span></div><div class="acc-gasto-list"><div class="acc-gasto-list-title"><span>Detalle de gastos</span><span>Toca un gasto para editarlo</span></div><div id="acc-gastos-list"></div></div></div></div></div>
         <div class="acc-card acc-table-card"><div class="acc-table-title">Detalle de Servicios / Trabajos</div><div class="acc-table-scroll"><table class="acc-table"><thead><tr><th>Fecha</th><th>Cliente</th><th>Servicio</th><th>Vendido</th><th>Cobrado</th><th>Pendiente</th><th>Empleado(s)</th><th>Pago Staff</th><th>Restante</th><th>Rodrigo 35%</th><th>Dayana 35%</th><th>Empresa 30%</th><th>Estado Pago</th></tr></thead><tbody id="accounting-table-body"></tbody><tfoot id="accounting-table-total"></tfoot></table></div></div>
-      </section><div class="acc-footer">Elite Admin v9.0.66 • Contabilidad Profesional para tu Empresa</div>
+      </section><div class="acc-footer">Elite Admin v9.0.67 • Contabilidad Profesional para tu Empresa</div>
     </main>
   </div>
 </div>
@@ -5620,6 +5620,10 @@ window.eliteV51OpenInventory = function() {
 </script>
 
 <style>
+#elite-receipts .rc-month{margin:0 0 12px;background:#101b31;border:1px solid #334765;border-radius:14px;overflow:hidden}
+#elite-receipts .rc-month summary{cursor:pointer;padding:15px;font-size:17px;color:#93c5fd;font-weight:800}
+#elite-receipts .rc-month summary small{display:block;font-weight:500;font-size:14px;margin-top:5px}
+#elite-receipts .rc-month .rc-item{margin:0 8px 8px}
 #v54-tab-recibos{grid-column:1/-1}
 #elite-receipts{color:#e2e8f0;display:grid;gap:12px;min-width:0}
 #elite-receipts .rc-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -5658,7 +5662,7 @@ function eliteReceiptArchive(container) {
       <small>Archivar la foto no crea un gasto ni modifica el inventario.</small>
     </fieldset></form>
     <div role="status" data-message></div>
-    <strong>Historial de recibos</strong>
+    <strong>Recibos por mes</strong><small>Se organizan por fecha de compra. Tocá un mes para ver sus recibos.</small>
     <input type="search" aria-label="Buscar recibos" placeholder="Buscar tienda, producto o nota">
     <div class="rc-row"><label>Mes<input type="month" data-month></label><button type="button" style="align-self:end;background:#334155" data-clear>Ver todos</button></div>
     <small data-count></small><div data-list></div>
@@ -5675,22 +5679,52 @@ function eliteReceiptArchive(container) {
     const d = new Date();
     return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);
   };
+  const monthName = key => {
+    if (!key) return "Sin fecha de compra";
+    const [year, number] = key.split("-");
+    const name = new Date(2000, Number(number)-1, 1).toLocaleString("es",{month:"long"});
+    return name.charAt(0).toUpperCase()+name.slice(1)+" "+year;
+  };
   function add(data, source) {
     const url = data.recibo_url || data.foto_recibo_url;
     if (!/^https:\/\//i.test(url || "") || entries.has(url)) return;
-    const raw = data.fecha_compra_texto || data.fecha || data.fecha_compra || data.creado;
-    const day = raw?.toDate ? raw.toDate().toLocaleDateString("sv-SE") : String(raw || "").slice(0,10);
+    const raw = data.fecha_compra_texto || data.fecha_compra || data.fecha;
+    const date = raw?.toDate ? raw.toDate().toLocaleDateString("sv-SE",{timeZone:"America/Los_Angeles"}) : String(raw || "").slice(0,10);
+    const day = /^\d{4}-\d{2}-\d{2}$/.test(date) && Number.isFinite(Date.parse(date)) && new Date(date).toISOString().slice(0,10)===date ? date : "";
     entries.set(url,{url,day,source,store:data.tienda || data.proveedor || data.producto_nombre || "Recibo",
       amount:data.total ?? data.monto ?? data.total_pagado, note:data.nota_compra || data.nota || data.producto_nombre || ""});
   }
-  function render() {
+  function render(focusMonth) {
     const term = search.value.trim().toLowerCase();
     const rows = Array.from(entries.values()).filter(r => r.day.startsWith(month.value) &&
       [r.store,r.note,r.day].join(" ").toLowerCase().includes(term)).sort((a,b)=>b.day.localeCompare(a.day));
     count.textContent = (partial ? "Historial incompleto. Volvé a abrir Recibos para reintentar. " : "") +
-      (rows.length ? rows.length+" recibo(s) · Tocá para ampliar" : "No hay recibos para mostrar.");
-    list.replaceChildren();
+      (rows.length ? rows.length+(rows.length===1?" recibo":" recibos") : "No hay recibos para mostrar.");
+    const groups = new Map();
     for (const row of rows) {
+      const key = row.day.slice(0,7);
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(row);
+    }
+    list.replaceChildren();
+    const active = typeof focusMonth==="string" ? focusMonth : groups.keys().next().value;
+    for (const [key,items] of groups) {
+      const section = document.createElement("details");
+      section.className="rc-month";
+      section.open = key===active || !!term;
+      const summary = document.createElement("summary");
+      summary.textContent=monthName(key);
+      const info = document.createElement("small");
+      const priced = items.filter(r=>r.amount!=null && r.amount!=="" && Number.isFinite(Number(r.amount)));
+      const cents = priced.reduce((sum,r)=>sum+Math.round(Number(r.amount)*100),0);
+      const missing = items.length-priced.length;
+      info.textContent = items.length+(items.length===1?" recibo":" recibos") +
+        (priced.length?" · "+(cents/100).toLocaleString("en-US",{style:"currency",currency:"USD"}):"") +
+        (missing?" · "+missing+" sin importe":"");
+      summary.append(info);
+      section.append(summary);
+      list.append(section);
+      for (const row of items) {
       const item = document.createElement("a");
       item.className="rc-item";
       item.href=row.url; item.target="_blank"; item.rel="noopener noreferrer";
@@ -5702,7 +5736,8 @@ function eliteReceiptArchive(container) {
       const meta=document.createElement("div");
       meta.textContent=[row.day.split("-").reverse().join("/"),row.source].filter(Boolean).join(" · ");
       text.append(title,meta,row.note);
-      item.append(photo,text); list.append(item);
+      item.append(photo,text); section.append(item);
+      }
     }
   }
   search.oninput=month.onchange=render;
@@ -5765,8 +5800,8 @@ function eliteReceiptArchive(container) {
       preview.hidden=true; preview.removeAttribute("src");
       get("[data-fields]").hidden=true;
       search.value=month.value="";
-      render();
-      message.textContent="Recibo guardado.";
+      render(data.fecha.slice(0,7));
+      message.textContent="Recibo guardado en "+monthName(data.fecha.slice(0,7))+".";
     } catch(error) {
       message.textContent=error.code==="permission-denied" || error.code==="storage/unauthorized" ?
         "No se pudo guardar. Revisá los permisos de Firebase." :
@@ -14290,7 +14325,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
 
   function health(){
     let box=byId('elite-v900-health');if(!box){box=document.createElement('div');box.id='elite-v900-health';document.body.appendChild(box)}
-    box.textContent='Admin v9.0.66 · Suscripciones · Estimate ↔ Servicios ↔ Invoice · Inventario sin duplicados · Invoice/PDF corregido · Servicios ↔ Calendario · Inicio protegido · Nómina individual · Firebase '+(typeof db!=='undefined'?'OK':'pendiente')+' · Buscar '+(byId('buscarTrabajo')?'OK':'pendiente');
+    box.textContent='Admin v9.0.67 · Suscripciones · Estimate ↔ Servicios ↔ Invoice · Inventario sin duplicados · Invoice/PDF corregido · Servicios ↔ Calendario · Inicio protegido · Nómina individual · Firebase '+(typeof db!=='undefined'?'OK':'pendiente')+' · Buscar '+(byId('buscarTrabajo')?'OK':'pendiente');
   }
 
   function boot(){installSearch();guardServiceSave();health();console.info('[Elite Admin] v9.0.13 Stable activo · Estimate, Servicios e Invoice sincronizados')}
