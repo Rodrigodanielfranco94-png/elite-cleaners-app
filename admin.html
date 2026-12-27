@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Elite Admin v9.0.62 — Nómina individual — Elite Cleaners Company</title>
+    <title>Elite Admin v9.0.63 — Suscripciones y nómina individual — Elite Cleaners Company</title>
     <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-storage.js"></script>
@@ -1763,7 +1763,7 @@ style="width:100%;"></textarea>
     </aside>
     <main class="acc-main" id="accounting-capture-area">
       <button class="acc-btn gray acc-close-mobile" onclick="cerrarContabilidadElite()">← Volver</button>
-      <header class="acc-topbar"><div class="acc-heading"><h2>Contabilidad <span style="font-size:12px;color:#64748b;font-weight:700">v6.0.2</span></h2><p id="accounting-subtitle">Resumen financiero y contable de tu empresa</p></div><div class="acc-controls"><select class="acc-control" id="accounting-month-name" onchange="sincronizarMesContable()"></select><select class="acc-control" id="accounting-year" onchange="sincronizarMesContable()"></select><button class="acc-btn green" onclick="cerrarMesContable()">🔒 Cerrar Mes Contable</button><button class="acc-btn blue" onclick="exportarContabilidadExcel()">⇩ Exportar Excel</button><button class="acc-btn gray" onclick="descargarContabilidadPDF()">PDF</button><button class="acc-btn red" onclick="abrirAgregarGasto()">＋ Gasto</button></div></header>
+      <header class="acc-topbar"><div class="acc-heading"><h2>Contabilidad <span style="font-size:12px;color:#64748b;font-weight:700">v9.0.63</span></h2><p id="accounting-subtitle">Resumen financiero y contable de tu empresa</p></div><div class="acc-controls"><select class="acc-control" id="accounting-month-name" onchange="sincronizarMesContable()"></select><select class="acc-control" id="accounting-year" onchange="sincronizarMesContable()"></select><button class="acc-btn green" onclick="cerrarMesContable()">🔒 Cerrar Mes Contable</button><button class="acc-btn blue" onclick="exportarContabilidadExcel()">⇩ Exportar Excel</button><button class="acc-btn gray" onclick="descargarContabilidadPDF()">PDF</button><button class="acc-btn red" onclick="abrirAgregarGasto()">＋ Gasto</button></div></header>
       <input type="month" id="accounting-month" onchange="sincronizarSelectoresDesdeMes()" style="display:none">
 
       <section id="acc-monthly-goal" class="acc-goal-card">
@@ -1789,12 +1789,45 @@ style="width:100%;"></textarea>
       </section>
       <section class="acc-row3">
         <div class="acc-card acc-panel"><h3>Resumen Financiero del Mes</h3><div class="acc-summary-line"><span>Dinero Cobrado</span><b class="acc-green" id="acc-res-cobrado">$0.00</b></div><div class="acc-summary-line"><span>(−) Empleados · Horas × tarifa</span><b class="acc-red" id="acc-res-nomina">-$0.00</b></div><div class="acc-summary-line"><span>(−) Gastos Operativos</span><b class="acc-red" id="acc-res-gastos">-$0.00</b></div><div class="acc-summary-line total"><span>= Fondo repartible después de empleados y gastos</span><b class="acc-green" id="acc-neta">$0.00</b></div></div>
-        <div class="acc-card acc-panel"><h3>Distribución del restante (35% / 35% / 30%)</h3><div class="acc-distribution"><div class="acc-split"><b class="acc-blue">Rodrigo 35%</b><strong class="acc-blue" id="acc-rodrigo">$0.00</strong></div><div class="acc-split"><b class="acc-purple">Dayana 35%</b><strong class="acc-purple" id="acc-dayana">$0.00</strong></div><div class="acc-split"><b class="acc-green">Empresa 30%</b><strong class="acc-green" id="acc-empresa">$0.00</strong></div></div><div class="acc-company-money"><span>Dinero Disponible para Empresa</span><span id="acc-empresa-neto">$0.00</span></div></div>
+        <div class="acc-card acc-panel"><h3>Distribución del restante (35% / 35% / 30%)</h3><div class="acc-distribution"><div class="acc-split"><b class="acc-blue">Rodrigo 35%</b><strong class="acc-blue" id="acc-rodrigo">$0.00</strong></div><div class="acc-split"><b class="acc-purple">Dayana 35%</b><strong class="acc-purple" id="acc-dayana">$0.00</strong></div><div class="acc-split"><b class="acc-green">Empresa 30%</b><strong class="acc-green" id="acc-empresa">$0.00</strong></div></div><div class="acc-summary-line"><span>− Tecnología</span><b id="techCost" class="acc-red"></b></div><div class="acc-company-money"><span>Dinero Disponible para Empresa</span><span id="acc-empresa-neto">$0.00</span></div></div>
         <div class="acc-card acc-panel"><h3>Cuentas por Cobrar</h3><div class="acc-receivable-line"><span>Total Vendido</span><b class="acc-blue" id="acc-cxc-vendido">$0.00</b></div><div class="acc-receivable-line"><span>Total Cobrado</span><b class="acc-green" id="acc-cxc-cobrado">$0.00</b></div><div class="acc-receivable-line acc-subline"><span>• Depósitos Recibidos</span><b class="acc-blue" id="acc-depositos">$0.00</b></div><div class="acc-receivable-line acc-subline"><span>• Balances Recibidos</span><b class="acc-blue" id="acc-balances">$0.00</b></div><div class="acc-receivable-line"><b>Pendiente por Cobrar</b><b class="acc-orange" id="acc-cxc-pendiente">$0.00</b></div><div class="acc-progress"><div id="acc-progress-bar" style="width:0%"></div></div><div class="acc-progress-label" id="acc-progress-label">0% cobrado</div></div>
       </section>
-      <section class="acc-lower"><div class="acc-left-stack"><div class="acc-card acc-panel"><h3>Ganancia Neta de los Últimos 12 Meses (Empresa)</h3><div class="acc-chart-wrap"><canvas id="acc-company-chart"></canvas></div></div><div class="acc-mini-grid"><div class="acc-card acc-panel"><h3>Estado de Trabajos del Mes</h3><div class="acc-mini-chart"><canvas id="acc-status-chart"></canvas></div></div><div class="acc-card acc-panel"><h3>Gastos Operativos del Mes</h3><div class="acc-mini-chart"><canvas id="acc-expense-chart"></canvas></div><div style="display:flex;justify-content:space-between;font-size:12px;font-weight:900;margin-top:10px"><span>Total Gastos</span><span id="acc-total-gastos">$0.00</span></div><div class="acc-gasto-list"><div class="acc-gasto-list-title"><span>Detalle de gastos</span><span>Toca un gasto para editarlo</span></div><div id="acc-gastos-list"></div></div></div></div></div>
+      <section class="acc-card acc-panel" id="techPanel">
+<style>
+#techPanel{margin-bottom:14px;color:#162b42}#techPanel h3{margin-bottom:6px;font-size:17px}
+#techPanel p,#techDialog p{font-size:13px;line-height:1.5;color:#52657a}
+#techList{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,355px),1fr));gap:0 24px}
+#techList>div,.techHead{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap}
+#techList>div{padding:12px 0;border-top:1px solid #dfe7ef;font-size:14px}
+#techList>div>div{flex:1;min-width:110px;overflow-wrap:anywhere}
+#techList small{display:block;color:#52657a;margin-top:5px}.techOff b{color:#64748b}
+#techPanel button,#techDialog button{background:#e9f2ff;color:#1556a1;border:0;border-radius:9px;padding:11px;font-weight:650;cursor:pointer;width:auto;margin:0}
+#techPanel #techNew,#techDialog button[type=submit]{background:#144988;color:white}
+#techDialog{width:min(430px,94vw);border:none;border-radius:16px;padding:22px;background:white;color:#162b42;box-sizing:border-box;margin:auto}
+#techDialog::backdrop{background:#10203099}
+#techForm label{display:block;font-size:13px;margin:10px 0}
+#techForm input,#techForm select{display:block;width:100%;padding:10px;background:#f7faff;color:#162b42;border:1px solid #bdcbdc;border-radius:8px;box-sizing:border-box;font-size:16px}
+#techForm :disabled{opacity:.6}
+@media print{#techPanel button,#techList .techOff,#techDialog{display:none!important}}
+</style>
+<div class="techHead"><div><h3>Suscripciones y gastos tecnológicos</h3><b id="techSummary"></b></div><button type="button" id="techNew" onclick="techEdit(obtenerDatosContabilidad().mes)">+ Agregar servicio</button></div>
+<p>Solo se descuenta del 30% de la empresa. Activá cada servicio desde su primer mes. Los importes inactivos son referencias. Para consumos variables, editá la factura del mes. No repitas estos cargos en Gastos Operativos.</p>
+<div id="techList"></div>
+<dialog id="techDialog"><form id="techForm">
+<h3>Servicio · <span id="techMonth"></span></h3>
+<label>Acción<select name="mode"><option value="rule">Guardar desde este mes</option><option value="bill">Factura solo de este mes</option><option value="stop">Pausar desde este mes</option></select></label>
+<label>Servicio<input name="provider" required maxlength="70"></label>
+<label>Importe en USD<input type="number" name="amount" required step="0.01" min="0" max="9999999" inputmode="decimal"></label>
+<label>Frecuencia<select name="period"><option value="1">Mensual</option><option value="12">Anual</option></select></label>
+<label>Día de renovación<input name="day" type="number" min="1" max="31" required></label>
+<label>Referencia de factura o consumo<input name="memo" maxlength="140"></label>
+<p id="techHelp"></p>
+<div class="techHead"><button type="button" onclick="this.closest('dialog').close()">Cancelar</button><button name="save" type="submit">Guardar</button></div>
+</form></dialog>
+</section>
+<section class="acc-lower"><div class="acc-left-stack"><div class="acc-card acc-panel"><h3>Ganancia Neta de los Últimos 12 Meses (Empresa)</h3><div class="acc-chart-wrap"><canvas id="acc-company-chart"></canvas></div></div><div class="acc-mini-grid"><div class="acc-card acc-panel"><h3>Estado de Trabajos del Mes</h3><div class="acc-mini-chart"><canvas id="acc-status-chart"></canvas></div></div><div class="acc-card acc-panel"><h3>Gastos Operativos del Mes</h3><div class="acc-mini-chart"><canvas id="acc-expense-chart"></canvas></div><div style="display:flex;justify-content:space-between;font-size:12px;font-weight:900;margin-top:10px"><span>Total Gastos</span><span id="acc-total-gastos">$0.00</span></div><div class="acc-gasto-list"><div class="acc-gasto-list-title"><span>Detalle de gastos</span><span>Toca un gasto para editarlo</span></div><div id="acc-gastos-list"></div></div></div></div></div>
         <div class="acc-card acc-table-card"><div class="acc-table-title">Detalle de Servicios / Trabajos</div><div class="acc-table-scroll"><table class="acc-table"><thead><tr><th>Fecha</th><th>Cliente</th><th>Servicio</th><th>Vendido</th><th>Cobrado</th><th>Pendiente</th><th>Empleado(s)</th><th>Pago Staff</th><th>Restante</th><th>Rodrigo 35%</th><th>Dayana 35%</th><th>Empresa 30%</th><th>Estado Pago</th></tr></thead><tbody id="accounting-table-body"></tbody><tfoot id="accounting-table-total"></tfoot></table></div></div>
-      </section><div class="acc-footer">Elite Admin v6.0.3 • Contabilidad Profesional para tu Empresa</div>
+      </section><div class="acc-footer">Elite Admin v9.0.63 • Contabilidad Profesional para tu Empresa</div>
     </main>
   </div>
 </div>
@@ -4009,17 +4042,119 @@ window.loginAdmin = async function() {
   }
 };
 revisarSesion();
+// Suscripciones. Una regla por proveedor, con versiones por mes y excepciones de factura.
+const techBase = [
+ ['gpt','ChatGPT Pro 100',100],['runway','Runway Pro',35],['eleven','ElevenLabs Creator',22],
+ ['twilio','Twilio',5],['openai','API de OpenAI',20],['firebase','Firebase',0],
+ ['vercel','Vercel',0],['siteground','SiteGround',0],['dominio','Dominio',0],
+ ['whatsapp','WhatsApp Business API',0],['runapi','API de Runway',0]
+].map(([key,name,amount])=>({key,name,cents:amount*100,day:1,period:key==='dominio'?12:1,active:false}));
+let techDocs=[], techReady=false, techClosedReady=false;
+function techRules(month){
+ const entries=new Map(techBase.map(v=>[v.key,v]));
+ for(const doc of techDocs){
+   const start=Object.keys(doc.rules||{}).filter(k=>k<=month).sort().pop();
+   if(!start) continue;
+   const rule=doc.rules[start], bill=doc.bills?.[month];
+   entries.set(rule.key,{...rule,start,bill,rev:doc.rev});
+ }
+ return Array.from(entries.values()).map(r=>{
+   const due=r.active && (r.period===1 || r.start.slice(5)===month.slice(5));
+   const day=Math.min(r.day,new Date(+month.slice(0,4),+month.slice(5),0).getDate());
+   return {...r,due,date:month+'-'+String(day).padStart(2,'0'),cost:due?(r.bill?.cents??r.cents):0};
+ });
+}
+function techMonthly(month){
+ const closed=cierresContables.find(c=>c.mes===month&&c.cerrado);
+ const rows=closed?(closed.tecnologia||[]):techRules(month);
+ return {rows,locked:!!closed,total:rows.reduce((sum,r)=>sum+r.cost,0)/100};
+}
+function techRender(d){
+ const host=document.getElementById('techList'), t=d.tech;
+ host.replaceChildren();
+ const ready=techReady&&techClosedReady;
+ document.getElementById('techNew').hidden=t.locked||!ready;
+ document.getElementById('techSummary').textContent=!ready?'Pendiente de sincronización con Firebase':d.mes+' · '+dinero(t.total)+' de $200'+(t.locked?' · Mes cerrado':'')+(t.total>200?' · Presupuesto superado en '+dinero(t.total-200):'')+(d.netoEmpresa<0?' · Déficit de '+dinero(-d.netoEmpresa):'');
+ document.getElementById('techSummary').style.color=t.total>200||d.netoEmpresa<0?'#b42318':'#116555';
+ for(const r of t.rows){
+   if(t.locked&&!r.due)continue;
+   const row=document.createElement('div'), info=document.createElement('div'), title=document.createElement('strong'), note=document.createElement('small'), value=document.createElement('b');
+   title.textContent=r.name;
+   note.textContent=(r.active?(r.due?r.date+(r.bill?' · Factura':' · Previsto'):'Renueva en '+MESES_CONTABILIDAD[+r.start.slice(5)-1]):r.start?'Pausado':'Sin activar')+' · '+(r.period===12?'Anual':'Mensual')+(r.bill?.note?' · '+r.bill.note:'');
+   value.textContent=dinero((r.due?r.cost:r.cents)/100);
+   info.append(title,note);row.append(info,value);
+   if(!r.due)row.className='techOff';
+   if(!t.locked&&ready){
+    const btn=document.createElement('button');btn.type='button';btn.textContent=r.active?'Editar':'Activar';
+    btn.onclick=()=>techEdit(d.mes,r);row.append(btn);
+   }
+   host.append(row);
+ }
+ if(!host.childElementCount&&ready)host.textContent='Sin cargos tecnológicos este mes.';
+}
+function techEdit(month,r){
+ const form=document.getElementById('techForm'), el=form.elements;
+ const key=r?.key||db.collection('gastos_contabilidad').doc().id;
+ const current=techDocs.find(x=>x.id==='tech_'+key);
+ const rev=current?.rev||0;
+ form.reset();
+ document.getElementById('techMonth').textContent=month;
+ el.provider.value=r?.name||'';el.amount.value=r?r.cents/100:'';
+ el.day.value=r?.day||1;el.period.value=r?.period||1;
+ el.mode.value='rule';
+ el.mode.querySelector('[value=bill]').disabled=!r?.due;
+ el.mode.querySelector('[value=stop]').disabled=!r?.active;
+ el.memo.value=r?.bill?.note||'';
+ el.mode.onchange=()=>{
+   const bill=el.mode.value==='bill', stop=el.mode.value==='stop';
+   el.provider.disabled=el.day.disabled=el.period.disabled=bill||stop;
+   el.amount.disabled=stop;el.memo.disabled=!bill;
+   el.amount.value=r?(bill?r.cost:r.cents)/100:'';
+   document.getElementById('techHelp').textContent=bill?'Reemplaza la previsión solo en este mes. Podés indicar cero.':stop?'Se detiene desde este mes hasta la siguiente regla programada.':'Se aplica desde este mes hasta el próximo cambio. En planes anuales, elegí el mes de renovación. Una factura guardada tiene prioridad.';
+ };
+ el.mode.onchange();
+ const dialog=document.getElementById('techDialog');dialog.showModal();
+ form.onsubmit=async event=>{
+  event.preventDefault();
+  const name=el.provider.value.trim(), mode=el.mode.value, cents=Math.round(Number(el.amount.value)*100);
+  if(!name||!Number.isSafeInteger(cents)||cents<0||(mode==='rule'&&!cents))return alert('Revisá el nombre y el importe.');
+  if(techRules(month).some(v=>v.key!==key&&v.name.toLowerCase()===name.toLowerCase()))return alert('Ese servicio ya existe. Editá su fila.');
+  const rule={key,name,cents,period:+el.period.value,day:+el.day.value,active:mode!=='stop'};
+  const memo=el.memo.value.trim();
+  el.save.disabled=true;
+  try{
+    const ref=db.collection('gastos_contabilidad').doc('tech_'+key);
+    await db.runTransaction(async tx=>{
+      const close=await tx.get(db.collection('cierres_contables').doc(month));
+      const snap=await tx.get(ref), data=snap.data()||{};
+      if(close.data()?.cerrado)throw Error('El mes ya está cerrado.');
+      if((data.rev||0)!==rev)throw Error('El servicio cambió. Volvé a abrirlo.');
+      const rules={...data.rules},bills={...data.bills};
+      if(mode==='bill')bills[month]={cents,note:memo};
+      else rules[month]=rule;
+      tx.set(ref,{kind:'eliteTech',rules,bills,rev:rev+1,monto:0});
+    });
+    dialog.close();
+  }catch(e){alert('No se guardó el cambio. '+e.message)}
+  finally{el.save.disabled=false}
+ };
+}
+
 let gastosContabilidad = [];
 let cierresContables = [];
 let graficosContabilidad = {};
 const MESES_CONTABILIDAD = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
 db.collection("gastos_contabilidad").onSnapshot((snap) => {
   var _a;
-  gastosContabilidad = snap.docs.map((doc) => __spreadValues({ id: doc.id }, doc.data()));
+  techDocs = snap.docs.filter(doc=>doc.data().kind==='eliteTech').map(doc=>({...doc.data(),id:doc.id}));
+  techReady=true;
+  gastosContabilidad = snap.docs.filter(doc=>doc.data().kind!=='eliteTech').map((doc) => __spreadValues({ id: doc.id }, doc.data()));
   if (((_a = document.getElementById("elite-accounting-modal")) == null ? void 0 : _a.style.display) === "block") renderContabilidadElite();
 });
 db.collection("cierres_contables").onSnapshot((snap) => {
   cierresContables = snap.docs.map((doc) => __spreadValues({ id: doc.id }, doc.data()));
+  techClosedReady=true;
+  if(document.getElementById("elite-accounting-modal")?.style.display==="block")renderContabilidadElite();
 });
 function dinero(n) {
   return Number(n || 0).toLocaleString("en-US", { style: "currency", currency: "USD", minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -4041,6 +4176,8 @@ function inicializarSelectoresContabilidad() {
     const n = Number(String(g.fecha || "").slice(0, 4));
     if (n) years.add(n);
   });
+  for(const doc of techDocs) for(const k of Object.keys(doc.rules||{})) years.add(+k.slice(0,4));
+  years.add(new Date().getFullYear()+1);
   y.innerHTML = [...years].sort((a, b) => b - a).map((n) => '<option value="'.concat(n, '">').concat(n, "</option>")).join("");
   hidden.value = hidden.value || mesActualInput();
   sincronizarSelectoresDesdeMes(false);
@@ -4199,6 +4336,7 @@ function obtenerDatosContabilidad(mesForzado) {
   const rodrigo = gananciaReal * 0.35;
   const dayana = gananciaReal * 0.35;
   const empresa = gananciaReal * 0.3;
+  const tech=techMonthly(mes), netoEmpresa=(Math.round(empresa*100+1e-7)-Math.round(tech.total*100))/100;
   filas.forEach((f) => {
     const proporcion = fondoEmpresaAntesGastos > 0 ? f.restanteEmpresaBruto / fondoEmpresaAntesGastos : 0;
     const gastoAsignado = Math.min(f.restanteEmpresaBruto, gastos * proporcion);
@@ -4226,19 +4364,21 @@ function obtenerDatosContabilidad(mesForzado) {
     gananciaReal,
     rodrigo,
     dayana,
-    empresa
+    empresa, tech, netoEmpresa
   };
 }
 function renderContabilidadElite() {
   const d = obtenerDatosContabilidad(), [y, m] = d.mes.split("-");
   document.getElementById("accounting-subtitle").innerText = "Resumen financiero y contable de ".concat(MESES_CONTABILIDAD[Number(m) - 1], " ").concat(y);
-  const ids = { "acc-vendido": d.vendido, "acc-cobrado": d.cobrado, "acc-pendiente": d.pendiente, "acc-gastos": d.gastos, "acc-empleados": d.pagoEmpleados, "acc-res-cobrado": d.cobrado, "acc-neta": d.gananciaReal, "acc-rodrigo": d.rodrigo, "acc-dayana": d.dayana, "acc-empresa": d.empresa, "acc-empresa-neto": d.empresa, "acc-cxc-vendido": d.vendido, "acc-cxc-cobrado": d.cobrado, "acc-depositos": d.depositos, "acc-balances": d.balances, "acc-cxc-pendiente": d.pendiente, "acc-total-gastos": d.gastos };
+  const ids = { "acc-vendido": d.vendido, "acc-cobrado": d.cobrado, "acc-pendiente": d.pendiente, "acc-gastos": d.gastos, "acc-empleados": d.pagoEmpleados, "acc-res-cobrado": d.cobrado, "acc-neta": d.gananciaReal, "acc-rodrigo": d.rodrigo, "acc-dayana": d.dayana, "acc-empresa": d.empresa, "acc-empresa-neto": d.netoEmpresa, "techCost": d.tech.total, "acc-cxc-vendido": d.vendido, "acc-cxc-cobrado": d.cobrado, "acc-depositos": d.depositos, "acc-balances": d.balances, "acc-cxc-pendiente": d.pendiente, "acc-total-gastos": d.gastos };
   Object.entries(ids).forEach(([id, v]) => {
     const el = document.getElementById(id);
     if (el) el.innerText = dinero(v);
   });
   document.getElementById("acc-res-nomina").innerText = "-" + dinero(d.pagoEmpleados);
   document.getElementById("acc-res-gastos").innerText = "-" + dinero(d.gastos);
+  techRender(d);
+  if(!techReady||!techClosedReady) for(const id of ['techCost','acc-empresa-neto'])document.getElementById(id).textContent='Pendiente';
   renderDetalleEmpleadosContabilidad(d);
   const pct = d.vendido > 0 ? Math.min(d.cobrado / d.vendido * 100, 100) : 0;
   document.getElementById("acc-progress-bar").style.width = pct.toFixed(1) + "%";
@@ -4305,7 +4445,7 @@ function renderGraficosContabilidad(d) {
     const x = new Date(base.getFullYear(), base.getMonth() - i, 1);
     keys.push("".concat(x.getFullYear(), "-").concat(String(x.getMonth() + 1).padStart(2, "0")));
   }
-  graficosContabilidad.empresa = new Chart(document.getElementById("acc-company-chart"), { type: "bar", data: { labels: keys.map((k) => MESES_CONTABILIDAD[Number(k.slice(5, 7)) - 1].slice(0, 3)), datasets: [{ data: keys.map((k) => obtenerDatosContabilidad(k).empresa), backgroundColor: "#60a5fa", borderRadius: 5 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { callback: (v) => "$" + v } } } } });
+  graficosContabilidad.empresa = new Chart(document.getElementById("acc-company-chart"), { type: "bar", data: { labels: keys.map((k) => MESES_CONTABILIDAD[Number(k.slice(5, 7)) - 1].slice(0, 3)), datasets: [{ data: keys.map((k) => obtenerDatosContabilidad(k).netoEmpresa), backgroundColor: "#60a5fa", borderRadius: 5 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { callback: (v) => "$" + v } } } } });
   const c = { pagado: 0, deposito: 0, parcial: 0, nopagado: 0 };
   d.filas.forEach((f) => {
     if (f.estadoPago === "Pagado") c.pagado++;
@@ -4413,16 +4553,18 @@ async function eliminarGastoContabilidad() {
   }
 }
 async function cerrarMesContable() {
+  if(!techReady||!techClosedReady)return alert("Esperá la sincronización de gastos y cierres.");
   const d = obtenerDatosContabilidad();
   if (cierresContables.some((c) => c.mes === d.mes && c.cerrado === true)) return alert("Este mes ya está cerrado.");
   if (!confirm("¿Cerrar contablemente ".concat(d.mes, "? Los trabajos NO serán eliminados."))) return;
-  await db.collection("cierres_contables").doc(d.mes).set({ mes: d.mes, cerrado: true, fecha_cierre: (/* @__PURE__ */ new Date()).toISOString(), resumen: { vendido: d.vendido, cobrado: d.cobrado, pendiente: d.pendiente, nomina_horas_a_20_por_hora: d.pagoEmpleados, fondo_empresa_antes_gastos: d.fondoEmpresaAntesGastos, gastos: d.gastos, ganancia_real: d.gananciaReal, rodrigo: d.rodrigo, dayana: d.dayana, empresa: d.empresa }, timestamp: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
+  await db.collection("cierres_contables").doc(d.mes).set({ mes: d.mes, cerrado: true, fecha_cierre: (/* @__PURE__ */ new Date()).toISOString(), resumen: { vendido: d.vendido, cobrado: d.cobrado, pendiente: d.pendiente, nomina_horas_a_20_por_hora: d.pagoEmpleados, fondo_empresa_antes_gastos: d.fondoEmpresaAntesGastos, gastos: d.gastos, ganancia_real: d.gananciaReal, rodrigo: d.rodrigo, dayana: d.dayana, empresa: d.empresa, tecnologia:d.tech.total, empresa_neta:d.netoEmpresa }, tecnologia:JSON.parse(JSON.stringify(d.tech.rows.filter(r=>r.due))), timestamp: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
   const batch = db.batch();
   d.trabajos.forEach((s) => batch.update(db.collection("servicios").doc(s.id), { mes_contable: d.mes, mes_cerrado: true }));
   await batch.commit();
   alert("Mes cerrado correctamente. No se eliminó ningún trabajo.");
 }
 function exportarContabilidadExcel() {
+  if(!techReady||!techClosedReady)return alert("Esperá la sincronización de gastos y cierres.");
   const d = obtenerDatosContabilidad(), wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet([{
     Mes: d.mes,
@@ -4437,7 +4579,9 @@ function exportarContabilidadExcel() {
     "Fondo repartible": d.gananciaReal,
     "Rodrigo 35%": d.rodrigo,
     "Dayana 35%": d.dayana,
-    "Empresa 30%": d.empresa
+    "Empresa 30%": d.empresa,
+    "Tecnología":d.tech.total,
+    "Empresa disponible":d.netoEmpresa
   }]), "Resumen");
   XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(d.filas.map((f) => ({
     Fecha: f.fecha,
@@ -4471,9 +4615,13 @@ function exportarContabilidadExcel() {
     Monto: Number(g.monto || 0),
     Nota: g.nota || ""
   }))), "Gastos");
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(d.tech.rows.filter(r=>r.due).map(r=>({
+    Servicio:r.name, Renovación:r.date, Frecuencia:r.period===12?'Anual':'Mensual', Importe:r.cost/100, Origen:r.bill?'Factura':'Previsto', Referencia:r.bill?.note||''
+  }))),"Tecnología");
   XLSX.writeFile(wb, "Elite_Contabilidad_".concat(d.mes, ".xlsx"));
 }
 function descargarContabilidadPDF() {
+  if(!techReady||!techClosedReady)return alert("Esperá la sincronización de gastos y cierres.");
   window.print();
 }
 </script>
@@ -13690,7 +13838,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
 <script id="elite-admin-v900-stable-js">
 (function(){
   'use strict';
-  const VERSION='9.0.62';
+  const VERSION='9.0.63';
   const state={searchRefreshTimer:0,searchRefreshBusy:false,searchSeq:0};
   const byId=id=>document.getElementById(id);
   const text=v=>String(v==null?'':v);
@@ -13770,7 +13918,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
 
   function health(){
     let box=byId('elite-v900-health');if(!box){box=document.createElement('div');box.id='elite-v900-health';document.body.appendChild(box)}
-    box.textContent='Admin v9.0.62 · Estimate ↔ Servicios ↔ Invoice · Inventario sin duplicados · Invoice/PDF corregido · Servicios ↔ Calendario · Inicio protegido · Nómina individual · Firebase '+(typeof db!=='undefined'?'OK':'pendiente')+' · Buscar '+(byId('buscarTrabajo')?'OK':'pendiente');
+    box.textContent='Admin v9.0.63 · Suscripciones · Estimate ↔ Servicios ↔ Invoice · Inventario sin duplicados · Invoice/PDF corregido · Servicios ↔ Calendario · Inicio protegido · Nómina individual · Firebase '+(typeof db!=='undefined'?'OK':'pendiente')+' · Buscar '+(byId('buscarTrabajo')?'OK':'pendiente');
   }
 
   function boot(){installSearch();guardServiceSave();health();console.info('[Elite Admin] v9.0.13 Stable activo · Estimate, Servicios e Invoice sincronizados')}
