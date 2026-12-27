@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Elite Admin v9.0.69 — Suscripciones y nómina individual — Elite Cleaners Company</title>
+    <title>Elite Admin v9.0.70 — Suscripciones y nómina individual — Elite Cleaners Company</title>
     <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-storage.js"></script>
@@ -1763,7 +1763,7 @@ style="width:100%;"></textarea>
     </aside>
     <main class="acc-main" id="accounting-capture-area">
       <button class="acc-btn gray acc-close-mobile" onclick="cerrarContabilidadElite()">← Volver</button>
-      <header class="acc-topbar"><div class="acc-heading"><h2>Contabilidad <span style="font-size:12px;color:#64748b;font-weight:700">v9.0.69</span></h2><p id="accounting-subtitle">Resumen financiero y contable de tu empresa</p></div><div class="acc-controls"><select class="acc-control" id="accounting-month-name" onchange="sincronizarMesContable()"></select><select class="acc-control" id="accounting-year" onchange="sincronizarMesContable()"></select><button class="acc-btn green" onclick="cerrarMesContable()">🔒 Cerrar Mes Contable</button><button class="acc-btn blue" onclick="exportarContabilidadExcel()">⇩ Exportar Excel</button><button class="acc-btn gray" onclick="descargarContabilidadPDF()">PDF</button><button class="acc-btn red" onclick="abrirAgregarGasto()">＋ Gasto</button></div></header>
+      <header class="acc-topbar"><div class="acc-heading"><h2>Contabilidad <span style="font-size:12px;color:#64748b;font-weight:700">v9.0.70</span></h2><p id="accounting-subtitle">Resumen financiero y contable de tu empresa</p></div><div class="acc-controls"><select class="acc-control" id="accounting-month-name" onchange="sincronizarMesContable()"></select><select class="acc-control" id="accounting-year" onchange="sincronizarMesContable()"></select><button class="acc-btn green" onclick="cerrarMesContable()">🔒 Cerrar Mes Contable</button><button class="acc-btn blue" onclick="exportarContabilidadExcel()">⇩ Exportar Excel</button><button class="acc-btn gray" onclick="descargarContabilidadPDF()">PDF</button><button class="acc-btn red" onclick="abrirAgregarGasto()">＋ Gasto</button></div></header>
       <input type="month" id="accounting-month" onchange="sincronizarSelectoresDesdeMes()" style="display:none">
 
       <section id="acc-monthly-goal" class="acc-goal-card">
@@ -1827,7 +1827,7 @@ style="width:100%;"></textarea>
 </section>
 <section class="acc-lower"><div class="acc-left-stack"><div class="acc-card acc-panel"><h3>Ganancia Neta de los Últimos 12 Meses (Empresa)</h3><div class="acc-chart-wrap"><canvas id="acc-company-chart"></canvas></div></div><div class="acc-mini-grid"><div class="acc-card acc-panel"><h3>Estado de Trabajos del Mes</h3><div class="acc-mini-chart"><canvas id="acc-status-chart"></canvas></div></div><div class="acc-card acc-panel"><h3>Gastos Operativos del Mes</h3><div class="acc-mini-chart"><canvas id="acc-expense-chart"></canvas></div><div style="display:flex;justify-content:space-between;font-size:12px;font-weight:900;margin-top:10px"><span>Total Gastos</span><span id="acc-total-gastos">$0.00</span></div><div class="acc-gasto-list"><div class="acc-gasto-list-title"><span>Detalle de gastos</span><span>Toca un gasto para editarlo</span></div><div id="acc-gastos-list"></div></div></div></div></div>
         <div class="acc-card acc-table-card"><div class="acc-table-title">Detalle de Servicios / Trabajos</div><div class="acc-table-scroll"><table class="acc-table"><thead><tr><th>Fecha</th><th>Cliente</th><th>Servicio</th><th>Vendido</th><th>Cobrado</th><th>Pendiente</th><th>Empleado(s)</th><th>Pago Staff</th><th>Restante</th><th>Rodrigo 35%</th><th>Dayana 35%</th><th>Empresa 30%</th><th>Estado Pago</th></tr></thead><tbody id="accounting-table-body"></tbody><tfoot id="accounting-table-total"></tfoot></table></div></div>
-      </section><div class="acc-footer">Elite Admin v9.0.69 • Contabilidad Profesional para tu Empresa</div>
+      </section><div class="acc-footer">Elite Admin v9.0.70 • Contabilidad Profesional para tu Empresa</div>
     </main>
   </div>
 </div>
@@ -5694,6 +5694,85 @@ function eliteLoadReceiptReader(){
   }).catch(err=>{eliteReceiptReader=null;throw err;});
   return eliteReceiptReader;
 }
+function elitePendingProduct(r){
+  const state=String(r.estado||"pendiente").trim().toLowerCase();
+  const qty=Number(r.cantidad_solicitada??r.cantidad??r.cantidad_aprobada);
+  const name=String(r.producto_nombre||r.producto||"").trim();
+  if(!["pendiente_compra","pendiente","aprobada","solicitada","por_comprar"].includes(state)||!name||!Number.isSafeInteger(qty)||qty<=0)return null;
+  const norm=t=>String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+  const code=String(r.codigo_barras||"").replace(/\D/g,"");
+  const sku=r.catalogo_id||r.producto_id;
+  const time=r.creado?.toMillis?.()||r.fecha?.toMillis?.()||Date.parse(r.creado||r.fecha)||0;
+  const key=sku?"id:"+sku:[norm(name),norm(r.marca),norm(r.tamano),code].join("|");
+  return {key,name,qty,code,time,id:r.id,day:time?new Date(time).toLocaleDateString("sv-SE",{timeZone:"America/Los_Angeles"}):"",label:norm(name)};
+}
+function eliteReceiptGroups(requests,text,day){
+  const groups=new Map();
+  for(const r of requests){
+    const p=elitePendingProduct(r);
+    if(!p || (day&&p.day>day))continue;
+    if(!groups.has(p.key))groups.set(p.key,{...p,qty:0,units:0,items:[],variant:[r.marca,r.tamano].filter(Boolean).join(" ")});
+    const g=groups.get(p.key);
+    g.qty+=p.qty; g.items.push(p);
+  }
+  const all=[...groups.values()];
+  for(const g of all)g.items.sort((a,b)=>a.time-b.time||a.id.localeCompare(b.id));
+  const lines=text.split(/\r?\n/).map(t=>t.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g," "));
+  let review=false;
+  for(let i=0;i<lines.length;i++){
+    const line=lines[i];
+    if(!line||/\b(subtotal|total|discount|coupon|tax|savings|cash|change|balance|visa|debit|ahorro|points|descuento)\b/.test(line))continue;
+    const words=" "+line.replace(/[^a-z0-9]+/g," ").trim()+" ";
+    const codes=all.filter(g=>g.code.length>=8 && words.includes(" "+g.code+" "));
+    const names=all.filter(g=>g.label.length>=4 && !["producto","otro producto","otros"].includes(g.label) && words.includes(" "+g.label+" "));
+    const hits=codes.length?codes:names.filter(g=>!names.some(h=>h!==g && h.label!==g.label && (" "+h.label+" ").includes(" "+g.label+" ")));
+    if(!hits.length)continue;
+    if(hits.length!==1||/\b(return|refund|void|devolucion|cancelled|credit)\b|[-(]\s*\$?\d|\d[.,]\d\d-/.test(line)){review=true;continue;}
+    const g=hits[0];
+    const prices=line.match(/\d+[.,]\d{2}\b/g)||[];
+    const mult=/(?:^|\s)(\d{1,3})\s*(?:x|@)\s*(?=\$?\d|[a-z])/i;
+    const qtyTag=/\b(?:qty|cantidad|cant|x)\s*[:=]?\s*(\d{1,3})\b/;
+    const adj=t=>/^\d{1,3}\s*(?:@|x)\s*\$?\d+[.,]\d{2}\b/.test(t||"")?t.match(mult):null;
+    const marked=line.match(mult)||line.match(qtyTag)||adj(lines[i+1])||(!prices.length&&adj(lines[i-1]));
+    if(!prices.length && !marked){review=true;continue;}
+    const prefix=line.match(/^(\d{1,2})\s+(?=[a-z])/);
+    const column=line.match(/\s(\d{1,2})\s+\$?\d+[.,]\d{2}(?:\s+\$?\d+[.,]\d{2})?\s*[a-z]?$/);
+
+    if(!marked && !prefix && column && !/\b(oz|ml|lb|pack|pk|ct|count|gal)\b/.test(line))review=true;
+    if(prefix && !marked && !line.slice(prefix[0].length).startsWith(g.label))review=true;
+    const pricePair=prices.slice(-2).map(v=>Math.round(Number(v.replace(",","."))*100));
+    const counted=column && pricePair.length===2 && pricePair[0]>0 && pricePair[0]*Number(column[1])===pricePair[1];
+    const units=Number(marked?.[1]||prefix?.[1]||(counted?column[1]:1));
+    if(!units || units>99 || /\b\d+\s*x\s*\d+\s*(oz|ml|ct|lb)\b/.test(line)){review=true;continue;}
+    if((prices.length>1&&!marked)||/\b(?:lb|kg)\s*@|\b(?:off|promo|reward|coupon|free)\b/.test(line))review=true;
+    g.units+=units;
+    if(g.units>g.qty)review=true;
+  }
+  if(/\b(refund|void|returned|devolucion|reembolso)\b/i.test(text)){review=true;all.forEach(g=>g.units=0);}
+  return {all,review};
+}
+function eliteApplyRequested(tx,docs,plans,source){
+  const applied=[];
+  for(const plan of plans){
+    let left=plan.units;
+    if(!Number.isSafeInteger(left)||left<=0)continue;
+    for(const item of plan.items){
+      if(!left)break;
+      const doc=docs.get(item.id);
+      const p=doc?.exists&&elitePendingProduct({...doc.data(),id:doc.id});
+      if(!p||p.key!==item.key||p.qty!==item.qty)throw Error("request-changed");
+      const used=Math.min(left,p.qty),remaining=p.qty-used;
+      left-=used;
+      const patch={cantidad_solicitada:remaining,cantidad:remaining,ultima_compra_ref:source,
+        cantidad_original:doc.data().cantidad_original??p.qty,actualizado:firebase.firestore.FieldValue.serverTimestamp()};
+      if(doc.data().cantidad_aprobada!=null)patch.cantidad_aprobada=Math.min(remaining,Number(doc.data().cantidad_aprobada)||remaining);
+      if(!remaining){patch.estado="cerrada";patch.resuelta=true;patch.cubierta_por_compra=true;}
+      tx.update(doc.ref,patch);
+      applied.push({id:p.id,producto:p.name,unidades:used,pendientes:remaining});
+    }
+  }
+  return applied;
+}
 function eliteReceiptArchive(container) {
   container.innerHTML = `<section id="elite-receipts">
     <strong>Recibos de compra</strong>
@@ -5713,6 +5792,7 @@ function eliteReceiptArchive(container) {
           <label>Fecha de compra<input name="day" type="date" required></label>
           <label>Total en USD<input name="amount" type="number" min="0.01" required step="0.01" inputmode="decimal" placeholder="0.00"></label>
         </div>
+        <div data-receipt-products hidden style="margin:12px 0"></div>
         <label>Nota (opcional)<input name="note" maxlength="500" placeholder="Ej. Materiales para la oficina"></label>
         <label style="display:flex;align-items:center;gap:8px;margin-top:12px"><input data-archive-only type="checkbox" style="width:22px;height:22px">Solo archivar, sin registrar gasto</label>
         <button type="submit" style="width:100%;background:#087747;margin-top:12px">Guardar recibo</button>
@@ -5825,7 +5905,7 @@ function eliteReceiptArchive(container) {
     pickerBox.replaceChildren();
     if(selected)selected.choice=null;
   }
-  archiveOnly.onchange=()=>{manual();clearChoices();fields.amount.required=!archiveOnly.checked;};
+  archiveOnly.onchange=()=>{manual();clearChoices();if(selected)showProducts(selected);fields.amount.required=!archiveOnly.checked;};
   function offer(rows,data){
     clearChoices();
     pickerBox.hidden=false;
@@ -5864,8 +5944,54 @@ function eliteReceiptArchive(container) {
     message.textContent="Posible coincidencia. Todavía no se registró ningún gasto.";
     pickerBox.scrollIntoView({block:"nearest"});
   }
+  const productsBox=get("[data-receipt-products]");
+  function showProducts(draft){
+    productsBox.replaceChildren();
+    productsBox.hidden=true;
+    draft.plans=[];
+    if(!draft.requests || archiveOnly.checked)return false;
+    const result=eliteReceiptGroups(draft.requests,draft.text||"",fields.day.value);
+    if(!result.all.length)return false;
+    productsBox.hidden=false;
+    const heading=document.createElement("strong");
+    heading.textContent="Compras para solicitudes";
+    const hint=document.createElement("p");
+    hint.textContent="Unidades compradas, hasta cubrir lo pendiente. Dejá 0 si el producto no figura en el recibo.";
+    const rest=document.createElement("details"),summary=document.createElement("summary");
+    summary.textContent="Revisar otras solicitudes";
+    rest.append(summary);
+    productsBox.append(heading,hint);
+    for(const group of result.all){
+      const line=document.createElement("label"), input=document.createElement("input"), title=document.createElement("span");
+      line.style.cssText="display:grid;grid-template-columns:minmax(0,1fr) 78px;align-items:center;gap:8px;margin:10px 0";
+      input.type="number";input.min="0";input.step="1";input.max=String(group.qty);input.inputMode="numeric";
+      input.value=String(Math.min(group.qty,group.units));
+      const refresh=()=>{title.textContent=group.name+(group.variant?" · "+group.variant:"")+" · "+"Solicitadas "+group.qty+" · Pendientes "+Math.max(0,group.qty-Number(input.value));};
+      input.onfocus=manual;input.oninput=()=>{manual();refresh();};
+      refresh();line.append(title,input);
+      (group.units?productsBox:rest).append(line);
+      draft.plans.push({...group,input});
+    }
+    if(result.all.some(g=>!g.units))productsBox.append(rest);
+    rest.ontoggle=()=>{if(rest.open && selected===draft)manual();};
+    return result.review || !result.all.some(g=>g.units);
+  }
+  async function loadProducts(draft){
+    try{
+      const snap=await db.collection("solicitudes_inventario").get({source:"server"});
+      if(selected!==draft)return;
+      draft.requests=snap.docs.map(d=>({...d.data(),id:d.id}));
+      showProducts(draft);
+    }catch(e){
+      if(selected===draft){productsBox.hidden=false;productsBox.textContent="No se pudieron consultar las solicitudes. Volvé a elegir la foto para reintentar.";}
+    }
+  }
+  fields.day.onchange=()=>{if(selected){manual();clearChoices();showProducts(selected);}};
   async function saveReceipt(draft,data){
     const only=archiveOnly.checked;
+    if(!only && !draft.requests){message.textContent="No se pudieron verificar las solicitudes. Reintentá o elegí solo archivar.";draft.ready=loadProducts(draft);return;}
+    const chosen=(draft.plans||[]).map(p=>({...p,units:Number(p.input.value)})).filter(p=>p.units>0);
+    if(chosen.some(p=>!Number.isSafeInteger(p.units)||p.units>p.qty)){message.textContent="Revisá las cantidades antes de guardar.";return;}
     if(!only && (!Number.isFinite(data.total)||data.total<=0)){
       message.textContent="Ingresá el total de compra o elegí solo archivar.";return;
     }
@@ -5916,6 +6042,20 @@ function eliteReceiptArchive(container) {
       const current=await tx.get(receipt);
       if(current.exists && (current.data().gasto_ids?.length || only))
         return {data:current.data(),notice:"Esta foto ya estaba archivada. No se agregó otro gasto."};
+      const alreadyApplied=targets.some(d=>{
+        const g=d.data();
+        return g.solicitudes_revisadas || g.inventario_actualizado || g.solicitud_inventario_id || g.origen==="inventario_compra" || g.recibo_id;
+      });
+      const plans=only||alreadyApplied?[]:chosen;
+      const docs=new Map();
+      for(const plan of plans){
+        let needed=plan.units;
+        for(const item of plan.items){
+          if(needed<=0)break;
+          docs.set(item.id,await tx.get(db.collection("solicitudes_inventario").doc(item.id)));
+          needed-=item.qty;
+        }
+      }
       const ids=[];
       let notice="Solo archivo. No se sumó ningún gasto.";
       if(!only && targets.length){
@@ -5924,25 +6064,33 @@ function eliteReceiptArchive(container) {
           const live=await tx.get(target.ref);
           const g=live.data();
           if(!live.exists || g.fecha!==data.fecha || cents(g.monto)!==cents(target.data().monto) ||
+            g.solicitudes_revisadas!==target.data().solicitudes_revisadas || g.recibo_id!==target.data().recibo_id ||
             g.recibo_url!==target.data().recibo_url || g.kind==="eliteTech" ||
             (!choice && !vendor(g,data.tienda)))throw Error("changed");
           checked.push(live);
         }
         for(const live of checked){
           ids.push(live.id);
-          if(!live.data().recibo_url)tx.update(live.ref,{recibo_url:data.recibo_url,recibo_id:receipt.id});
-          else tx.update(live.ref,{recibos_adicionales:firebase.firestore.FieldValue.arrayUnion(data.recibo_url)});
+          if(!live.data().recibo_url)tx.update(live.ref,{recibo_url:data.recibo_url,recibo_id:receipt.id,solicitudes_revisadas:true});
+          else tx.update(live.ref,{solicitudes_revisadas:true,recibos_adicionales:firebase.firestore.FieldValue.arrayUnion(data.recibo_url)});
         }
         notice="Vinculado a "+ids.length+(ids.length===1?" gasto existente.":" gastos existentes.")+" No se volvió a sumar.";
       }else if(!only){
         if((await tx.get(expense)).exists)throw Error("changed");
         ids.push(expense.id);
         tx.set(expense,{fecha:data.fecha,monto:data.total,tienda:data.tienda,categoria:"Productos / Insumos",
-          nota:[data.tienda||"Recibo de compra",data.nota].filter(Boolean).join(" · "),origen:"recibo_compra",
+          nota:[data.tienda||"Recibo de compra",data.nota].filter(Boolean).join(" · "),origen:"recibo_compra",solicitudes_revisadas:true,
           recibo_url:data.recibo_url,recibo_id:receipt.id,timestamp:firebase.firestore.FieldValue.serverTimestamp()});
         notice="Gasto de $"+data.total.toFixed(2)+" registrado en Contabilidad.";
       }
-      const record={...data,gasto_ids:ids};
+      const applied=eliteApplyRequested(tx,docs,plans,receipt.id);
+      if(applied.length){
+        for(const plan of plans){
+          const left=plan.qty-plan.units;
+          notice+=" "+plan.name+" · "+plan.units+(plan.units===1?" unidad comprada. ":" unidades compradas. ")+(left===1?"Falta 1.":left?"Faltan "+left+".":"Solicitud cubierta.");
+        }
+      }else if(!only)notice+=alreadyApplied?" El gasto ya tenía una compra vinculada. No se descontaron más unidades.":" No se modificaron solicitudes.";
+      const record={...data,gasto_ids:ids,solicitudes_aplicadas:applied};
       tx.set(receipt,record);
       return {data:record,notice};
     });
@@ -5996,7 +6144,15 @@ function eliteReceiptArchive(container) {
       fields.store.value=info.store;
       fields.day.value=info.day;
       fields.amount.value=info.amount;
-      if(!info.auto){manual();return;}
+      draft.text=result.data.text;
+      await draft.ready;
+      if(!active())return;
+      const review=showProducts(draft);
+      if(!info.auto||review||!draft.requests){
+        manual();
+        if(review)scanInfo.textContent="Revisá las cantidades de las solicitudes antes de guardar.";
+        return;
+      }
       stop.textContent="Corregir antes de guardar";
       scanInfo.textContent=info.store+" · "+info.day.split("-").reverse().join("/")+" · $"+info.amount+" · Se guardará en "+monthName(info.day.slice(0,7))+" en 6 segundos.";
       draft.timer=setTimeout(()=>{
@@ -6028,6 +6184,8 @@ function eliteReceiptArchive(container) {
       form.reset();
       fields.day.value="";
       selected={file,ref:archive.doc()};
+      productsBox.hidden=true;productsBox.replaceChildren();
+      selected.ready=loadProducts(selected);
       scanInfo.textContent="Preparando la lectura del recibo…";
       stop.textContent="Completar a mano";
       stop.hidden=false;
@@ -6072,6 +6230,7 @@ function eliteReceiptArchive(container) {
       const data={tienda:fields.store.value.trim(),fecha:fields.day.value,
         total:fields.amount.value===""?null:Math.round(Number(fields.amount.value)*100)/100,
         nota:fields.note.value.trim(),creado:firebase.firestore.FieldValue.serverTimestamp()};
+      await draft.ready;
       const outcome=await saveReceipt(draft,data);
       if(!outcome)return;
       add(outcome.data,"Archivo");
@@ -6085,6 +6244,11 @@ function eliteReceiptArchive(container) {
       message.textContent="Recibo en "+monthName(outcome.data.fecha.slice(0,7))+". "+outcome.notice;
     } catch(error) {
       clearChoices();
+      if(error.message==="request-changed"){
+        draft.ready=loadProducts(draft);
+        message.textContent="Las solicitudes cambiaron. Revisá las cantidades y volvé a guardar.";
+        return;
+      }
       message.textContent=error.message==="changed" ? "Los gastos cambiaron. Volvé a guardar para revisar las coincidencias." : error.code==="permission-denied" || error.code==="storage/unauthorized" ?
         "No se pudo guardar. Revisá los permisos de Firebase." :
         "No se confirmó el guardado. Revisá tu conexión y volvé a intentar con la misma foto.";
@@ -6133,7 +6297,7 @@ function eliteV54StatusClass(s) {
 function eliteV54SubscribeRequests() {
   if (eliteV54ReqUnsub) return;
   eliteV54ReqUnsub = db.collection("solicitudes_inventario").orderBy("creado", "desc").onSnapshot((s) => {
-    eliteV54Requests = s.docs.map((d) => __spreadValues({ id: d.id }, d.data()));
+    eliteV54Requests = s.docs.map((d) => __spreadValues({ id: d.id }, d.data())).filter(r=>!r.cubierta_por_compra);
     if (document.getElementById("elite-v54-request-list")) eliteV54RenderRequests();
   });
 }
@@ -10450,7 +10614,7 @@ var __spreadValues = (a, b) => {
         const inventory = inventorySnapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
         const requests = requestsSnapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
         const normalized = (value) => String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
-        const closedRequestIds = [];
+
 
         productos.forEach((product) => {
           const qty = Math.max(1, Number(product.cantidad || 1));
@@ -10480,21 +10644,10 @@ var __spreadValues = (a, b) => {
           product.__inventoryRef = inventoryRef;
           product.__inventoryData = inventoryData;
 
-          const matchingRequests = requests.filter((request) =>
-            ["pendiente_compra", "pendiente", "aprobada"].includes(request.estado) &&
-            (product.catalogo_id && request.catalogo_id === product.catalogo_id || normalized(request.producto_nombre || request.producto) === normalized(product.nombre))
-          );
-          matchingRequests.forEach((request) => {
-            if (!closedRequestIds.includes(request.id)) {
-              closedRequestIds.push(request.id);
-              // La solicitud se elimina después de guardar gasto e inventario.
-            }
-          });
-
           product.__purchaseRef = db.collection("compras_inventario").doc(expenseRef.id + "_" + (product.catalogo_id || inventoryRef.id));
           product.__purchaseData = {
             gasto_id: expenseRef.id,
-            solicitud_ids: matchingRequests.map((request) => request.id),
+            solicitud_ids: [],
             catalogo_id: product.catalogo_id || "",
             inventario_id: inventoryRef.id,
             producto_nombre: product.nombre || "Producto",
@@ -10510,15 +10663,40 @@ var __spreadValues = (a, b) => {
 
         datos.timestamp = firebase.firestore.FieldValue.serverTimestamp();
         datos.inventario_actualizado = true;
-        datos.solicitudes_cerradas = closedRequestIds;
+        datos.solicitudes_cerradas = [];
         datos.origen = "gasto_materiales_inventario";
         // Guardar solamente datos serializables del producto en el gasto.
         // Las referencias temporales usadas para sincronizar Firestore no deben
         // terminar dentro del documento contable.
         datos.productos = eliteExpenseCompactProducts(productos);
-        // 1) Guardar primero el gasto. Una falla secundaria nunca debe impedir
-        // que Contabilidad registre una compra válida.
-        await expenseRef.set(datos);
+        // Use the same allocation rules for manually itemized expenses.
+        const groups=eliteReceiptGroups(requests,"",fecha).all;
+        const plans=new Map();
+        for(const product of productos){
+          const candidates=groups.filter(g=>product.catalogo_id && g.key==="id:"+product.catalogo_id);
+          const byName=groups.filter(g=>normalized(g.name)===normalized(product.nombre)&&(!product.catalogo_id||!g.key.startsWith("id:")));
+          const matches=candidates.length?candidates:byName;
+          if(matches.length!==1 || !Number.isInteger(Number(product.cantidad)))continue;
+          const group=matches[0];
+          group.units=Math.min(group.qty,group.units+Number(product.cantidad));
+          plans.set(group.key,group);
+          let need=group.units;
+          for(const item of group.items){
+            if(need<=0)break;
+            product.__purchaseData.solicitud_ids.push(item.id);
+            need-=item.qty;
+          }
+        }
+        if(plans.size){
+          await db.runTransaction(async tx=>{
+            const docs=new Map();
+            for(const plan of plans.values()){
+              for(const item of plan.items)docs.set(item.id,await tx.get(db.collection("solicitudes_inventario").doc(item.id)));
+            }
+            const applied=eliteApplyRequested(tx,docs,[...plans.values()],expenseRef.id);
+            tx.set(expenseRef,{...datos,solicitudes_cerradas:applied.filter(a=>!a.pendientes).map(a=>a.id),solicitudes_aplicadas:applied,solicitudes_revisadas:true});
+          });
+        }else await expenseRef.set(datos);
 
         // 2) Actualizar el inventario en un lote independiente.
         const inventoryBatch = db.batch();
@@ -10542,19 +10720,10 @@ var __spreadValues = (a, b) => {
           delete product.__purchaseRef;
           delete product.__purchaseData;
         }
-        for (const requestId of closedRequestIds) {
-          try {
-            await db.collection("solicitudes_inventario").doc(requestId).delete();
-          } catch (requestError) {
-            console.error("Gasto guardado; no se pudo eliminar solicitud:", requestError);
-            syncWarnings.push("solicitudes de inventario");
-          }
-        }
-
         if (syncWarnings.length) {
           alert("Gasto e inventario guardados ✅\n\nFirebase impidió completar: " + [...new Set(syncWarnings)].join(" y ") + ". El gasto no se perdió.");
         } else {
-          alert("Gasto registrado ✅\n\nEl inventario fue actualizado y las solicitudes correspondientes fueron eliminadas.");
+          alert("Gasto registrado ✅\n\nSe actualizó el inventario y se descontaron las unidades solicitadas que coincidían.");
         }
       } else {
         datos.timestamp = firebase.firestore.FieldValue.serverTimestamp();
@@ -14615,7 +14784,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
 
   function health(){
     let box=byId('elite-v900-health');if(!box){box=document.createElement('div');box.id='elite-v900-health';document.body.appendChild(box)}
-    box.textContent='Admin v9.0.69 · Suscripciones · Estimate ↔ Servicios ↔ Invoice · Inventario sin duplicados · Invoice/PDF corregido · Servicios ↔ Calendario · Inicio protegido · Nómina individual · Firebase '+(typeof db!=='undefined'?'OK':'pendiente')+' · Buscar '+(byId('buscarTrabajo')?'OK':'pendiente');
+    box.textContent='Admin v9.0.70 · Suscripciones · Estimate ↔ Servicios ↔ Invoice · Inventario sin duplicados · Invoice/PDF corregido · Servicios ↔ Calendario · Inicio protegido · Nómina individual · Firebase '+(typeof db!=='undefined'?'OK':'pendiente')+' · Buscar '+(byId('buscarTrabajo')?'OK':'pendiente');
   }
 
   function boot(){installSearch();guardServiceSave();health();console.info('[Elite Admin] v9.0.13 Stable activo · Estimate, Servicios e Invoice sincronizados')}
