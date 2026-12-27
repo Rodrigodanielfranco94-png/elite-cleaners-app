@@ -12,7 +12,7 @@ button,a,input,textarea{font:inherit;color:inherit}button,a{cursor:pointer;backg
 .launch,.talk{width:100%;border-radius:18px;position:relative;display:flex;align-items:center}
 .talk{height:clamp(136px,19dvh,210px);margin-top:7px;justify-content:flex-end;padding:0 4%;gap:5%;font-size:1.13em;text-align:left;border-radius:25px}
 .talk:after{content:'';height:3px;width:40%;position:absolute;right:5%;bottom:-2px;background:radial-gradient(ellipse,#fff,transparent 68%);filter:drop-shadow(0 0 5px #ffda86)}
-.talk img{position:absolute;left:0;bottom:0;height:111%;width:46%;object-fit:cover;object-position:center 23%;border-radius:22px;mask-image:linear-gradient(90deg,transparent,#000 14%,#000 80%,transparent),linear-gradient(transparent,#000 9%);mask-composite:intersect}
+.talk img,.talk canvas{position:absolute;left:0;bottom:0;height:111%;width:46%;object-fit:cover;object-position:center 23%;border-radius:22px;mask-image:linear-gradient(90deg,transparent,#000 14%,#000 80%,transparent),linear-gradient(transparent,#000 9%);mask-composite:intersect}
 .talk .serif{font-size:1.75em;display:block}.mic{display:grid;place-items:center;border:1px solid var(--gold);border-radius:50%;color:var(--gold);width:2.55em;height:2.55em;box-shadow:0 0 16px #ffd57536;flex:none}
 .stats{display:grid;grid-template-columns:1fr 1fr;align-items:center;padding:4px 0}.stats>span{display:flex;justify-content:center;align-items:center;gap:9px}.stats>span+span{border-left:1px solid #b59860}.stats svg,.launch svg{color:var(--gold);width:2em;height:2em}.stats strong{font-size:1.28em}.stats small{display:block;color:white;font-size:.93em}
 .launch{height:clamp(56px,7.9dvh,84px);font-weight:600;font-size:1.22em;padding:0 6%;gap:6%}.launch:after{content:'';width:10px;height:10px;border:solid var(--gold);border-width:2px 2px 0 0;transform:rotate(45deg);margin-left:auto}.launch span{border-left:1px solid #aa915d;padding-left:6%}
@@ -492,4 +492,109 @@ async function ask(q){
 <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script async src="equipo-voz.js"></script><script>init()</script></body></html>
+<script async src="equipo-voz.js"></script><script>init()</script><script>
+(()=>{
+ const photo=document.querySelector('.talk img');
+ if(!photo)return;
+ function start(){
+ const surface=()=>{const c=document.createElement('canvas');c.width=460;c.height=496;return c.getContext('2d')};
+ const out=surface(),face=surface(),shell=surface(),body=surface(),view=out.canvas;
+ view.setAttribute('aria-hidden','true');
+ const head=new Path2D('M57 107 Q47 104 43 95 L39 91 42 87 38 84 41 80 39 76 43 73 Q34 69 41 60 L46 55 Q40 44 50 39 L56 38 Q56 23 71 23 L74 26 Q79 16 90 13 Q100 0 116 5 Q132 -4 141 10 Q151 7 157 14 L166 15 172 24 Q189 28 187 41 Q196 45 192 56 Q205 57 201 72 L198 74 Q209 86 198 97 Q198 106 188 117 Q189 136 175 141 Q169 154 153 161 Q137 177 118 184 Q98 190 89 175 Q74 156 69 138 Q55 128 57 107Z');
+ body.scale(2,2);body.clip(new Path2D('M90 146 L152 146 L152 176 L217 206 Q228 211 230 216 L230 248 H32 Q16 244 9 232 Q16 216 24 211 L90 176Z'));
+ body.drawImage(photo,0,0);
+ // Neck underneath the pivot, with a soft chin shadow.
+ const neck=body.createLinearGradient(90,0,152,0);
+ ['#d5814a','#af602f','#894321','#733717','#6d351d'].forEach((c,i)=>neck.addColorStop(i/4,c));
+ body.fillStyle=neck;body.fillRect(90,146,62,47);
+ for(let i=0;i<15;i++){
+  body.globalAlpha=(i+1)/15;
+  body.drawImage(photo,90,185+i*.55,62,1,90,178+i,62,1);
+ }
+ body.globalAlpha=1;
+ const shade=body.createLinearGradient(0,154,0,192);shade.addColorStop(0,'#522409bb');shade.addColorStop(1,'#73331500');
+ body.fillStyle=shade;body.fillRect(90,154,62,38);
+ face.scale(2,2);face.save();
+ function eye(x,y,dx,dy,b){
+  const f=face;f.save();f.translate(x,y);
+  const aperture=new Path2D('M-11.5 1 C-10 -10 6 -12 11.5 2 Q9 6 0 6 Q-10 6 -11.5 1');
+  f.clip(aperture);
+  if(dx||dy){
+   f.save();f.globalAlpha=smooth(Math.hypot(dx,dy)*2);
+   const white=f.createRadialGradient(0,2,2,0,2,13);
+   white.addColorStop(0,'#fffaf0');white.addColorStop(.7,'#efe4d4');white.addColorStop(1,'#aa7960');
+   f.fillStyle=white;f.fillRect(-13,-10,26,20);
+   const ox=x<100?2:-1;
+   f.save();f.beginPath();f.arc(ox+dx,dy,6.9,0,7);f.clip();f.drawImage(photo,-x+dx,-y+dy);f.restore();f.restore();
+  }
+  if(b>0){
+   const lid=f.createLinearGradient(0,-8,0,6);lid.addColorStop(0,'#9b512c');lid.addColorStop(.53,x<100?'#fdb779':'#da8649');lid.addColorStop(1,'#a4562e');
+   const h=-8+16*b;
+   f.beginPath();f.moveTo(-13,2);f.quadraticCurveTo(0,2*h-2,13,2);f.lineTo(13,-10);f.lineTo(-13,-10);f.closePath();f.fillStyle=lid;f.fill();
+   f.strokeStyle='#381508';f.lineWidth=1.45;f.stroke();
+  }
+  f.restore();
+  if(b>.1){
+   f.save();f.translate(x,y);f.globalAlpha=Math.min(1,b*3);
+   f.strokeStyle=x<100?'#dc925b':'#b96739';f.lineWidth=4.2;
+   f.beginPath();f.moveTo(-12.2,1.6);f.bezierCurveTo(-10,-11.5,7,-12.6,12.4,2);f.stroke();
+   if(b>.7){
+    f.globalAlpha=smooth((b-.7)/.18);
+    f.fillStyle=x<100?'#e9a46c':'#c87b49';f.beginPath();f.ellipse(0,.1,12.1,7.1,0,0,7);f.fill();f.strokeStyle='#401a0d';f.lineWidth=1.5;f.beginPath();f.moveTo(-11,1);f.quadraticCurveTo(0,8,11,2);f.stroke()}
+   f.restore();
+  }
+ }
+ const tau=Math.PI*2;
+ function smooth(v){v=Math.min(1,Math.max(0,v));return v*v*(3-2*v)}
+ // Gaze anticipates the neck turn. All times are seconds.
+ const cues=[[.85,2.12,1,-.25],[4.15,5.04,-.64,.1],[6.93,8.44,.86,.45],[10.85,12.1,-.8,-.32],[13.1,13.63,.45,.1]];
+ function paint(t){
+  t%=15;
+  let yaw=0,pitch=0,dx=0,dy=0,b=0;
+  for(const [a,z,x,y] of cues){
+   let look=smooth((t-a)/.14)-smooth((t-z)/.18);
+   let turn=smooth((t-a-.09)/.52)-smooth((t-z-.06)/.64);
+   yaw+=x*turn;pitch+=y*turn;dx+=x*(look*4.1-turn*1.25);dy+=y*look*2.8;
+  }
+  for(const at of [.89,3.54,6.99,9.5,9.87,12.5,14.58]){
+   b=Math.max(b,smooth((t-at+.092)/.092)-smooth((t-at-.025)/.15));
+  }
+  const phase=t*tau/15,breath=Math.sin(phase*4),sway=Math.sin(phase*2);
+  face.restore();face.clearRect(0,0,230,248);face.save();face.clip(head);face.drawImage(photo,0,0);
+  eye(89,105,dx,dy,b);eye(136.4,105.5,dx,dy,b);
+  out.setTransform(2,0,0,2,0,0);out.clearRect(0,0,230,248);
+  out.drawImage(body.canvas,sway*.75,-2*breath,230,251);
+  out.translate(120+sway*1.4+2*yaw,157-1.7*breath+pitch*6+1.3*b);
+  out.rotate(.036*yaw+.023*Math.sin(phase*3));out.translate(-120,-157);
+  // Project vertical sections of an ellipsoid around the neck axis.
+  const angle=yaw*.185,cos=Math.cos(angle),sin=Math.sin(angle);
+  shell.clearRect(0,0,460,496);let last=0;
+  for(let i=1;i<=230;i++){
+   const u=i-120,depth=68*Math.sqrt(Math.max(0,1-(u/94)**2));
+   const edge=Math.round(2*(120+u*cos+depth*sin));
+   if(i>35&&i<211&&edge>last)shell.drawImage(face.canvas,2*i-2,0,2,380,last,0,edge-last,380);
+   last=edge;
+  }
+  out.drawImage(shell.canvas,0,0,230,248);
+ }
+ let running=false,frame,last=-100,visible=true,origin; 
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+ function loop(now){
+  if(now-last>=32){if(origin===undefined)origin=now;paint((now-origin)%15000/1000);last=now}
+  frame=requestAnimationFrame(loop);
+ }
+ function sync(){
+  const active=visible&&!document.hidden&&!reduce.matches;
+  if(active===running)return;
+  running=active;
+  if(active)frame=requestAnimationFrame(loop);
+  else{cancelAnimationFrame(frame);paint(0)}
+ }
+ paint(0);photo.after(view);photo.style.visibility='hidden';
+ if('IntersectionObserver' in window)new IntersectionObserver(([e])=>{visible=e.isIntersecting;sync()}).observe(view);
+ document.addEventListener('visibilitychange',sync);reduce.addEventListener('change',sync);sync();
+ }
+ if(photo.complete&&photo.naturalWidth)start();else photo.addEventListener('load',start,{once:true});
+})();
+
+</script></body></html>
