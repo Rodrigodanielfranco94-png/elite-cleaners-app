@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Elite Admin v9.0.68 — Suscripciones y nómina individual — Elite Cleaners Company</title>
+    <title>Elite Admin v9.0.69 — Suscripciones y nómina individual — Elite Cleaners Company</title>
     <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-storage.js"></script>
@@ -1763,7 +1763,7 @@ style="width:100%;"></textarea>
     </aside>
     <main class="acc-main" id="accounting-capture-area">
       <button class="acc-btn gray acc-close-mobile" onclick="cerrarContabilidadElite()">← Volver</button>
-      <header class="acc-topbar"><div class="acc-heading"><h2>Contabilidad <span style="font-size:12px;color:#64748b;font-weight:700">v9.0.68</span></h2><p id="accounting-subtitle">Resumen financiero y contable de tu empresa</p></div><div class="acc-controls"><select class="acc-control" id="accounting-month-name" onchange="sincronizarMesContable()"></select><select class="acc-control" id="accounting-year" onchange="sincronizarMesContable()"></select><button class="acc-btn green" onclick="cerrarMesContable()">🔒 Cerrar Mes Contable</button><button class="acc-btn blue" onclick="exportarContabilidadExcel()">⇩ Exportar Excel</button><button class="acc-btn gray" onclick="descargarContabilidadPDF()">PDF</button><button class="acc-btn red" onclick="abrirAgregarGasto()">＋ Gasto</button></div></header>
+      <header class="acc-topbar"><div class="acc-heading"><h2>Contabilidad <span style="font-size:12px;color:#64748b;font-weight:700">v9.0.69</span></h2><p id="accounting-subtitle">Resumen financiero y contable de tu empresa</p></div><div class="acc-controls"><select class="acc-control" id="accounting-month-name" onchange="sincronizarMesContable()"></select><select class="acc-control" id="accounting-year" onchange="sincronizarMesContable()"></select><button class="acc-btn green" onclick="cerrarMesContable()">🔒 Cerrar Mes Contable</button><button class="acc-btn blue" onclick="exportarContabilidadExcel()">⇩ Exportar Excel</button><button class="acc-btn gray" onclick="descargarContabilidadPDF()">PDF</button><button class="acc-btn red" onclick="abrirAgregarGasto()">＋ Gasto</button></div></header>
       <input type="month" id="accounting-month" onchange="sincronizarSelectoresDesdeMes()" style="display:none">
 
       <section id="acc-monthly-goal" class="acc-goal-card">
@@ -1827,7 +1827,7 @@ style="width:100%;"></textarea>
 </section>
 <section class="acc-lower"><div class="acc-left-stack"><div class="acc-card acc-panel"><h3>Ganancia Neta de los Últimos 12 Meses (Empresa)</h3><div class="acc-chart-wrap"><canvas id="acc-company-chart"></canvas></div></div><div class="acc-mini-grid"><div class="acc-card acc-panel"><h3>Estado de Trabajos del Mes</h3><div class="acc-mini-chart"><canvas id="acc-status-chart"></canvas></div></div><div class="acc-card acc-panel"><h3>Gastos Operativos del Mes</h3><div class="acc-mini-chart"><canvas id="acc-expense-chart"></canvas></div><div style="display:flex;justify-content:space-between;font-size:12px;font-weight:900;margin-top:10px"><span>Total Gastos</span><span id="acc-total-gastos">$0.00</span></div><div class="acc-gasto-list"><div class="acc-gasto-list-title"><span>Detalle de gastos</span><span>Toca un gasto para editarlo</span></div><div id="acc-gastos-list"></div></div></div></div></div>
         <div class="acc-card acc-table-card"><div class="acc-table-title">Detalle de Servicios / Trabajos</div><div class="acc-table-scroll"><table class="acc-table"><thead><tr><th>Fecha</th><th>Cliente</th><th>Servicio</th><th>Vendido</th><th>Cobrado</th><th>Pendiente</th><th>Empleado(s)</th><th>Pago Staff</th><th>Restante</th><th>Rodrigo 35%</th><th>Dayana 35%</th><th>Empresa 30%</th><th>Estado Pago</th></tr></thead><tbody id="accounting-table-body"></tbody><tfoot id="accounting-table-total"></tfoot></table></div></div>
-      </section><div class="acc-footer">Elite Admin v9.0.68 • Contabilidad Profesional para tu Empresa</div>
+      </section><div class="acc-footer">Elite Admin v9.0.69 • Contabilidad Profesional para tu Empresa</div>
     </main>
   </div>
 </div>
@@ -5711,12 +5711,14 @@ function eliteReceiptArchive(container) {
         <label>Tienda (opcional)<input name="store" maxlength="120" placeholder="Ej. Costco"></label>
         <div class="rc-row" style="margin:10px 0">
           <label>Fecha de compra<input name="day" type="date" required></label>
-          <label>Total en USD<input name="amount" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Opcional"></label>
+          <label>Total en USD<input name="amount" type="number" min="0.01" required step="0.01" inputmode="decimal" placeholder="0.00"></label>
         </div>
         <label>Nota (opcional)<input name="note" maxlength="500" placeholder="Ej. Materiales para la oficina"></label>
+        <label style="display:flex;align-items:center;gap:8px;margin-top:12px"><input data-archive-only type="checkbox" style="width:22px;height:22px">Solo archivar, sin registrar gasto</label>
         <button type="submit" style="width:100%;background:#087747;margin-top:12px">Guardar recibo</button>
+        <div hidden data-matches style="padding:12px;margin-top:12px;border:1px solid #60a5fa;border-radius:12px"></div>
       </div>
-      <small>La lectura automática usa fechas de EE. UU. Si reconoce los tres datos con confianza, el recibo se guarda en 6 segundos. Archivar no crea un gasto.</small>
+      <small>La lectura automática usa fechas de EE. UU. Si reconoce los tres datos con confianza, el recibo se guarda en 6 segundos. Se revisan los gastos del día antes de registrar uno nuevo en Productos / Insumos.</small>
     </fieldset></form>
     <div role="status" data-message></div>
     <strong>Recibos por mes</strong><small>Se organizan por fecha de compra. Tocá un mes para ver sus recibos.</small>
@@ -5810,6 +5812,141 @@ function eliteReceiptArchive(container) {
       });
       render();
     });
+  const ledger=db.collection("gastos_contabilidad");
+  const pickerBox=get("[data-matches]"), archiveOnly=get("[data-archive-only]");
+  const cents=value=>Math.round(Number(value)*100);
+  const clean=value=>String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
+  const vendor=(g,store)=>{
+    const key=clean(store);
+    return key.length>=3 && [g.tienda,g.proveedor,g.nota,...(Array.isArray(g.productos)?g.productos.map(p=>p?.tienda):[])].some(x=>clean(x).includes(key));
+  };
+  function clearChoices(){
+    pickerBox.hidden=true;
+    pickerBox.replaceChildren();
+    if(selected)selected.choice=null;
+  }
+  archiveOnly.onchange=()=>{manual();clearChoices();fields.amount.required=!archiveOnly.checked;};
+  function offer(rows,data){
+    clearChoices();
+    pickerBox.hidden=false;
+    const label=document.createElement("strong");
+    label.textContent="Revisá los gastos del "+data.fecha.split("-").reverse().join("/");
+    const help=document.createElement("p");
+    help.textContent="Marcá uno o varios que sumen $"+data.total.toFixed(2)+". Si ya tienen recibo, se conserva el original.";
+    pickerBox.append(label,help);
+    const checks=rows.map(row=>{
+      const input=document.createElement("input"), line=document.createElement("label");
+      input.type="checkbox";
+      input.style.cssText="width:22px;height:22px;flex:none";
+      line.style.cssText="display:flex;align-items:center;gap:10px;padding:10px 0;overflow-wrap:anywhere";
+      const g=row.data();
+      line.append(input,["$"+Number(g.monto).toFixed(2),g.tienda||g.proveedor,g.categoria,g.nota,g.recibo_url?"Con recibo":""].filter(Boolean).join(" · "));
+      pickerBox.append(line);
+      return input;
+    });
+    const link=document.createElement("button"), create=document.createElement("button");
+    link.type=create.type="button";
+    link.style.cssText=create.style.cssText="width:100%;margin:6px 0";
+    create.style.background="#475569";
+    create.textContent="Es otra compra · Registrar gasto nuevo";
+    const marked=()=>rows.filter((r,i)=>checks[i].checked);
+    function refresh(){
+      const sum=marked().reduce((n,r)=>n+cents(r.data().monto),0);
+      link.textContent="Vincular sin sumar · $"+(sum/100).toFixed(2);
+      link.disabled=sum!==cents(data.total);
+      create.disabled=marked().length>0;
+    }
+    checks.forEach(c=>c.onchange=refresh);
+    link.onclick=()=>{selected.choice={ids:marked().map(r=>r.id)};form.requestSubmit();};
+    create.onclick=()=>{selected.choice={ids:[]};form.requestSubmit();};
+    pickerBox.append(link,create);
+    refresh();
+    message.textContent="Posible coincidencia. Todavía no se registró ningún gasto.";
+    pickerBox.scrollIntoView({block:"nearest"});
+  }
+  async function saveReceipt(draft,data){
+    const only=archiveOnly.checked;
+    if(!only && (!Number.isFinite(data.total)||data.total<=0)){
+      message.textContent="Ingresá el total de compra o elegí solo archivar.";return;
+    }
+    if(!draft.fileKey){
+      const digest=await crypto.subtle.digest("SHA-256",await draft.file.arrayBuffer());
+      draft.fileKey=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,"0")).join("");
+    }
+    const receipt=archive.doc("foto_"+draft.fileKey);
+    const prior=await receipt.get({source:"server"});
+    if(prior.exists && (prior.data().gasto_ids?.length || only)){
+      return {data:prior.data(),notice:"Esta foto ya estaba archivada. No se agregó otro gasto."};
+    }
+    const amount=cents(data.total);
+    const slot=ledger.doc("recibo_"+data.fecha+"_"+amount);
+    const choice=draft.choice;
+    draft.choice=null;
+    let targets=[];
+    if(!only){
+      const snap=await ledger.where("fecha","==",data.fecha).get({source:"server"});
+      const rows=snap.docs.filter(d=>d.data().kind!=="eliteTech" && cents(d.data().monto)>0);
+      const exact=rows.filter(d=>cents(d.data().monto)===amount);
+      const known=exact.filter(d=>vendor(d.data(),data.tienda));
+      const related=rows.filter(d=>vendor(d.data(),data.tienda));
+      const smaller=rows.filter(d=>cents(d.data().monto)<amount);
+      // Check whether line-item expenses can account for this whole receipt.
+      const sums=new Set([0]);
+      let split=false;
+      for(const item of smaller){
+        const price=cents(item.data().monto);
+        if(sums.has(amount-price) || sums.size>10000){split=true;break;}
+        for(const n of Array.from(sums))if(n+price<amount)sums.add(n+price);
+      }
+      if(choice){
+        targets=choice.ids.map(id=>rows.find(d=>d.id===id));
+        if(targets.some(d=>!d) || (targets.length && targets.reduce((n,d)=>n+cents(d.data().monto),0)!==amount))throw Error("changed");
+      }else if(exact.length===1 && known.length===1 && !known[0].data().recibo_url && !split){
+        targets=known;
+      }else if(exact.length || related.length || split || rows.some(d=>d.id===slot.id)){
+        offer([...exact,...rows.filter(d=>!exact.includes(d))],data);return;
+      }
+    }
+    if(!root.isConnected || draft!==selected)return;
+    const expense=choice ? ledger.doc("recibo_extra_"+draft.fileKey) : slot;
+    if(!draft.url) draft.url=prior.data()?.recibo_url || await eliteV54Upload(draft.file,"inventario_compras/"+draft.ref.id+"/recibo");
+    if(!draft.url)throw Error("upload");
+    data.recibo_url=draft.url;
+    return db.runTransaction(async tx=>{
+      const current=await tx.get(receipt);
+      if(current.exists && (current.data().gasto_ids?.length || only))
+        return {data:current.data(),notice:"Esta foto ya estaba archivada. No se agregó otro gasto."};
+      const ids=[];
+      let notice="Solo archivo. No se sumó ningún gasto.";
+      if(!only && targets.length){
+        const checked=[];
+        for(const target of targets){
+          const live=await tx.get(target.ref);
+          const g=live.data();
+          if(!live.exists || g.fecha!==data.fecha || cents(g.monto)!==cents(target.data().monto) ||
+            g.recibo_url!==target.data().recibo_url || g.kind==="eliteTech" ||
+            (!choice && !vendor(g,data.tienda)))throw Error("changed");
+          checked.push(live);
+        }
+        for(const live of checked){
+          ids.push(live.id);
+          if(!live.data().recibo_url)tx.update(live.ref,{recibo_url:data.recibo_url,recibo_id:receipt.id});
+          else tx.update(live.ref,{recibos_adicionales:firebase.firestore.FieldValue.arrayUnion(data.recibo_url)});
+        }
+        notice="Vinculado a "+ids.length+(ids.length===1?" gasto existente.":" gastos existentes.")+" No se volvió a sumar.";
+      }else if(!only){
+        if((await tx.get(expense)).exists)throw Error("changed");
+        ids.push(expense.id);
+        tx.set(expense,{fecha:data.fecha,monto:data.total,tienda:data.tienda,categoria:"Productos / Insumos",
+          nota:[data.tienda||"Recibo de compra",data.nota].filter(Boolean).join(" · "),origen:"recibo_compra",
+          recibo_url:data.recibo_url,recibo_id:receipt.id,timestamp:firebase.firestore.FieldValue.serverTimestamp()});
+        notice="Gasto de $"+data.total.toFixed(2)+" registrado en Contabilidad.";
+      }
+      const record={...data,gasto_ids:ids};
+      tx.set(receipt,record);
+      return {data:record,notice};
+    });
+  }
   const scanInfo=get("[data-scan-info]"), stop=get("[data-stop]");
   function cancelRead(draft){
     if(!draft)return;
@@ -5826,7 +5963,7 @@ function eliteReceiptArchive(container) {
   }
   stop.onclick=manual;
   for(const field of [fields.store,fields.day,fields.amount,fields.note]) {
-    field.oninput=manual;
+    field.oninput=()=>{manual();clearChoices();};
     field.onfocus=manual;
   }
   async function read(draft){
@@ -5887,6 +6024,7 @@ function eliteReceiptArchive(container) {
       picker.value="";
       if(!file.type.startsWith("image/")){message.textContent="Elegí una foto del recibo.";return;}
       cancelRead(selected);
+      clearChoices();fields.amount.required=true;
       form.reset();
       fields.day.value="";
       selected={file,ref:archive.doc()};
@@ -5934,20 +6072,20 @@ function eliteReceiptArchive(container) {
       const data={tienda:fields.store.value.trim(),fecha:fields.day.value,
         total:fields.amount.value===""?null:Math.round(Number(fields.amount.value)*100)/100,
         nota:fields.note.value.trim(),creado:firebase.firestore.FieldValue.serverTimestamp()};
-      if(!draft.url) draft.url=await eliteV54Upload(draft.file,"inventario_compras/"+draft.ref.id+"/recibo");
-      if(!draft.url) throw Error("upload");
-      data.recibo_url=draft.url;
-      await draft.ref.set(data);
-      add(data,"Archivo");
+      const outcome=await saveReceipt(draft,data);
+      if(!outcome)return;
+      add(outcome.data,"Archivo");
+      clearChoices();fields.amount.required=true;
       selected=null;
       form.reset(); fields.day.value="";
       preview.hidden=true; preview.removeAttribute("src");
       get("[data-fields]").hidden=true;
       search.value=month.value="";
-      render(data.fecha.slice(0,7));
-      message.textContent="Recibo guardado en "+monthName(data.fecha.slice(0,7))+".";
+      render(outcome.data.fecha.slice(0,7));
+      message.textContent="Recibo en "+monthName(outcome.data.fecha.slice(0,7))+". "+outcome.notice;
     } catch(error) {
-      message.textContent=error.code==="permission-denied" || error.code==="storage/unauthorized" ?
+      clearChoices();
+      message.textContent=error.message==="changed" ? "Los gastos cambiaron. Volvé a guardar para revisar las coincidencias." : error.code==="permission-denied" || error.code==="storage/unauthorized" ?
         "No se pudo guardar. Revisá los permisos de Firebase." :
         "No se confirmó el guardado. Revisá tu conexión y volvé a intentar con la misma foto.";
     } finally {
@@ -10249,6 +10387,14 @@ var __spreadValues = (a, b) => {
     }).join(""), "\n         </div>") : '<div class="elite-expense-detail-note" style="margin-top:16px">Este gasto no tiene productos del catálogo vinculados.</div>';
     document.getElementById("elite-expense-detail-title").textContent = g.categoria || "Gasto";
     document.getElementById("elite-expense-detail-content").innerHTML = '\n      <div class="elite-expense-detail-grid">\n        <div class="elite-expense-detail-card"><span>Fecha</span><b>'.concat(esc(g.fecha || "Sin fecha"), '</b></div>\n        <div class="elite-expense-detail-card"><span>Monto total</span><b style="color:#22c55e">').concat(typeof dinero === "function" ? dinero(g.monto) : "$" + Number(g.monto || 0).toFixed(2), '</b></div>\n        <div class="elite-expense-detail-card"><span>Categoría</span><b>').concat(esc(g.categoria || "Otros"), '</b></div>\n        <div class="elite-expense-detail-card"><span>Productos vinculados</span><b>').concat(products.length, '</b></div>\n      </div>\n      <div class="elite-expense-detail-note"><b style="color:#93c5fd">Descripción</b><br>').concat(esc(g.nota || "Sin descripción"), "</div>\n      ").concat(productHtml, "\n    ");
+    const receipts=[g.recibo_url,...(Array.isArray(g.recibos_adicionales)?g.recibos_adicionales:[])].filter(url=>/^https:\/\//i.test(url||""));
+    receipts.forEach((url,i)=>{
+      const a=document.createElement("a");
+      a.href=url;a.target="_blank";a.rel="noopener noreferrer";
+      a.textContent=receipts.length===1?"Ver recibo":"Ver recibo "+(i+1);
+      a.style.cssText="display:block;color:#93c5fd;padding:12px 0";
+      document.getElementById("elite-expense-detail-content").append(a);
+    });
     document.getElementById("elite-expense-detail-edit").onclick = () => {
       eliteExpenseCloseDetail();
       abrirEditarGasto(id);
@@ -14469,7 +14615,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
 
   function health(){
     let box=byId('elite-v900-health');if(!box){box=document.createElement('div');box.id='elite-v900-health';document.body.appendChild(box)}
-    box.textContent='Admin v9.0.68 · Suscripciones · Estimate ↔ Servicios ↔ Invoice · Inventario sin duplicados · Invoice/PDF corregido · Servicios ↔ Calendario · Inicio protegido · Nómina individual · Firebase '+(typeof db!=='undefined'?'OK':'pendiente')+' · Buscar '+(byId('buscarTrabajo')?'OK':'pendiente');
+    box.textContent='Admin v9.0.69 · Suscripciones · Estimate ↔ Servicios ↔ Invoice · Inventario sin duplicados · Invoice/PDF corregido · Servicios ↔ Calendario · Inicio protegido · Nómina individual · Firebase '+(typeof db!=='undefined'?'OK':'pendiente')+' · Buscar '+(byId('buscarTrabajo')?'OK':'pendiente');
   }
 
   function boot(){installSearch();guardServiceSave();health();console.info('[Elite Admin] v9.0.13 Stable activo · Estimate, Servicios e Invoice sincronizados')}
