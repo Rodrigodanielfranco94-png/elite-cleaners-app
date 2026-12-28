@@ -82,7 +82,31 @@ dialog{background:#09162b;color:white;border:1px solid #a58a55;border-radius:22p
 <header class="row between"><button class="pill" onclick="commandClose()">‹ Inicio</button><button class="pill" onclick="summary()">Cuenta y datos</button></header>
 <h1 class="gold">Elite Command</h1><small id="opLabel"></small>
 <section id="opsGrid"></section>
-<nav class="row"><button class="primary" onclick="briefing()">▶ Informe de NICO</button><button class="pill" onclick="meet(false)">Nueva reunión</button><button class="pill" onclick="meet(true)">Hablar con NICO</button></nav>
+<button id="ec-open" class="primary" style="width:100%;margin:12px 0">Conversar con NICO en vivo</button>
+<style>
+#ec-call{background:#0a182b;color:#fff;border:1px solid #37506e;border-radius:22px;padding:18px;width:min(92vw,480px);max-height:90dvh;overflow:auto}
+#ec-call::backdrop{background:#030a17df}
+#ec-call [hidden]{display:none!important}
+#ec-video{width:100%;max-height:33dvh;border-radius:16px;background:#020b17;object-fit:contain}
+#ec-state{font-size:14px;line-height:1.45;color:#c2d4ed}
+#ec-call button{font-size:14px;padding:11px;min-height:42px}
+#ec-call [aria-pressed=true]{color:#071525;background:#f4cc80}
+#ec-call nav{display:flex;gap:5px;flex-wrap:wrap;margin:10px 0}
+#ec-report{max-height:24dvh;overflow:auto}
+#ec-report div{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #ffffff20}
+</style>
+<dialog id="ec-call" aria-label="NICO en vivo">
+<strong class="gold">NICO · Elite Command</strong>
+<p id="ec-state"></p>
+<video id="ec-video" autoplay playsinline muted hidden></video><audio id="ec-audio" autoplay controls></audio>
+<section id="ec-data" hidden>
+<nav><button class="pill" data-ec="resumen">Resumen</button><button class="pill" data-ec="agenda">Agenda</button><button class="pill" data-ec="previstos">Previstos</button><button class="pill" data-ec="pendientes">Pendientes</button></nav>
+<div id="ec-report" aria-live="polite"></div>
+</section>
+<nav><button class="primary" id="ec-start">Iniciar llamada</button><button class="pill" id="ec-mic" hidden>Silenciar</button><button class="pill" id="ec-end">Cerrar</button></nav>
+</dialog>
+<script type="module" src="assets/command/llamada.mjs"></script>
+<nav class="row"><button class="primary" onclick="briefing()">▶ Informe de NICO</button><button class="pill" onclick="meet(false)">Nueva reunión</button><button class="pill" onclick="meet(true)">Reunión con NICO</button></nav>
 <h2>Agenda del día</h2><div id="opList"></div>
 <h2>Operaciones</h2><div class="row"><a href="admin.html" class="pill">Elite Admin ↗</a><a href="staff_v3.html?v=964" class="pill">Elite Staff ↗</a></div>
 </main>
@@ -319,6 +343,7 @@ function login(){
  }
 }
 function resetData(){
+ window.dispatchEvent(new Event('elite-reset'))
  session++;unsub?.();unsub=null;connected=false;live=false;current='Rodrigo';rows=demo;reason='Vista de ejemplo'
  if(started)leave(true);closePanel();refresh()
 }
