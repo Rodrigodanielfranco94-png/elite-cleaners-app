@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Elite Admin v9.0.73 — Suscripciones y nómina individual — Elite Cleaners Company</title>
+    <title>Elite Admin v9.0.74 — Suscripciones y nómina individual — Elite Cleaners Company</title>
     <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-storage.js"></script>
@@ -1763,7 +1763,7 @@ style="width:100%;"></textarea>
     </aside>
     <main class="acc-main" id="accounting-capture-area">
       <button class="acc-btn gray acc-close-mobile" onclick="cerrarContabilidadElite()">← Volver</button>
-      <header class="acc-topbar"><div class="acc-heading"><h2>Contabilidad <span style="font-size:12px;color:#64748b;font-weight:700">v9.0.73</span></h2><p id="accounting-subtitle">Resumen financiero y contable de tu empresa</p></div><div class="acc-controls"><select class="acc-control" id="accounting-month-name" onchange="sincronizarMesContable()"></select><select class="acc-control" id="accounting-year" onchange="sincronizarMesContable()"></select><button class="acc-btn green" onclick="cerrarMesContable()">🔒 Cerrar Mes Contable</button><button class="acc-btn blue" onclick="exportarContabilidadExcel()">⇩ Exportar Excel</button><button class="acc-btn gray" onclick="descargarContabilidadPDF()">PDF</button><button class="acc-btn red" onclick="abrirAgregarGasto()">＋ Gasto</button></div></header>
+      <header class="acc-topbar"><div class="acc-heading"><h2>Contabilidad <span style="font-size:12px;color:#64748b;font-weight:700">v9.0.74</span></h2><p id="accounting-subtitle">Resumen financiero y contable de tu empresa</p></div><div class="acc-controls"><select class="acc-control" id="accounting-month-name" onchange="sincronizarMesContable()"></select><select class="acc-control" id="accounting-year" onchange="sincronizarMesContable()"></select><button class="acc-btn green" onclick="cerrarMesContable()">🔒 Cerrar Mes Contable</button><button class="acc-btn blue" onclick="exportarContabilidadExcel()">⇩ Exportar Excel</button><button class="acc-btn gray" onclick="descargarContabilidadPDF()">PDF</button><button class="acc-btn red" onclick="abrirAgregarGasto()">＋ Gasto</button></div></header>
       <input type="month" id="accounting-month" onchange="sincronizarSelectoresDesdeMes()" style="display:none">
 
       <section id="acc-monthly-goal" class="acc-goal-card">
@@ -1827,7 +1827,7 @@ style="width:100%;"></textarea>
 </section>
 <section class="acc-lower"><div class="acc-left-stack"><div class="acc-card acc-panel"><h3>Ganancia Neta de los Últimos 12 Meses (Empresa)</h3><div class="acc-chart-wrap"><canvas id="acc-company-chart"></canvas></div></div><div class="acc-mini-grid"><div class="acc-card acc-panel"><h3>Estado de Trabajos del Mes</h3><div class="acc-mini-chart"><canvas id="acc-status-chart"></canvas></div></div><div class="acc-card acc-panel"><h3>Gastos Operativos del Mes</h3><div class="acc-mini-chart"><canvas id="acc-expense-chart"></canvas></div><div style="display:flex;justify-content:space-between;font-size:12px;font-weight:900;margin-top:10px"><span>Total Gastos</span><span id="acc-total-gastos">$0.00</span></div><div class="acc-gasto-list"><div class="acc-gasto-list-title"><span>Detalle de gastos</span><span>Toca un gasto para editarlo</span></div><div id="acc-gastos-list"></div></div></div></div></div>
         <div class="acc-card acc-table-card"><div class="acc-table-title">Detalle de Servicios / Trabajos</div><div class="acc-table-scroll"><table class="acc-table"><thead><tr><th>Fecha</th><th>Cliente</th><th>Servicio</th><th>Vendido</th><th>Cobrado</th><th>Pendiente</th><th>Empleado(s)</th><th>Pago Staff</th><th>Restante</th><th>Rodrigo 35%</th><th>Dayana 35%</th><th>Empresa 30%</th><th>Estado Pago</th></tr></thead><tbody id="accounting-table-body"></tbody><tfoot id="accounting-table-total"></tfoot></table></div></div>
-      </section><div class="acc-footer">Elite Admin v9.0.73 • Contabilidad Profesional para tu Empresa</div>
+      </section><div class="acc-footer">Elite Admin v9.0.74 • Contabilidad Profesional para tu Empresa</div>
     </main>
   </div>
 </div>
@@ -5748,6 +5748,52 @@ function eliteReceiptNote(groups,stats){
   if(items.length)parts.push("Productos identificados: "+items.join(", "));
   return parts.join(" · ").slice(0,500);
 }
+function eliteNicoProductId(item){
+  return item.stockId||(item.catalogId?"catalog_"+encodeURIComponent(item.catalogId):item.code?"code_"+item.code:"item_"+eliteStockKey(item.name));
+}
+function eliteNicoMemory(docs){
+  const map=new Map();
+  for(const doc of docs){
+    const r=doc.data();
+    const when=r.creado?.toMillis?.()||Number(r.creado)||0;
+    for(const link of r.nico_vinculos||[]){
+      if(!link.tienda||!link.inventario_id)continue;
+      for(const key of [link.codigo?"c:"+link.codigo:"",link.texto?"t:"+link.texto:""].filter(Boolean)){
+        const k=link.tienda+"|"+key;
+        const prev=map.get(k);
+        if(!prev||prev.when<when)map.set(k,{...link,when});
+        else if(prev.when===when && prev.inventario_id!==link.inventario_id)prev.conflict=true;
+      }
+    }
+  }
+  return map;
+}
+function eliteNicoRead(line,source){
+  const codigo=line.match(/\b\d{8,14}\b/g)?.at(-1)||"";
+  const raw=(codigo?line.split(codigo)[0]:line.split(/\s+\$?\d+[.,]\d{2}\b/)[0])
+    .replace(/^\d{1,2}\s*(?:x|@)\s*/,"").replace(/^\d{1,2}\s+(?!alcohol\b)/,"")
+    .replace(/\s+(?:qty|cant|cantidad|x)\s*\d+$/,"").trim();
+  const label=raw.replace(/^[^a-z0-9]+/,"").toUpperCase().slice(0,80);
+  const texto=eliteStockKey(label).length>=3&&/[a-z]/i.test(label)?eliteStockKey(label):"";
+  const tienda=eliteStockKey(source?.store);
+  let hit=tienda&&source?.memory?.get(tienda+"|"+(codigo?"c:"+codigo:"t:"+texto));
+  if(!hit&&tienda&&codigo&&texto){
+    const byName=source?.memory?.get(tienda+"|t:"+texto);
+    if(byName&&!byName.codigo)hit=byName;
+  }
+  return {codigo,texto,label,hit};
+}
+function eliteNicoCombine(items){
+  const grouped=new Map();
+  for(const p of items){
+    const key=eliteNicoProductId(p);
+    if(!grouped.has(key))grouped.set(key,{...p,units:0});
+    const row=grouped.get(key);
+    row.units+=p.units;
+    if(!row.qty&&p.qty)Object.assign(row,{qty:p.qty,key:p.key,items:p.items});
+  }
+  return [...grouped.values()];
+}
 function eliteStockKey(v){
   return String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
 }
@@ -5835,6 +5881,7 @@ function eliteReceiptGroups(requests,text,day,source){
     g.qty+=p.qty; g.items.push(p);
   }
   const all=source?eliteStockCandidates(groups,source):[...groups.values()];
+  const targets=all.slice();
   const extras=new Map();
   for(const g of all)g.items.sort((a,b)=>a.time-b.time||a.id.localeCompare(b.id));
   const lines=text.split(/\r?\n/).map(t=>t.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g," "));
@@ -5851,8 +5898,16 @@ function eliteReceiptGroups(requests,text,day,source){
     const identified=aliases.filter(([,v])=>v===2).map(([g])=>g);
     const names=all.filter(g=>g.label.length>=4 && !["producto","otro producto","otros","ambientador","desengrasante"].includes(g.label) && words.includes(" "+g.label+" "));
     const matches=names.length?names.filter(g=>!names.some(h=>h!==g && h.label!==g.label && (" "+h.label+" ").includes(" "+g.label+" "))):aliases.filter(([,v])=>v===1).map(([g])=>g);
-    const hits=codes.length?codes:identified.length?identified:matches;
-    if(codes.length && identified.length && !identified.includes(codes[0])){review=true;continue;}
+    const sig=eliteNicoRead(line,source);
+    const memory=sig.hit;
+    const learned=memory?all.filter(g=>g.stockId===memory.inventario_id&&!g.ambiguous):[];
+    const valid=memory&&!memory.conflict&&learned.length===1;
+    let hits=memory?(valid?learned:[]):codes.length?codes:identified.length?identified:matches;
+    if(!valid && (memory||hits.length>1)){
+      review=true;
+      hits=[];
+    }
+    if(!memory && codes.length && identified.length && !identified.includes(codes[0])){review=true;hits=[];}
     if(!hits.length){
       if(source && !/[-(]\s*\$?\d|\d[.,]\d\d-/.test(line)){
         const more=lines[i+1]?.match(/^(\d{1,2})(?:[.,]0{1,3})?\s*(?:[o0][z2]|ea|each)?\s*(?:@|at\b|x\s+).*?(\d+[.,]\d{2})\b/);
@@ -5860,7 +5915,7 @@ function eliteReceiptGroups(requests,text,day,source){
         if(extra&&more&&!/\d+[.,]\d{2}\b/.test(line)){extra.units=Number(more[1]);i++;}
         if(extra){
           const key=extra.code||eliteStockKey(extra.name);
-          if(!extras.has(key))extras.set(key,{...extra,units:0,qty:0,items:[],fresh:true});
+          if(!extras.has(key))extras.set(key,{...extra,units:0,qty:0,items:[],fresh:true,signatures:[sig]});
           extras.get(key).units+=extra.units;
           review=true;
         }
@@ -5869,6 +5924,18 @@ function eliteReceiptGroups(requests,text,day,source){
     }
     if(hits.length!==1||/\b(return|refund|void|devolucion|cancelled|credit)\b|[-(]\s*\$?\d|\d[.,]\d\d-/.test(line)){review=true;continue;}
     const g=hits[0];
+    function addUnits(n){
+      g.units+=n;
+      if(!source)return;
+      g.signatures=g.signatures||[];
+      let part=g.signatures.find(x=>x.codigo===sig.codigo&&x.texto===sig.texto);
+      if(!part){
+        part={...sig,learned:!!valid,units:0};
+        g.signatures.push(part);
+      }
+      part.units+=n;
+      if(valid)g.learned=true;
+    }
     const prices=line.match(/\d+[.,]\d{2}\b/g)||[];
     const next=lines[i+1]||"";
     // A numbered product may carry the price on a separate weight/quantity line.
@@ -5876,7 +5943,7 @@ function eliteReceiptGroups(requests,text,day,source){
     if(continuation){
       const count=Number(continuation[1]);
       if(count<1||count>99){review=true;continue;}
-      g.units+=count;
+      addUnits(count);
       i++;continue;
     }
     if(digits.length && prices.length && (codes.length||identified.length) && !/\b(?:qty|cantidad|cant)\b|\d+\s*[@x]\s*\d/.test(line)){
@@ -5884,7 +5951,7 @@ function eliteReceiptGroups(requests,text,day,source){
       const quantity=base.match(/^(\d{1,2})\s+[a-z]/);
       const units=quantity && !/^(?:91|70)\s+alcohol|^\d+\s+ss\s+l[mn]/.test(base)?Number(quantity[1]):1;
       if(units!==1)review=true;
-      g.units+=units;
+      addUnits(units);
       continue;
     }
     const mult=/(?:^|\s)(\d{1,3})\s*(?:x|@)\s*(?=\$?\d|[a-z])/i;
@@ -5902,12 +5969,12 @@ function eliteReceiptGroups(requests,text,day,source){
     const units=Number(marked?.[1]||prefix?.[1]||(counted?column[1]:1));
     if(!units || units>99 || /\b\d+\s*x\s*\d+\s*(oz|ml|ct|lb)\b/.test(line)){review=true;continue;}
     if((prices.length>1&&!marked)||/\b(?:lb|kg)\s*@|\b(?:off|promo|reward|coupon|free)\b/.test(line))review=true;
-    g.units+=units;
+    addUnits(units);
     if(!source&&g.units>g.qty)review=true;
   }
   all.push(...extras.values());
   if(/\b(refund|void|returned|devolucion|reembolso)\b/i.test(text)){review=true;all.forEach(g=>g.units=0);}
-  return {all:all.filter(g=>g.qty||g.units||!source),review:review||all.some(g=>g.ambiguous&&g.units)};
+  return {targets,all:all.filter(g=>g.qty||g.units||!source),review:review||all.some(g=>g.ambiguous&&g.units)};
 }
 function eliteApplyRequested(tx,docs,plans,source){
   const applied=[];
@@ -6376,47 +6443,98 @@ function eliteReceiptArchive(container) {
     productsBox.hidden=true;
     draft.plans=[];
     if(!draft.requests || archiveOnly.checked)return false;
+    draft.store=fields.store.value.trim();
     const result=eliteReceiptGroups(draft.requests,draft.text||"",fields.day.value,draft);
     if(draft.text && !draft.noteEdited)fields.note.value=eliteReceiptNote(result.all,draft.stats);
     productsBox.hidden=false;
     const heading=document.createElement("strong");
     heading.textContent="Entrada al inventario";
     const hint=document.createElement("p");
-    hint.textContent="Se suman todas las unidades compradas. Revisá los artículos nuevos y poné 0 en los que no correspondan al negocio.";
+    hint.textContent="Elegí un producto de la lista para enseñarle a Nico cómo lo llama esta tienda. También podés crear uno nuevo o ignorarlo.";
     const rest=document.createElement("details"),summary=document.createElement("summary");
     summary.textContent="Sin coincidencia en el recibo";
     rest.append(summary);
     productsBox.append(heading,hint);
+    const targets=result.targets.filter(g=>!g.ambiguous).sort((a,b)=>a.name.localeCompare(b.name,"es"));
+    function updateNote(){
+      if(!draft.noteEdited)fields.note.value=eliteReceiptNote(draft.plans.map(p=>({
+        name:p.target?.name||p.titleInput?.value||p.name,
+        units:p.skip?0:Number(p.input.value)
+      })),draft.stats);
+    }
     function addLine(group){
       const line=document.createElement("label"), input=document.createElement("input"), title=document.createElement("span");
-      line.style.cssText="display:grid;grid-template-columns:minmax(0,1fr) 78px;align-items:center;gap:8px;margin:10px 0";
+      const card=document.createElement("div");
+      card.style.cssText="padding:10px 0;border-bottom:1px solid #334155;min-width:0";
+      line.style.cssText="display:grid;grid-template-columns:minmax(0,1fr) 78px;align-items:center;gap:8px;margin:8px 0";
       input.type="number";input.min="0";input.step="1";input.max="9999";input.inputMode="numeric";
       input.value=String(group.units);
-      if(group.fresh){
-        const edit=document.createElement("input");
-        edit.type="text";edit.value=group.name;edit.maxLength=90;edit.setAttribute("aria-label","Nombre de producto nuevo");
-        edit.onfocus=manual;edit.oninput=()=>{manual();group.name=edit.value.trim();refresh();};
-        group.titleInput=edit;
-        productsBox.append(edit);
+      const plan={...group,input};
+      draft.plans.push(plan);
+      const info=document.createElement("small");
+      const refresh=()=>{
+        const target=plan.target||group;
+        const qty=plan.skip?0:Number(input.value);
+        title.textContent=plan.skip?"Ignorado en esta compra":(plan.target?.name||plan.titleInput?.value||group.name||"Producto")+" · +"+qty+" al stock"+(target.qty?" · Pendientes "+Math.max(0,target.qty-qty):" · Sin solicitud");
+        info.textContent=plan.skip?"":plan.learn?"Nico recordará esta elección en "+(fields.store.value.trim()||"esta tienda")+" al guardar.":group.learned?"Reconocido por Nico":group.fresh?"Identificá el producto antes de guardar.":"";
+      };
+      if(group.fresh||group.signatures?.length){
+        const description=document.createElement("strong");
+        description.style.cssText="font-size:14px;overflow-wrap:anywhere";
+        description.textContent=group.signatures?.map(s=>[s.label,s.codigo].filter(Boolean).join(" · ")).join(" / ")||group.name||"Producto faltante";
+        const pick=document.createElement("select");
+        pick.setAttribute("aria-label","Vincular "+description.textContent);
+        pick.style.cssText="width:100%;min-width:0;max-width:100%;font-size:16px;padding:10px 6px;margin:8px 0;border:1px solid #475569;border-radius:10px;background:#0f172a;color:white";
+        pick.add(new Option(group.fresh?"Vincular con un producto…":"Usar "+group.name+" · Cambiar…",""));
+        if(group.fresh)pick.add(new Option("Registrar producto nuevo","new"));
+        pick.add(new Option("Ignorar en esta compra","skip"));
+        targets.forEach((p,i)=>pick.add(new Option([p.name,p.variant,p.code].filter(Boolean).join(" · "),"p"+i)));
+        card.append(description,pick);
+        let edit;
+        if(group.fresh){
+          edit=document.createElement("input");
+          edit.value=group.name;edit.maxLength=90;edit.placeholder="Nombre del producto";edit.hidden=true;
+          edit.setAttribute("aria-label","Nombre de producto nuevo");
+          edit.oninput=()=>{manual();refresh();updateNote();};
+          card.append(edit);
+        }
+        pick.onfocus=manual;
+        pick.onchange=()=>{
+          manual();clearChoices();
+          plan.target=pick.value.startsWith("p")?targets[Number(pick.value.slice(1))]:null;
+          plan.skip=pick.value==="skip";
+          plan.titleInput=pick.value==="new"?edit:null;
+          if(edit)edit.hidden=!plan.titleInput;
+          plan.learn=Boolean((plan.target||plan.titleInput)&&plan.signatures?.length);
+          input.disabled=plan.skip;
+          refresh();updateNote();
+        };
+        plan.pick=pick;
       }
-      const refresh=()=>{title.textContent=(group.fresh?"Nuevo":group.name)+" · +"+Number(input.value)+" al stock"+(group.qty?" · Pendientes "+Math.max(0,group.qty-Number(input.value)):" · Sin solicitud");};
-      input.onfocus=manual;input.oninput=()=>{manual();refresh();if(!draft.noteEdited)fields.note.value=eliteReceiptNote(draft.plans.map(p=>({...p,units:Number(p.input.value)})),draft.stats);};
-      refresh();line.append(title,input);
-      (group.units?productsBox:rest).append(line);
-      draft.plans.push({...group,input});
+      input.onfocus=manual;input.oninput=()=>{manual();refresh();updateNote();};
+      refresh();line.append(title,input);card.append(line,info);
+      (group.units?productsBox:rest).append(card);
     }
-    result.all.forEach(addLine);
+    for(const group of result.all){
+      if(group.signatures?.length>1 && group.units){
+        for(const part of group.signatures)addLine({...group,signatures:[part],units:part.units,learned:part.learned});
+      }else addLine(group);
+    }
     if(result.all.some(g=>!g.units))productsBox.append(rest);
     const more=document.createElement("button");
     more.type="button";more.textContent="+ Agregar producto faltante";
-    more.onclick=()=>{manual();const group={fresh:true,name:"",qty:0,units:1,items:[]};addLine(group);group.titleInput.focus();};
+    more.onclick=()=>{manual();const group={fresh:true,name:"",qty:0,units:1,items:[]};addLine(group);draft.plans.at(-1).pick.focus();};
     productsBox.append(more);
     rest.ontoggle=()=>{if(rest.open && selected===draft)manual();};
     return result.review || !result.all.some(g=>g.units);
   }
   async function loadProducts(draft){
     try{
-      const [snap,cat,stock]=await Promise.all(["solicitudes_inventario","catalogo_productos","inventario"].map(n=>db.collection(n).get({source:"server"})));
+      const [snap,cat,stock,memory]=await Promise.all([
+        ...["solicitudes_inventario","catalogo_productos","inventario"].map(n=>db.collection(n).get({source:"server"})),
+        archive.where("nico_aprendido","==",true).get({source:"server"})
+      ]);
+      draft.memory=eliteNicoMemory(memory.docs);
       draft.catalog=cat.docs.map(d=>({...d.data(),id:d.id}));
       draft.inventory=stock.docs.map(d=>({...d.data(),id:d.id}));
       if(selected!==draft)return;
@@ -6426,11 +6544,24 @@ function eliteReceiptArchive(container) {
       if(selected===draft){productsBox.hidden=false;productsBox.textContent="No se pudieron consultar el inventario y las solicitudes. Volvé a elegir la foto para reintentar.";}
     }
   }
+  fields.store.onchange=()=>{
+    if(selected && eliteStockKey(selected.store)!==eliteStockKey(fields.store.value)){manual();clearChoices();showProducts(selected);}
+  };
   fields.day.onchange=()=>{if(selected){manual();clearChoices();showProducts(selected);}};
   async function saveReceipt(draft,data){
     const only=archiveOnly.checked;
     if(!only && !draft.requests){message.textContent="No se pudieron verificar las solicitudes. Reintentá o elegí solo archivar.";draft.ready=loadProducts(draft);return;}
-    const purchased=only?[]:(draft.plans||[]).map(p=>({...p,name:p.titleInput?p.titleInput.value.trim():p.name,units:Number(p.input.value)})).filter(p=>p.units>0);
+    const picked=only?[]:(draft.plans||[]).filter(p=>!p.skip&&Number(p.input.value)>0);
+    const unresolved=picked.find(p=>p.fresh&&!p.titleInput&&!p.target);
+    if(unresolved){
+      message.textContent="Elegí un producto, registralo como nuevo o ignoralo en esta compra.";
+      unresolved.pick.focus();return;
+    }
+    if(picked.some(p=>p.learn)&&!eliteStockKey(data.tienda)){
+      message.textContent="Indicá la tienda para que Nico pueda recordar el producto.";fields.store.focus();return;
+    }
+    let purchased=picked.map(p=>({...p.target||p,name:p.target?.name||p.titleInput?.value.trim()||(p.titleInput?"":p.name),
+      teach:p.learn?p.signatures:[],units:Number(p.input.value)}));
     for(const p of purchased.filter(x=>x.fresh)){
       if(!eliteStockKey(p.name)){message.textContent="Revisá el nombre del producto nuevo.";return;}
       const found=draft.inventory.filter(r=>eliteStockKey(r.nombre)===eliteStockKey(p.name)||p.code&&p.code===r.codigo_barras);
@@ -6445,15 +6576,28 @@ function eliteReceiptArchive(container) {
       }
       if(found.length)Object.assign(p,{stockId:found[0].id,stockName:found[0].nombre,catalogId:found[0].catalogo_id||""});
     }
-    if(!draft.noteEdited && !only){data.nota=eliteReceiptNote(purchased,draft.stats);}
+
     for(const p of purchased.filter(x=>x.fresh)){
       const existing=draft.plans.filter(g=>!g.fresh&&g.qty&&eliteStockKey(g.name)===eliteStockKey(p.name));
       if(existing.length===1){
         const g=existing[0];
-        if(purchased.some(x=>x.key===g.key)){message.textContent="El producto ya aparece en la lista. Sumá sus unidades en una sola fila.";return;}
+
         Object.assign(p,{items:g.items,qty:g.qty,key:g.key});
       }
     }
+    const links=[];
+    for(const p of purchased){
+      for(const sig of p.teach){
+        if(!sig.codigo&&!sig.texto)continue;
+        const item={tienda:eliteStockKey(data.tienda),codigo:sig.codigo,texto:sig.texto,inventario_id:eliteNicoProductId(p),nombre:p.name};
+        if(links.some(l=>(item.codigo?l.codigo===item.codigo:!l.codigo&&l.texto===item.texto)&&l.inventario_id!==item.inventario_id)){
+          message.textContent="Hay dos productos para la misma referencia. Revisá la selección.";return;
+        }
+        links.push(item);
+      }
+    }
+    purchased=eliteNicoCombine(purchased);
+    if(!draft.noteEdited&&!only)data.nota=eliteReceiptNote(purchased,draft.stats);
     const chosen=purchased.filter(p=>p.qty>0).map(p=>({...p,units:Math.min(p.qty,p.units)}));
     if(chosen.some(p=>!Number.isSafeInteger(p.units)||p.units>p.qty)){message.textContent="Revisá los artículos nuevos y las cantidades antes de guardar.";return;}
     if(!only && (!Number.isFinite(data.total)||data.total<=0)){
@@ -6560,9 +6704,16 @@ function eliteReceiptArchive(container) {
       for(const c of changes)tx.set(c.ref,c.patch,{merge:true});
       if(changes.length){
         for(const id of ids)tx.set(ledger.doc(id),{stock_recibo_id:receipt.id,inventario_actualizado:true},{merge:true});
-        notice+=" Inventario actualizado · "+movimientos.reduce((sum,p)=>sum+p.cantidad,0)+" unidades.";
+        const totalUnits=movimientos.reduce((sum,p)=>sum+p.cantidad,0);
+        notice+=" Inventario actualizado · "+totalUnits+(totalUnits===1?" unidad.":" unidades.");
       }else if(counted)notice+=" No se volvió a sumar el stock.";
       const record={...data,gasto_ids:ids,solicitudes_aplicadas:applied,entradas_inventario:movimientos};
+      const remembered=links.filter(l=>movimientos.some(m=>m.inventario_id===l.inventario_id)||draft.inventory.some(r=>r.id===l.inventario_id));
+      if(remembered.length){
+        record.nico_aprendido=true;
+        record.nico_vinculos=remembered;
+        notice+=" Nico guardó las asociaciones para "+data.tienda+".";
+      }
       tx.set(receipt,record);
       return {data:record,notice};
     });
@@ -15261,7 +15412,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
 
   function health(){
     let box=byId('elite-v900-health');if(!box){box=document.createElement('div');box.id='elite-v900-health';document.body.appendChild(box)}
-    box.textContent='Admin v9.0.73 · Suscripciones · Estimate ↔ Servicios ↔ Invoice · Inventario sin duplicados · Invoice/PDF corregido · Servicios ↔ Calendario · Inicio protegido · Nómina individual · Firebase '+(typeof db!=='undefined'?'OK':'pendiente')+' · Buscar '+(byId('buscarTrabajo')?'OK':'pendiente');
+    box.textContent='Admin v9.0.74 · Suscripciones · Estimate ↔ Servicios ↔ Invoice · Inventario sin duplicados · Invoice/PDF corregido · Servicios ↔ Calendario · Inicio protegido · Nómina individual · Firebase '+(typeof db!=='undefined'?'OK':'pendiente')+' · Buscar '+(byId('buscarTrabajo')?'OK':'pendiente');
   }
 
   function boot(){installSearch();guardServiceSave();health();console.info('[Elite Admin] v9.0.13 Stable activo · Estimate, Servicios e Invoice sincronizados')}
