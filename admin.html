@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Elite Admin v9.0.74 — Suscripciones y nómina individual — Elite Cleaners Company</title>
+    <title>Elite Admin v9.0.75 — Suscripciones y nómina individual — Elite Cleaners Company</title>
     <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-storage.js"></script>
@@ -1763,7 +1763,7 @@ style="width:100%;"></textarea>
     </aside>
     <main class="acc-main" id="accounting-capture-area">
       <button class="acc-btn gray acc-close-mobile" onclick="cerrarContabilidadElite()">← Volver</button>
-      <header class="acc-topbar"><div class="acc-heading"><h2>Contabilidad <span style="font-size:12px;color:#64748b;font-weight:700">v9.0.74</span></h2><p id="accounting-subtitle">Resumen financiero y contable de tu empresa</p></div><div class="acc-controls"><select class="acc-control" id="accounting-month-name" onchange="sincronizarMesContable()"></select><select class="acc-control" id="accounting-year" onchange="sincronizarMesContable()"></select><button class="acc-btn green" onclick="cerrarMesContable()">🔒 Cerrar Mes Contable</button><button class="acc-btn blue" onclick="exportarContabilidadExcel()">⇩ Exportar Excel</button><button class="acc-btn gray" onclick="descargarContabilidadPDF()">PDF</button><button class="acc-btn red" onclick="abrirAgregarGasto()">＋ Gasto</button></div></header>
+      <header class="acc-topbar"><div class="acc-heading"><h2>Contabilidad <span style="font-size:12px;color:#64748b;font-weight:700">v9.0.75</span></h2><p id="accounting-subtitle">Resumen financiero y contable de tu empresa</p></div><div class="acc-controls"><select class="acc-control" id="accounting-month-name" onchange="sincronizarMesContable()"></select><select class="acc-control" id="accounting-year" onchange="sincronizarMesContable()"></select><button class="acc-btn green" onclick="cerrarMesContable()">🔒 Cerrar Mes Contable</button><button class="acc-btn blue" onclick="exportarContabilidadExcel()">⇩ Exportar Excel</button><button class="acc-btn gray" onclick="descargarContabilidadPDF()">PDF</button><button class="acc-btn red" onclick="abrirAgregarGasto()">＋ Gasto</button></div></header>
       <input type="month" id="accounting-month" onchange="sincronizarSelectoresDesdeMes()" style="display:none">
 
       <section id="acc-monthly-goal" class="acc-goal-card">
@@ -1827,7 +1827,7 @@ style="width:100%;"></textarea>
 </section>
 <section class="acc-lower"><div class="acc-left-stack"><div class="acc-card acc-panel"><h3>Ganancia Neta de los Últimos 12 Meses (Empresa)</h3><div class="acc-chart-wrap"><canvas id="acc-company-chart"></canvas></div></div><div class="acc-mini-grid"><div class="acc-card acc-panel"><h3>Estado de Trabajos del Mes</h3><div class="acc-mini-chart"><canvas id="acc-status-chart"></canvas></div></div><div class="acc-card acc-panel"><h3>Gastos Operativos del Mes</h3><div class="acc-mini-chart"><canvas id="acc-expense-chart"></canvas></div><div style="display:flex;justify-content:space-between;font-size:12px;font-weight:900;margin-top:10px"><span>Total Gastos</span><span id="acc-total-gastos">$0.00</span></div><div class="acc-gasto-list"><div class="acc-gasto-list-title"><span>Detalle de gastos</span><span>Toca un gasto para editarlo</span></div><div id="acc-gastos-list"></div></div></div></div></div>
         <div class="acc-card acc-table-card"><div class="acc-table-title">Detalle de Servicios / Trabajos</div><div class="acc-table-scroll"><table class="acc-table"><thead><tr><th>Fecha</th><th>Cliente</th><th>Servicio</th><th>Vendido</th><th>Cobrado</th><th>Pendiente</th><th>Empleado(s)</th><th>Pago Staff</th><th>Restante</th><th>Rodrigo 35%</th><th>Dayana 35%</th><th>Empresa 30%</th><th>Estado Pago</th></tr></thead><tbody id="accounting-table-body"></tbody><tfoot id="accounting-table-total"></tfoot></table></div></div>
-      </section><div class="acc-footer">Elite Admin v9.0.74 • Contabilidad Profesional para tu Empresa</div>
+      </section><div class="acc-footer">Elite Admin v9.0.75 • Contabilidad Profesional para tu Empresa</div>
     </main>
   </div>
 </div>
@@ -1859,7 +1859,7 @@ style="width:100%;"></textarea>
       <div class="elite-expense-products-head">
         <div>
           <span class="label-text" style="margin-left:0">Productos comprados del catálogo</span>
-          <small>Selecciona los productos incluidos en este gasto. Puedes indicar cantidad y costo unitario.</small>
+          <small>Seleccioná los productos y las cantidades compradas. Al guardar se actualizan el stock y las solicitudes pendientes.</small>
         </div>
         <button type="button" onclick="eliteExpenseToggleProducts()">Seleccionar</button>
       </div>
@@ -4478,7 +4478,7 @@ function prepararModalGasto(modo, gasto = null) {
   document.getElementById("gasto-modal-titulo").textContent = editando ? "✏️ Editar gasto" : "➕ Agregar gasto";
   document.getElementById("gasto-boton-guardar").textContent = editando ? "Guardar cambios" : "Guardar";
   document.getElementById("gasto-modal-acciones").classList.toggle("editing", Boolean(editando));
-  document.getElementById("gasto-fecha").value = editando ? String(gasto.fecha || "") : (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
+  document.getElementById("gasto-fecha").value = editando ? String(gasto.fecha || "") : new Date().toLocaleDateString("sv-SE",{timeZone:"America/Los_Angeles"});
   document.getElementById("gasto-categoria").value = editando ? String(gasto.categoria || "Otros") : "Combustible";
   document.getElementById("gasto-monto").value = editando ? Number(gasto.monto || 0).toFixed(2) : "";
   document.getElementById("gasto-nota").value = editando ? String(gasto.nota || "") : "";
@@ -11064,10 +11064,10 @@ var __spreadValues = (a, b) => {
       costo_unitario: Math.max(0, Number(product.costo_unitario || 0))
     }));
   }
-  function syncAmount() {
+  function syncAmount(recalculate=true) {
     const total = [...selected.values()].reduce((sum, x) => sum + (Number(x.cantidad) || 0) * (Number(x.costo_unitario) || 0), 0);
     const amount = document.getElementById("gasto-monto");
-    if (amount && total > 0) amount.value = total.toFixed(2);
+    if (recalculate && amount && total > 0) amount.value = total.toFixed(2);
     const summary = document.getElementById("gasto-productos-resumen");
     if (!summary) return;
     if (!selected.size) {
@@ -11135,7 +11135,7 @@ var __spreadValues = (a, b) => {
       if (x == null ? void 0 : x.catalogo_id) selected.set(x.catalogo_id, __spreadValues({}, x));
     });
     eliteExpenseRenderProducts();
-    syncAmount();
+    syncAmount(false);
   };
   window.eliteExpenseClearSelectedProducts = function() {
     selected.clear();
@@ -11197,8 +11197,132 @@ var __spreadValues = (a, b) => {
     };
     document.getElementById("elite-expense-detail-modal").style.display = "block";
   };
+  let draftRef, editing;
+  const quantities=items=>JSON.stringify((items||[]).filter(p=>p.catalogo_id).map(p=>[p.catalogo_id,Number(p.cantidad)]).sort());
+  async function savePurchase(ref,datos,previous){
+    const stock=db.collection("inventario"), requests=db.collection("solicitudes_inventario");
+    const stamp=datos.actualizado_en;
+    const [inventory,pending]=await Promise.all([stock.get({source:"server"}),requests.get({source:"server"})]);
+    return db.runTransaction(async tx=>{
+      const snap=await tx.get(ref), old=snap.data()||{};
+      if(!previous && snap.exists)return ["La compra ya se había guardado."];
+      if(previous && (!snap.exists||quantities(old.productos)!==quantities(previous.productos)))throw Error("La compra cambió. Abrí nuevamente el gasto.");
+      if(old.recibo_id||old.stock_recibo_id||old.solicitud_inventario_id||["recibo_compra","inventario_compra"].includes(old.origen)){
+        if(quantities(old.productos)!==quantities(datos.productos))throw Error("Esta compra ya está vinculada a un recibo o solicitud. Revisá el movimiento original para evitar duplicarlo.");
+        const {productos,...fields}=datos;
+        tx.update(ref,fields);
+        return [];
+      }
+      if(previous&&!old.inventario_actualizado&&quantities(old.productos)===quantities(datos.productos)){
+        tx.update(ref,datos);
+        return [];
+      }
+      const before=new Map((old.inventario_actualizado?old.productos||[]:[]).filter(p=>p.catalogo_id).map(p=>[p.catalogo_id,p]));
+      const after=new Map(datos.productos.map(p=>[p.catalogo_id,p]));
+      const ids=[...new Set([...before.keys(),...after.keys()])];
+      const products=ids.map(id=>({...catalog().find(c=>c.id===id),...(after.get(id)||before.get(id))}));
+      const known=new Map(catalog().map(c=>[c.id,c]));
+      for(const p of products)known.set(p.catalogo_id,p);
+      function identify(row){
+        const id=row.catalogo_id||row.producto_id;
+        if(id)return id;
+        const name=eliteStockKey(row.producto_nombre||row.producto||row.nombre);
+        const code=eliteStockKey(row.codigo_barras);
+        const matches=[...known].filter(([,p])=>{
+          if(code&&p.codigo_barras)return code===eliteStockKey(p.codigo_barras);
+          return name&&name===eliteStockKey(p.nombre)&&["marca","tamano"].every(k=>!row[k]||!p[k]||eliteStockKey(row[k])===eliteStockKey(p[k]));
+        });
+        return matches.length===1?matches[0][0]:null;
+      }
+      const applied=(old.solicitudes_aplicadas||[]).map(a=>({...a,catalogo_id:a.catalogo_id||identify(a)||""}));
+      const delta=id=>Number(after.get(id)?.cantidad||0)-Number(before.get(id)?.cantidad||0);
+      const selectedDocs=pending.docs.filter(d=>delta(identify(d.data()))>0&&elitePendingProduct(d.data()));
+      const requestIds=new Set(selectedDocs.map(d=>d.id));
+      for(const a of applied)if(delta(a.catalogo_id)<0)requestIds.add(a.id);
+      const docs=new Map(await Promise.all([...requestIds].map(async id=>[id,await tx.get(requests.doc(id))])));
+      const candidates=[...docs.values()].filter(d=>d.exists&&!d.data().resuelta&&!d.data().cubierta_por_compra)
+        .map(d=>elitePendingProduct({...d.data(),id:d.id})).filter(p=>p&&(!p.day||p.day<=datos.fecha))
+        .sort((a,b)=>a.time-b.time||a.id.localeCompare(b.id));
+      const stocks=new Map();
+      for(const p of products){
+        const id=p.catalogo_id;
+        if(!delta(id))continue;
+        const rows=inventory.docs.filter(d=>identify(d.data())===id);
+        if(rows.length>1)throw Error("Hay varias fichas de inventario para "+p.nombre+". Revisalas antes de guardar.");
+        const live=await tx.get(rows[0]?.ref||stock.doc("catalog_"+encodeURIComponent(id)));
+        if((rows.length&&!live.exists)||(live.exists&&identify(live.data())!==id))throw Error("Cambió el inventario. Volvé a intentar.");
+        stocks.set(id,live);
+      }
+      const summary=[];
+      for(const p of products){
+        const id=p.catalogo_id, change=delta(id), units=Number(after.get(id)?.cantidad||0);
+        if(!change&&p.costo_unitario===before.get(id)?.costo_unitario)continue;
+        const live=stocks.get(id);
+        if(change){
+          const v=live.data()||{}, qty=Number(v.cantidad??0)+change;
+          if(!Number.isFinite(qty)||qty<0)throw Error("La corrección dejaría stock negativo para "+p.nombre+". Revisá las entregas.");
+          tx.set(live.ref,{...(!live.exists?{creado:stamp,minimo:Number(p.minimo||0),ubicacion:p.ubicacion||"Almacén",tipo:p.tipo||"Materiales"}:{}),
+            nombre:p.nombre,catalogo_id:id,cantidad:qty,marca:p.marca||v.marca||"",tamano:p.tamano||v.tamano||"",
+            tienda:p.tienda||v.tienda||"",codigo_barras:p.codigo_barras||v.codigo_barras||"",
+            foto_url:v.foto_url||p.foto_url||catalog().find(c=>c.id===id)?.foto_url||"",
+            costo:units?p.costo_unitario||v.costo||0:v.costo||0,actualizado:stamp},{merge:true});
+          let covered=0;
+          if(change>0){
+            const items=candidates.filter(c=>identify(docs.get(c.id).data())===id);
+            for(const result of eliteApplyRequested(tx,docs,[{items,units:change}],ref.id)){
+              const r=docs.get(result.id).data();
+              applied.push({...result,catalogo_id:id,estado_previo:r.estado||"pendiente_compra",aprobada_previa:r.cantidad_aprobada??null});
+              covered+=result.unidades;
+            }
+          }else{
+            const entries=applied.filter(a=>a.catalogo_id===id);
+            let undo=entries.reduce((sum,a)=>sum+a.unidades,0)-units;
+            const restored=new Map();
+            for(const a of entries.reverse()){
+              if(undo<=0)break;
+              const d=docs.get(a.id), r=d?.data();
+              if(!r||identify(r)!==id||(!r.cubierta_por_compra&&!elitePendingProduct(r)))throw Error("La solicitud de "+p.nombre+" cambió. Revisala antes de corregir la compra.");
+              const count=Math.min(undo,a.unidades);
+              undo-=count; a.unidades-=count; covered-=count;
+              const remaining=(restored.get(a.id)?.cantidad??Number(r.cantidad_solicitada??r.cantidad??0))+count;
+              const patch={cantidad:remaining,cantidad_solicitada:remaining,actualizado:stamp};
+              if(r.cubierta_por_compra)Object.assign(patch,{estado:a.estado_previo||"pendiente_compra",resuelta:false,cubierta_por_compra:false});
+              if(r.cantidad_aprobada!=null)patch.cantidad_aprobada=Math.min(remaining,a.aprobada_previa??remaining);
+              restored.set(a.id,patch);
+            }
+            for(const [key,patch] of restored)tx.update(docs.get(key).ref,patch);
+          }
+          summary.push(p.nombre+" · Stock "+qty+(covered>0?" · Unidades cubiertas "+covered:covered<0?" · Vuelven a quedar pendientes "+(-covered):""));
+        }
+        const history=db.collection("compras_inventario").doc(ref.id+"_"+id);
+        const cost=Number(p.costo_unitario||0);
+        tx.set(history,{gasto_id:ref.id,producto_nombre:p.nombre,catalogo_id:id,cantidad:units,costo_unitario:cost,total:Math.round(units*cost*100)/100,
+          solicitud_ids:[...new Set(applied.filter(a=>a.catalogo_id===id&&a.unidades).map(a=>a.id))],
+          ...(live?{inventario_id:live.id}:{}),tienda:p.tienda||"",origen:"gasto_materiales_inventario",anulada:!units,
+          ...(!before.has(id)?{fecha:stamp,comprado_por:window.usuarioActual?.nombre||window.currentUser?.email||"Admin"}:{}),actualizado:stamp},{merge:true});
+      }
+      const used=applied.filter(a=>a.unidades>0);
+      const outstanding=new Map();
+      for(const a of used){
+        if(docs.get(a.id)?.exists&&!outstanding.has(a.id)){
+          const r=docs.get(a.id).data();
+          outstanding.set(a.id,Number(r.cantidad_solicitada??r.cantidad??0));
+        }
+      }
+      for(const [key,start] of outstanding){
+        const sum=rows=>rows.filter(a=>a.id===key).reduce((n,a)=>n+a.unidades,0);
+        const remaining=start+sum(old.solicitudes_aplicadas||[])-sum(used);
+        for(const a of used)if(a.id===key)a.pendientes=remaining;
+      }
+      tx.set(ref,{...datos,...(!previous?{timestamp:stamp}:{}),origen:"gasto_materiales_inventario",inventario_actualizado:!!after.size,
+        solicitudes_revisadas:!!after.size,solicitudes_aplicadas:used,solicitudes_cerradas:[...new Set(used.filter(a=>!a.pendientes).map(a=>a.id))]},{merge:true});
+      return summary;
+    });
+  }
   const oldPrepare = window.prepararModalGasto;
   window.prepararModalGasto = function(modo, gasto = null) {
+    draftRef=null;
+    editing=modo==="editar"?gasto:null;
     oldPrepare == null ? void 0 : oldPrepare.apply(this, arguments);
     if (modo === "editar" && gasto) eliteExpenseLoadSelectedProducts(gasto.productos || []);
     else eliteExpenseClearSelectedProducts();
@@ -11214,7 +11338,9 @@ var __spreadValues = (a, b) => {
     if (!fecha || !categoria || !Number.isFinite(monto) || monto <= 0) {
       return alert("Completa la fecha, la categoría y un monto válido.");
     }
-    if (categoria === "Materiales / Inventario" && !productos.length) {
+    if (boton.disabled)return;
+    if(productos.some(p=>!Number.isSafeInteger(Number(p.cantidad))||p.cantidad<1||!Number.isFinite(Number(p.costo_unitario))))return alert("Revisá las cantidades y costos. Usá unidades enteras positivas.");
+    if (categoria === "Materiales / Inventario" && !productos.length && !editing?.recibo_id && !editing?.solicitud_inventario_id) {
       return alert("Selecciona por lo menos un producto del catálogo para actualizar el inventario.");
     }
     boton.disabled = true;
@@ -11228,135 +11354,16 @@ var __spreadValues = (a, b) => {
         productos: eliteExpenseCompactProducts(productos),
         actualizado_en: firebase.firestore.FieldValue.serverTimestamp()
       };
-      if (id) {
-        // Editar un gasto nunca vuelve a sumar stock. La sincronización ocurre una sola vez al crearlo.
-        await db.collection("gastos_contabilidad").doc(id).update(datos);
-      } else if (categoria === "Materiales / Inventario" && productos.length) {
-        const expenseRef = db.collection("gastos_contabilidad").doc();
-        // Consultar Firestore directamente. Así funciona aunque el módulo de
-        // Inventario/Solicitudes todavía no se haya abierto en esta sesión.
-        const [inventorySnapshot, requestsSnapshot] = await Promise.all([
-          db.collection("inventario").get(),
-          db.collection("solicitudes_inventario").get()
-        ]);
-        const inventory = inventorySnapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
-        const requests = requestsSnapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
-        const normalized = (value) => String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
-
-
-        productos.forEach((product) => {
-          const qty = Math.max(1, Number(product.cantidad || 1));
-          const unitCost = Math.max(0, Number(product.costo_unitario || 0));
-          const catalogProduct = catalog().find((x) => x.id === product.catalogo_id) || product;
-          let existing = inventory.find((x) => product.catalogo_id && x.catalogo_id === product.catalogo_id);
-          if (!existing) existing = inventory.find((x) => normalized(x.nombre) === normalized(product.nombre));
-          const inventoryRef = existing ? db.collection("inventario").doc(existing.id) : db.collection("inventario").doc();
-          const inventoryData = {
-            nombre: product.nombre || "Producto",
-            marca: product.marca || catalogProduct.marca || "",
-            tipo: product.tipo || catalogProduct.tipo || "Materiales",
-            cantidad: Number((existing == null ? void 0 : existing.cantidad) || 0) + qty,
-            minimo: Math.max(0, Number((existing == null ? void 0 : existing.minimo) || catalogProduct.minimo || 0)),
-            costo: unitCost || Number((existing == null ? void 0 : existing.costo) || 0),
-            ubicacion: (existing == null ? void 0 : existing.ubicacion) || catalogProduct.ubicacion || "Almacén",
-            tienda: product.tienda || catalogProduct.tienda || (existing == null ? void 0 : existing.tienda) || "",
-            catalogo_id: product.catalogo_id || catalogProduct.id || "",
-            codigo_barras: catalogProduct.codigo_barras || (existing == null ? void 0 : existing.codigo_barras) || "",
-            foto_url: product.foto_url || catalogProduct.foto_url || (existing == null ? void 0 : existing.foto_url) || "",
-            actualizado: firebase.firestore.FieldValue.serverTimestamp()
-          };
-          if (!existing) inventoryData.creado = firebase.firestore.FieldValue.serverTimestamp();
-          // El inventario se sincroniza después de asegurar que el gasto exista.
-          // No se incluye en el mismo batch que solicitudes/historial porque una
-          // regla denegada en una colección secundaria cancelaba el gasto completo.
-          product.__inventoryRef = inventoryRef;
-          product.__inventoryData = inventoryData;
-
-          product.__purchaseRef = db.collection("compras_inventario").doc(expenseRef.id + "_" + (product.catalogo_id || inventoryRef.id));
-          product.__purchaseData = {
-            gasto_id: expenseRef.id,
-            solicitud_ids: [],
-            catalogo_id: product.catalogo_id || "",
-            inventario_id: inventoryRef.id,
-            producto_nombre: product.nombre || "Producto",
-            cantidad: qty,
-            costo_unitario: unitCost,
-            total: Math.round(qty * unitCost * 100) / 100,
-            tienda: product.tienda || catalogProduct.tienda || "",
-            comprado_por: (window.usuarioActual == null ? void 0 : window.usuarioActual.nombre) || (currentUser == null ? void 0 : currentUser.email) || "Admin",
-            origen: "gasto_materiales_inventario",
-            fecha: firebase.firestore.FieldValue.serverTimestamp()
-          };
-        });
-
-        datos.timestamp = firebase.firestore.FieldValue.serverTimestamp();
-        datos.inventario_actualizado = true;
-        datos.solicitudes_cerradas = [];
-        datos.origen = "gasto_materiales_inventario";
-        // Guardar solamente datos serializables del producto en el gasto.
-        // Las referencias temporales usadas para sincronizar Firestore no deben
-        // terminar dentro del documento contable.
-        datos.productos = eliteExpenseCompactProducts(productos);
-        // Use the same allocation rules for manually itemized expenses.
-        const groups=eliteReceiptGroups(requests,"",fecha).all;
-        const plans=new Map();
-        for(const product of productos){
-          const candidates=groups.filter(g=>product.catalogo_id && g.key==="id:"+product.catalogo_id);
-          const byName=groups.filter(g=>normalized(g.name)===normalized(product.nombre)&&(!product.catalogo_id||!g.key.startsWith("id:")));
-          const matches=candidates.length?candidates:byName;
-          if(matches.length!==1 || !Number.isInteger(Number(product.cantidad)))continue;
-          const group=matches[0];
-          group.units=Math.min(group.qty,group.units+Number(product.cantidad));
-          plans.set(group.key,group);
-          let need=group.units;
-          for(const item of group.items){
-            if(need<=0)break;
-            product.__purchaseData.solicitud_ids.push(item.id);
-            need-=item.qty;
-          }
-        }
-        if(plans.size){
-          await db.runTransaction(async tx=>{
-            const docs=new Map();
-            for(const plan of plans.values()){
-              for(const item of plan.items)docs.set(item.id,await tx.get(db.collection("solicitudes_inventario").doc(item.id)));
-            }
-            const applied=eliteApplyRequested(tx,docs,[...plans.values()],expenseRef.id);
-            tx.set(expenseRef,{...datos,solicitudes_cerradas:applied.filter(a=>!a.pendientes).map(a=>a.id),solicitudes_aplicadas:applied,solicitudes_revisadas:true});
-          });
-        }else await expenseRef.set(datos);
-
-        // 2) Actualizar el inventario en un lote independiente.
-        const inventoryBatch = db.batch();
-        productos.forEach((product) => {
-          inventoryBatch.set(product.__inventoryRef, product.__inventoryData, { merge: true });
-        });
-        await inventoryBatch.commit();
-
-        // 3) Historial y solicitudes son complementarios. Se procesan por
-        // separado para identificar exactamente qué permiso pudiera fallar.
-        const syncWarnings = [];
-        for (const product of productos) {
-          try {
-            await product.__purchaseRef.set(product.__purchaseData);
-          } catch (historyError) {
-            console.error("Gasto guardado; no se pudo guardar historial de compra:", historyError);
-            syncWarnings.push("historial de compra");
-          }
-          delete product.__inventoryRef;
-          delete product.__inventoryData;
-          delete product.__purchaseRef;
-          delete product.__purchaseData;
-        }
-        if (syncWarnings.length) {
-          alert("Gasto e inventario guardados ✅\n\nFirebase impidió completar: " + [...new Set(syncWarnings)].join(" y ") + ". El gasto no se perdió.");
-        } else {
-          alert("Gasto registrado ✅\n\nSe actualizó el inventario y se descontaron las unidades solicitadas que coincidían.");
-        }
-      } else {
-        datos.timestamp = firebase.firestore.FieldValue.serverTimestamp();
-        await db.collection("gastos_contabilidad").add(datos);
-      }
+      const ledger=db.collection("gastos_contabilidad");
+      if(id&&(!editing||editing.id!==id))throw Error("Volvé a abrir el gasto para editarlo.");
+      if(productos.length||editing?.productos?.length){
+        const ref=id?ledger.doc(id):(draftRef??=ledger.doc());
+        const result=await savePurchase(ref,datos,editing);
+        if(result.length)alert("Gasto guardado ✅\n\n"+result.join("\n"));
+      }else if(id){
+        const {productos,...fields}=datos;
+        await ledger.doc(id).update(fields);
+      }else await ledger.add({...datos,timestamp:datos.actualizado_en});
       cerrarAgregarGasto();
     } catch (error) {
       console.error("Error al guardar gasto:", error);
@@ -11378,8 +11385,7 @@ var __spreadValues = (a, b) => {
     observer.observe(document.body, { childList: true, subtree: true });
     removeCatalogHistory();
   });
-})();
-</script>
+})();</script>
 
 
 <style id="elite-v697-inventory-images-css">
@@ -15412,7 +15418,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
 
   function health(){
     let box=byId('elite-v900-health');if(!box){box=document.createElement('div');box.id='elite-v900-health';document.body.appendChild(box)}
-    box.textContent='Admin v9.0.74 · Suscripciones · Estimate ↔ Servicios ↔ Invoice · Inventario sin duplicados · Invoice/PDF corregido · Servicios ↔ Calendario · Inicio protegido · Nómina individual · Firebase '+(typeof db!=='undefined'?'OK':'pendiente')+' · Buscar '+(byId('buscarTrabajo')?'OK':'pendiente');
+    box.textContent='Admin v9.0.75 · Suscripciones · Estimate ↔ Servicios ↔ Invoice · Inventario sin duplicados · Invoice/PDF corregido · Servicios ↔ Calendario · Inicio protegido · Nómina individual · Firebase '+(typeof db!=='undefined'?'OK':'pendiente')+' · Buscar '+(byId('buscarTrabajo')?'OK':'pendiente');
   }
 
   function boot(){installSearch();guardServiceSave();health();console.info('[Elite Admin] v9.0.13 Stable activo · Estimate, Servicios e Invoice sincronizados')}
