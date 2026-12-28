@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Elite Admin v9.0.75 — Suscripciones y nómina individual — Elite Cleaners Company</title>
+    <title>Elite Admin v9.0.76 — Suscripciones y nómina individual — Elite Cleaners Company</title>
     <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-storage.js"></script>
@@ -1763,7 +1763,7 @@ style="width:100%;"></textarea>
     </aside>
     <main class="acc-main" id="accounting-capture-area">
       <button class="acc-btn gray acc-close-mobile" onclick="cerrarContabilidadElite()">← Volver</button>
-      <header class="acc-topbar"><div class="acc-heading"><h2>Contabilidad <span style="font-size:12px;color:#64748b;font-weight:700">v9.0.75</span></h2><p id="accounting-subtitle">Resumen financiero y contable de tu empresa</p></div><div class="acc-controls"><select class="acc-control" id="accounting-month-name" onchange="sincronizarMesContable()"></select><select class="acc-control" id="accounting-year" onchange="sincronizarMesContable()"></select><button class="acc-btn green" onclick="cerrarMesContable()">🔒 Cerrar Mes Contable</button><button class="acc-btn blue" onclick="exportarContabilidadExcel()">⇩ Exportar Excel</button><button class="acc-btn gray" onclick="descargarContabilidadPDF()">PDF</button><button class="acc-btn red" onclick="abrirAgregarGasto()">＋ Gasto</button></div></header>
+      <header class="acc-topbar"><div class="acc-heading"><h2>Contabilidad <span style="font-size:12px;color:#64748b;font-weight:700">v9.0.76</span></h2><p id="accounting-subtitle">Resumen financiero y contable de tu empresa</p></div><div class="acc-controls"><select class="acc-control" id="accounting-month-name" onchange="sincronizarMesContable()"></select><select class="acc-control" id="accounting-year" onchange="sincronizarMesContable()"></select><button class="acc-btn green" onclick="cerrarMesContable()">🔒 Cerrar Mes Contable</button><button class="acc-btn blue" onclick="exportarContabilidadExcel()">⇩ Exportar Excel</button><button class="acc-btn gray" onclick="descargarContabilidadPDF()">PDF</button><button class="acc-btn red" onclick="abrirAgregarGasto()">＋ Gasto</button></div></header>
       <input type="month" id="accounting-month" onchange="sincronizarSelectoresDesdeMes()" style="display:none">
 
       <section id="acc-monthly-goal" class="acc-goal-card">
@@ -1827,7 +1827,7 @@ style="width:100%;"></textarea>
 </section>
 <section class="acc-lower"><div class="acc-left-stack"><div class="acc-card acc-panel"><h3>Ganancia Neta de los Últimos 12 Meses (Empresa)</h3><div class="acc-chart-wrap"><canvas id="acc-company-chart"></canvas></div></div><div class="acc-mini-grid"><div class="acc-card acc-panel"><h3>Estado de Trabajos del Mes</h3><div class="acc-mini-chart"><canvas id="acc-status-chart"></canvas></div></div><div class="acc-card acc-panel"><h3>Gastos Operativos del Mes</h3><div class="acc-mini-chart"><canvas id="acc-expense-chart"></canvas></div><div style="display:flex;justify-content:space-between;font-size:12px;font-weight:900;margin-top:10px"><span>Total Gastos</span><span id="acc-total-gastos">$0.00</span></div><div class="acc-gasto-list"><div class="acc-gasto-list-title"><span>Detalle de gastos</span><span>Toca un gasto para editarlo</span></div><div id="acc-gastos-list"></div></div></div></div></div>
         <div class="acc-card acc-table-card"><div class="acc-table-title">Detalle de Servicios / Trabajos</div><div class="acc-table-scroll"><table class="acc-table"><thead><tr><th>Fecha</th><th>Cliente</th><th>Servicio</th><th>Vendido</th><th>Cobrado</th><th>Pendiente</th><th>Empleado(s)</th><th>Pago Staff</th><th>Restante</th><th>Rodrigo 35%</th><th>Dayana 35%</th><th>Empresa 30%</th><th>Estado Pago</th></tr></thead><tbody id="accounting-table-body"></tbody><tfoot id="accounting-table-total"></tfoot></table></div></div>
-      </section><div class="acc-footer">Elite Admin v9.0.75 • Contabilidad Profesional para tu Empresa</div>
+      </section><div class="acc-footer">Elite Admin v9.0.76 • Contabilidad Profesional para tu Empresa</div>
     </main>
   </div>
 </div>
@@ -11734,6 +11734,22 @@ document.addEventListener("click", function(e) {
 }
 </style>
 
+<style>
+.inv76-edit,.inv76-modal button{background:#2563eb;color:white;border:0;border-radius:11px;padding:12px 14px;min-height:44px;font:700 14px system-ui;cursor:pointer}
+.inv76-edit{width:100%;margin:0 0 8px}
+dialog.inv76-modal{box-sizing:border-box;width:min(440px,94vw);max-height:90dvh;overflow:auto;overscroll-behavior:contain;padding:20px;background:#111827;color:#f1f5f9;border:1px solid #475569;border-radius:20px;font:15px system-ui;color-scheme:dark}
+.inv76-modal::backdrop{background:rgba(0,0,0,.75)}
+.inv76-modal h2{margin:0 0 10px;font-size:21px;color:#93c5fd}
+.inv76-modal strong{font-size:17px;overflow-wrap:anywhere}
+.inv76-modal p{font-size:14px;color:#cbd5e1;line-height:1.45;margin:8px 0}
+.inv76-modal [role=alert]{color:#fecaca}
+.inv76-modal label{display:block;font-size:14px;min-width:0;margin:14px 0 0}
+.inv76-modal input{display:block;box-sizing:border-box;width:100%;min-width:0;margin:6px 0 0;padding:12px;font:16px system-ui;color:white;background:#080f1e;border-radius:10px;border:1px solid #475569}
+.inv76-pair,.inv76-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.inv76-actions{grid-template-columns:2fr 3fr;margin-top:18px}
+.inv76-actions button:first-child{background:#334155}
+.inv76-actions button:disabled{opacity:.65}
+</style>
 <script id="elite-admin-v6102-mobile-inventory-js">(function() {
   function esc(value) {
     if (typeof eliteV54Esc === "function") return eliteV54Esc(value == null ? "" : String(value));
@@ -11754,14 +11770,80 @@ document.addEventListener("click", function(e) {
   }
   function storeFor(item) {
     const catalog = catalogFor(item);
-    return item.tienda || item.tienda_sugerida || catalog.tienda || "Sin tienda";
+    return item.tienda === "" ? "Sin tienda" : item.tienda || item.tienda_sugerida || catalog.tienda || "Sin tienda";
   }
+  function editButton(item){
+    return '<button type="button" class="inv76-edit" data-key="'+esc(item.id)+'" onclick="eliteEditStock76(this.dataset.key)">Editar</button>';
+  }
+  window.eliteEditStock76=function(id){
+    const item=(window.eliteV51Inventario||eliteV51Inventario||[]).find(row=>row.id===id);
+    if(!item)return alert("Este artículo ya no está disponible.");
+    const modal=document.createElement("dialog");
+    modal.className="inv76-modal";
+    modal.setAttribute("aria-labelledby","inv76-title");
+    modal.innerHTML=`<form>
+      <h2 id="inv76-title">Editar inventario</h2>
+      <strong></strong>
+      <p>Ingresá el total que tenés ahora. Las próximas compras se sumarán a esa cantidad.</p>
+      <div class="inv76-pair">
+        <label>Cantidad actual<input name="cantidad" type="number" inputmode="decimal" min="0" step="any" required></label>
+        <label>Stock mínimo<input name="minimo" type="number" inputmode="decimal" min="0" step="any" required></label>
+      </div>
+      <label>Ubicación<input name="ubicacion" maxlength="250" placeholder="Sin ubicación"></label>
+      <label>Tienda<input name="tienda" maxlength="180" placeholder="Sin tienda"></label>
+      <p role="alert"></p>
+      <div class="inv76-actions"><button type="button">Cancelar</button><button type="submit">Guardar cambios</button></div>
+    </form>`;
+    const form=modal.querySelector("form"), cancel=form.querySelector("button"), save=form.querySelector('[type=submit]');
+    const status=form.querySelector('[role=alert]');
+    const values=r=>({cantidad:Number(r.cantidad||0),minimo:Number(r.minimo||0),ubicacion:r.ubicacion||"",tienda:r.tienda??(r.tienda_sugerida||catalogFor(r).tienda||"")});
+    const original=values(item);
+    form.querySelector("strong").textContent=item.nombre||"Artículo";
+    for(const [key,value] of Object.entries(original))form.elements[key].value=value;
+    cancel.onclick=()=>modal.close();
+    modal.onclose=()=>modal.remove();
+    modal.oncancel=e=>{if(save.disabled)e.preventDefault()};
+    form.onsubmit=async e=>{
+      e.preventDefault();
+      if(save.disabled)return;
+      const patch={};
+      for(const [key,prev] of Object.entries(original)){
+        const input=form.elements[key];
+        const next=input.type==="number"?input.valueAsNumber:input.value.trim();
+        if(input.type==="number"&&(!Number.isFinite(next)||next<0))return;
+        if(next!==prev)patch[key]=next;
+      }
+      if(!Object.keys(patch).length)return modal.close();
+      cancel.disabled=save.disabled=true;
+      save.textContent="Guardando…";
+      status.textContent="";
+      try{
+        const ref=db.collection("inventario").doc(id);
+        await db.runTransaction(async tx=>{
+          const snap=await tx.get(ref);
+          if(!snap.exists)throw Error("removed");
+          const live=snap.data(), now=values(live);
+          if(live.catalogo_id!==item.catalogo_id||live.nombre!==item.nombre||Object.keys(patch).some(k=>now[k]!==original[k]))throw Error("changed");
+          tx.update(ref,{...patch,actualizado:firebase.firestore.FieldValue.serverTimestamp()});
+        });
+        modal.close();
+      }catch(err){
+        status.textContent=err.message==="changed"?"Otro movimiento cambió el artículo. Cancelá y volvé a abrirlo para ver los datos actuales.":err.message==="removed"?"El artículo ya no existe.":"No se pudo guardar. Revisá la conexión y volvé a intentar.";
+      }finally{
+        cancel.disabled=save.disabled=false;
+        save.textContent="Guardar cambios";
+      }
+    };
+    document.body.appendChild(modal);
+    modal.showModal();
+    form.elements.cantidad.focus();
+  };
   function mobileCard(item) {
     const qty = Number(item.cantidad || 0);
     const min = Number(item.minimo || 0);
     const low = qty <= min;
     const photo = photoFor(item);
-    return '<article class="elite-v6102-inventory-card">\n      <div class="elite-v6102-inventory-head">\n        <div class="elite-v6102-inventory-photo">'.concat(photo ? '<img src="'.concat(esc(photo), '" alt="').concat(esc(item.nombre || "Producto"), '" loading="lazy" onerror="this.parentElement.innerHTML=\'📦\'">') : "📦", '</div>\n        <div class="elite-v6102-inventory-title">\n          <strong>').concat(esc(item.nombre || "Artículo sin nombre"), "</strong>\n          <span>").concat(esc(item.tipo || "Sin tipo"), "</span>\n          ").concat(qty === 0 ? '<span class="elite-v6102-stock-badge">Agotado</span>' : "", '\n        </div>\n      </div>\n      <div class="elite-v6102-inventory-grid">\n        <div class="elite-v6102-inventory-detail"><span>Cantidad</span><b class="').concat(low ? "stock-low" : "stock-ok", '">').concat(qty, '</b></div>\n        <div class="elite-v6102-inventory-detail"><span>Mínimo</span><b>').concat(min, '</b></div>\n        <div class="elite-v6102-inventory-detail wide"><span>Ubicación</span><b>').concat(esc(item.ubicacion || "Sin ubicación"), '</b></div>\n        <div class="elite-v6102-inventory-detail wide"><span>Tienda</span><b>').concat(esc(storeFor(item)), '</b></div>\n      </div>\n      <button class="elite-v6102-delete" type="button" onclick="eliteV51DeleteInventory(\'').concat(esc(item.id), "')\">Borrar artículo</button>\n    </article>");
+    return '<article class="elite-v6102-inventory-card">\n      <div class="elite-v6102-inventory-head">\n        <div class="elite-v6102-inventory-photo">'.concat(photo ? '<img src="'.concat(esc(photo), '" alt="').concat(esc(item.nombre || "Producto"), '" loading="lazy" onerror="this.parentElement.innerHTML=\'📦\'">') : "📦", '</div>\n        <div class="elite-v6102-inventory-title">\n          <strong>').concat(esc(item.nombre || "Artículo sin nombre"), "</strong>\n          <span>").concat(esc(item.tipo || "Sin tipo"), "</span>\n          ").concat(qty === 0 ? '<span class="elite-v6102-stock-badge">Agotado</span>' : "", '\n        </div>\n      </div>\n      <div class="elite-v6102-inventory-grid">\n        <div class="elite-v6102-inventory-detail"><span>Cantidad</span><b class="').concat(low ? "stock-low" : "stock-ok", '">').concat(qty, '</b></div>\n        <div class="elite-v6102-inventory-detail"><span>Mínimo</span><b>').concat(min, '</b></div>\n        <div class="elite-v6102-inventory-detail wide"><span>Ubicación</span><b>').concat(esc(item.ubicacion || "Sin ubicación"), '</b></div>\n        <div class="elite-v6102-inventory-detail wide"><span>Tienda</span><b>').concat(esc(storeFor(item)), '</b></div>\n      </div>\n      ').concat(editButton(item), '<button class="elite-v6102-delete" type="button" onclick="eliteV51DeleteInventory(\'').concat(esc(item.id), "')\">Borrar artículo</button>\n    </article>");
   }
   function desktopProductCell(item) {
     const photo = photoFor(item);
@@ -11779,7 +11861,7 @@ document.addEventListener("click", function(e) {
       box.innerHTML = '<div class="elite-v6102-inventory-cards">'.concat(rows.map(mobileCard).join(""), "</div>");
       return;
     }
-    box.innerHTML = '<div style="width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch"><table class="elite-v51-table"><thead><tr><th>Artículo</th><th>Tipo</th><th>Cantidad</th><th>Mínimo</th><th>Ubicación</th><th>Tienda</th><th></th></tr></thead><tbody>'.concat(rows.map((item) => "<tr><td>".concat(desktopProductCell(item), "</td><td>").concat(esc(item.tipo || ""), '</td><td style="color:').concat(Number(item.cantidad || 0) <= Number(item.minimo || 0) ? "#ef4444" : "#22c55e", '">').concat(Number(item.cantidad || 0), "</td><td>").concat(Number(item.minimo || 0), "</td><td>").concat(esc(item.ubicacion || ""), "</td><td>").concat(esc(storeFor(item)), '</td><td><button class="elite-v51-action" style="background:#ef4444" onclick="eliteV51DeleteInventory(\'').concat(esc(item.id), "')\">Borrar</button></td></tr>")).join(""), "</tbody></table></div>");
+    box.innerHTML = '<div style="width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch"><table class="elite-v51-table"><thead><tr><th>Artículo</th><th>Tipo</th><th>Cantidad</th><th>Mínimo</th><th>Ubicación</th><th>Tienda</th><th></th></tr></thead><tbody>'.concat(rows.map((item) => "<tr><td>".concat(desktopProductCell(item), "</td><td>").concat(esc(item.tipo || ""), '</td><td style="color:').concat(Number(item.cantidad || 0) <= Number(item.minimo || 0) ? "#ef4444" : "#22c55e", '">').concat(Number(item.cantidad || 0), "</td><td>").concat(Number(item.minimo || 0), "</td><td>").concat(esc(item.ubicacion || ""), "</td><td>").concat(esc(storeFor(item)), '</td><td>').concat(editButton(item), '<button class="elite-v51-action" style="background:#ef4444" onclick="eliteV51DeleteInventory(\'').concat(esc(item.id), "')\">Borrar</button></td></tr>")).join(""), "</tbody></table></div>");
   };
   let lastMobile = window.matchMedia("(max-width: 700px)").matches;
   window.addEventListener("resize", function() {
@@ -15418,7 +15500,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
 
   function health(){
     let box=byId('elite-v900-health');if(!box){box=document.createElement('div');box.id='elite-v900-health';document.body.appendChild(box)}
-    box.textContent='Admin v9.0.75 · Suscripciones · Estimate ↔ Servicios ↔ Invoice · Inventario sin duplicados · Invoice/PDF corregido · Servicios ↔ Calendario · Inicio protegido · Nómina individual · Firebase '+(typeof db!=='undefined'?'OK':'pendiente')+' · Buscar '+(byId('buscarTrabajo')?'OK':'pendiente');
+    box.textContent='Admin v9.0.76 · Suscripciones · Estimate ↔ Servicios ↔ Invoice · Inventario sin duplicados · Invoice/PDF corregido · Servicios ↔ Calendario · Inicio protegido · Nómina individual · Firebase '+(typeof db!=='undefined'?'OK':'pendiente')+' · Buscar '+(byId('buscarTrabajo')?'OK':'pendiente');
   }
 
   function boot(){installSearch();guardServiceSave();health();console.info('[Elite Admin] v9.0.13 Stable activo · Estimate, Servicios e Invoice sincronizados')}
