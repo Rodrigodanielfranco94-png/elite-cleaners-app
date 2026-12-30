@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta name="theme-color" content="#000000">
-  <title>Elite Staff v9.6.6 · Elite Cleaners Company</title>
+  <title>Elite Staff v9.6.7 · Elite Cleaners Company</title>
 
   <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
   <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
@@ -5499,5 +5499,68 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   }
 </style>
 
+<script id="nico-clock-watch">
+function nicoClockLevel(job,now){
+  if(job.estado!=="en_progreso"||job.pausa_activa_inicio_ms||job.pausa_activa_id||job.en_pausa===true)return 0;
+  const start=Number(job.inicio_ms||job.inicio_timestamp?.toMillis?.());
+  let minutes=(now-start)/60000;
+  if(!(start>0)){
+    const m=String(job.hora_inicio||"").trim().match(/^(\d{1,2}):([0-5]\d)(?:\s*([ap])\.?m\.?)?$/i);
+    if(!m||+m[1]>(m[3]?12:23)||!/^\d{4}-\d\d-\d\d$/.test(job.fecha))return 0;
+    const hour=m[3]?+m[1]%12+(/p/i.test(m[3])?12:0):+m[1];
+    const parts=new Intl.DateTimeFormat("en-US",{timeZone:"America/Los_Angeles",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(now);
+    const p=Object.fromEntries(parts.map(x=>[x.type,x.value]));
+    minutes=(Date.UTC(+p.year,p.month-1,+p.day,+p.hour,+p.minute)-Date.parse(job.fecha+"T00:00Z"))/60000-hour*60-Number(m[2]);
+  }
+  minutes-=Math.max(0,Number(job.pausa_total_minutos)||0);
+  return minutes>=480?8:minutes>=300?5:0;
+}
+function nicoClockWatch(staff){
+  const seen=new Set();
+  let box,last="";
+  function refresh(){
+    const user=currentUser, active=new Map(), alerts=[];
+    if(user&&staff){
+      for(const list of jobSources.values())for(const [id,s] of list){
+        if(user.email&&[s.empleado_email,s.empleado_email_2,s.empleado_email_3].some(v=>v&&v.trim().toLowerCase()===user.email.trim().toLowerCase()))active.set(id,s);
+      }
+    }else if(user)for(const s of todosLosServicios)active.set(s.id,s);
+    const now=Date.now();
+    for(const [id,s] of active){
+      const level=nicoClockLevel(s,now);
+      if(!level)continue;
+      const key=["nicoClock",staff,user.id,id,s.fecha,s.inicio_ms||s.hora_inicio,level].join("|");
+      if(seen.has(key))continue;
+      try{if(localStorage.getItem(key))continue}catch{}
+      alerts.push({key,level,label:s.cliente||s.tipo||"Servicio"});
+    }
+    const signature=JSON.stringify(alerts);
+    if(last===signature)return;
+    last=signature;
+    box?.remove();
+    if(!alerts.length)return;
+    box=document.createElement("aside");
+    box.setAttribute("role","alert");
+    box.style.cssText="position:fixed;z-index:2147483646;bottom:calc(14px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(92vw,440px);max-height:40vh;overflow:auto;background:#10253e;color:white;border-radius:16px;box-shadow:0 6px 28px #0006;text-align:left";
+    for(const {key,level,label} of alerts.sort((a,b)=>b.level-a.level)){
+      const row=document.createElement("div"),title=document.createElement("strong"),body=document.createElement("p"),ok=document.createElement("button");
+      row.style.cssText="padding:16px;font:16px/1.4 system-ui;border-left:6px solid "+(level===8?"#ff856a":"#ffc357");
+      title.textContent="Nico · "+level+" horas · "+label;
+      body.textContent=(level===8?"¿Olvidaste finalizar el trabajo? Revisá el horario.":"¿Sigue en curso este trabajo?")+" El contador sigue activo.";
+      ok.type="button";ok.textContent="Entendido";
+      ok.style.cssText="background:#fff;color:#10253e;border:0;border-radius:10px;padding:12px 20px;font-weight:bold";
+      ok.onclick=()=>{seen.add(key);try{localStorage.setItem(key,"1")}catch{}refresh()};
+      row.append(title,body,ok);box.append(row);
+    }
+    document.body.append(box);
+  }
+  setInterval(refresh,10000);
+  document.addEventListener("visibilitychange",refresh);
+  window.addEventListener("pageshow",refresh);
+  window.addEventListener("elite-income-updated",refresh);
+  window.addEventListener("storage",refresh);
+}
+nicoClockWatch(true);
+</script>
 </body>
 </html>
