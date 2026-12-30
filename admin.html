@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Elite Admin v9.0.79 — Suscripciones y nómina individual — Elite Cleaners Company</title>
+    <title>Elite Admin v9.0.80 — Pagos y retiros — Elite Cleaners Company</title>
     <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-storage.js"></script>
@@ -1763,7 +1763,7 @@ style="width:100%;"></textarea>
     </aside>
     <main class="acc-main" id="accounting-capture-area">
       <button class="acc-btn gray acc-close-mobile" onclick="cerrarContabilidadElite()">← Volver</button>
-      <header class="acc-topbar"><div class="acc-heading"><h2>Contabilidad <span style="font-size:12px;color:#64748b;font-weight:700">v9.0.79</span></h2><p id="accounting-subtitle">Resumen financiero y contable de tu empresa</p></div><div class="acc-controls"><select class="acc-control" id="accounting-month-name" onchange="sincronizarMesContable()"></select><select class="acc-control" id="accounting-year" onchange="sincronizarMesContable()"></select><button class="acc-btn green" onclick="cerrarMesContable()">🔒 Cerrar Mes Contable</button><button class="acc-btn red" onclick="abrirAgregarGasto()">＋ Gasto</button></div></header>
+      <header class="acc-topbar"><div class="acc-heading"><h2>Contabilidad <span style="font-size:12px;color:#64748b;font-weight:700">v9.0.80</span></h2><p id="accounting-subtitle">Resumen financiero y contable de tu empresa</p></div><div class="acc-controls"><select class="acc-control" id="accounting-month-name" onchange="sincronizarMesContable()"></select><select class="acc-control" id="accounting-year" onchange="sincronizarMesContable()"></select><button class="acc-btn green" onclick="cerrarMesContable()">🔒 Cerrar Mes Contable</button><button class="acc-btn red" onclick="abrirAgregarGasto()">＋ Gasto</button></div></header>
       <input type="month" id="accounting-month" onchange="sincronizarSelectoresDesdeMes()" style="display:none">
 
       <section class="acc-card acc-panel" style="margin:12px 0">
@@ -1780,6 +1780,12 @@ style="width:100%;"></textarea>
         </div>
         <div role="status" id="acc-export-state" style="overflow-wrap:anywhere"></div>
         <div id="acc-history-note" style="margin-top:8px;color:#92400e"></div>
+      </section>
+      <section class="acc-card acc-panel" style="margin:12px 0">
+        <h3>Retiros de socios y pagos al personal</h3>
+        <p style="font-size:14px;line-height:1.45">Elegí arriba el mes al que corresponde el pago. Registrá solo movimientos ya realizados. Verificá los pagos anteriores que todavía no se cargaron.</p>
+        <div id="acc-pay-status" role="status" style="color:#116555"></div>
+        <div id="acc-pay-list"></div>
       </section>
       <section id="acc-monthly-goal" class="acc-goal-card">
         <div class="acc-goal-head"><div><div class="acc-goal-eyebrow">🎯 Meta mensual</div><h2 class="acc-goal-title" id="acc-goal-title">¡Superemos la meta este mes!</h2></div><div class="acc-goal-art" id="acc-goal-art">🎈</div></div>
@@ -1842,7 +1848,7 @@ style="width:100%;"></textarea>
 </section>
 <section class="acc-lower"><div class="acc-left-stack"><div class="acc-card acc-panel"><h3>Ganancia Neta de los Últimos 12 Meses (Empresa)</h3><div class="acc-chart-wrap"><canvas id="acc-company-chart"></canvas></div></div><div class="acc-mini-grid"><div class="acc-card acc-panel"><h3>Estado de Trabajos del Mes</h3><div class="acc-mini-chart"><canvas id="acc-status-chart"></canvas></div></div><div class="acc-card acc-panel"><h3>Gastos Operativos del Mes</h3><div class="acc-mini-chart"><canvas id="acc-expense-chart"></canvas></div><div style="display:flex;justify-content:space-between;font-size:12px;font-weight:900;margin-top:10px"><span>Total Gastos</span><span id="acc-total-gastos">$0.00</span></div><div class="acc-gasto-list"><div class="acc-gasto-list-title"><span>Detalle de gastos</span><span>Toca un gasto para editarlo</span></div><div id="acc-gastos-list"></div></div></div></div></div>
         <div class="acc-card acc-table-card"><div class="acc-table-title">Detalle de Servicios / Trabajos</div><div class="acc-table-scroll"><table class="acc-table"><thead><tr><th>Fecha</th><th>Cliente</th><th>Servicio</th><th>Vendido</th><th>Cobrado</th><th>Pendiente</th><th>Empleado(s)</th><th>Pago Staff</th><th>Restante</th><th>Rodrigo 35%</th><th>Dayana 35%</th><th>Empresa 30%</th><th>Estado Pago</th></tr></thead><tbody id="accounting-table-body"></tbody><tfoot id="accounting-table-total"></tfoot></table></div></div>
-      </section><div class="acc-footer">Elite Admin v9.0.79 • Contabilidad Profesional para tu Empresa</div>
+      </section><div class="acc-footer">Elite Admin v9.0.80 • Contabilidad Profesional para tu Empresa</div>
     </main>
   </div>
 </div>
@@ -4155,6 +4161,107 @@ function techEdit(month,r){
  };
 }
 
+let elitePaymentJournals=[],elitePaymentBusy=false;
+function elitePayDay(){
+  return new Date().toLocaleDateString("sv-SE",{timeZone:"America/Los_Angeles"});
+}
+function eliteRenderPayments(d){
+  const host=document.getElementById("acc-pay-list");
+  if(!host)return;
+  const journal=elitePaymentJournals.find(j=>j.month===d.mes);
+  const people=elitePaymentPeople(d,journal);
+  const revision=journal?.revision||0;
+  const entries=journal?.entries||[];
+  host.replaceChildren();
+  const el=(tag,content,parent)=>{
+    const n=document.createElement(tag);n.textContent=content;parent.append(n);return n;
+  };
+  const usd=c=>dinero(c/100);
+  const section=el("div","",host);
+  section.style.cssText="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px;margin:14px 0";
+  for(const p of people){
+    const box=el("div","",section);
+    box.style.cssText="background:#f1f5f9;color:#142e49;padding:14px;border-radius:14px;overflow-wrap:anywhere;line-height:1.65";
+    el("strong",p.name,box);
+    el("div",(p.owner?"Asignado ":"Calculado ")+usd(p.earned)+" · "+(p.owner?"Retirado ":"Pagado ")+usd(p.paid),box);
+    const badge=el("div",p.extra?"Excedente "+usd(p.extra):"Pendiente "+usd(p.due),box);
+    badge.style.cssText="font-weight:750;color:"+(p.extra?"#b42318":p.due?"#92400e":"#116555");
+    const button=el("button",p.owner?"Registrar retiro":"Registrar pago",box);
+    button.type="button";button.className="acc-btn blue";button.disabled=!techReady||!techClosedReady;
+    button.onclick=()=>open(p);
+  }
+  if(people.length===2)el("p","Sin jornadas de personal completadas para este mes.",host);
+  const history=el("details","",host);
+  el("summary","Historial de "+d.mes+" · "+entries.length+" movimientos",history);
+  for(const e of [...entries].reverse()){
+    const row=el("div","",history);row.style.cssText="border-top:1px solid #cbd5e1;padding:10px 0;overflow-wrap:anywhere";
+    el("strong",e.date+" · "+e.name+" · "+usd(e.cents),row);
+    el("div",e.method+(e.note?" · "+e.note:""),row);
+    if(e.voided)el("small","Anulado · "+e.voided.at.slice(0,10)+" · "+e.voided.reason,row);
+    else{
+      const cancel=el("button","Anular",row);cancel.className="acc-btn gray";cancel.type="button";
+      cancel.onclick=()=>open(null,e);
+    }
+  }
+  function open(person,previous){
+    if(elitePaymentBusy)return;
+    const modal=document.createElement("dialog");
+    modal.style.cssText="width:min(410px,92vw);max-height:88vh;overflow:auto;border:0;border-radius:20px;padding:22px;color:#132f49;background:white;box-sizing:border-box";
+    document.body.append(modal);
+    const form=el("form","",modal);form.style.cssText="display:grid;gap:12px";
+    el("h3",previous?"Anular movimiento":person.owner?"Registrar retiro realizado":"Registrar pago realizado",form);
+    el("strong",(person||previous).name+" · "+d.mes,form);
+    el("div",previous?previous.date+" · "+usd(previous.cents):"Pendiente "+usd(person.due)+". Este registro no transfiere dinero.",form);
+    function input(label,type){
+      const l=el("label",label,form);
+      const n=el(type==="select"?"select":"input","",l);
+      if(type!=="select")n.type=type;
+      n.style.cssText="display:block;width:100%;box-sizing:border-box;min-height:44px;padding:9px;font-size:16px;border:1px solid #94a3b8;border-radius:9px;background:white;color:#122f49";
+      return n;
+    }
+    let amount,date,method;
+    if(!previous){
+      amount=input("Importe en USD","text");amount.inputMode="decimal";amount.required=true;
+      date=input("Fecha real","date");date.required=true;date.max=date.value=elitePayDay();
+      method=input("Medio de pago","select");
+      for(const v of ["Transferencia","Efectivo","Zelle","Cheque","Otro"])method.add(new Option(v,v));
+    }
+    const note=input(previous?"Motivo de la anulación":"Nota o referencia (opcional)","text");
+    note.maxLength=150;note.required=!!previous;
+    const status=el("div","",form);status.setAttribute("role","status");status.style.color="#a12020";
+    const save=el("button",previous?"Confirmar anulación":"Guardar movimiento",form);save.type="submit";save.className="acc-btn green";
+    const close=el("button","Cancelar",form);close.type="button";close.className="acc-btn gray";close.onclick=()=>modal.close();
+    modal.onclose=()=>modal.remove();modal.oncancel=e=>{if(elitePaymentBusy)e.preventDefault();};
+    const ref=db.collection("gastos_contabilidad").doc("pagos_"+d.mes);
+    const id=db.collection("gastos_contabilidad").doc().id;
+    form.onsubmit=async ev=>{
+      ev.preventDefault();
+      if(elitePaymentBusy)return;
+      try{
+        const at=new Date().toISOString();
+        const action=previous?{id,at,cancel:previous.id,reason:note.value.trim()}:
+          {id,at,key:person.key,name:person.name,cents:eliteSettlementAmount(amount.value),date:date.value,method:method.value,note:note.value.trim()};
+        if(!previous){
+          const duplicate=entries.some(e=>!e.voided&&e.key===action.key&&e.cents===action.cents&&e.date===action.date);
+          const warnings=[duplicate?"Existe un movimiento igual para esa fecha.":"",action.cents>person.due?"Supera el pendiente en "+usd(action.cents-person.due)+".":""].filter(Boolean);
+          if(warnings.length&&!confirm(warnings.join(" ")+" ¿Registrar de todos modos?"))return;
+        }
+        elitePaymentBusy=true;save.disabled=close.disabled=true;status.textContent="Guardando…";
+        await db.runTransaction(async tx=>{
+          const current=await tx.get(ref);
+          const next=eliteJournalChange(current.data(),d.mes,revision,action);
+          if(next)tx.set(ref,{...next,actualizado:firebase.firestore.FieldValue.serverTimestamp()});
+        });
+        modal.close();eliteResetReport();
+        document.getElementById("acc-pay-status").textContent=(previous?"Anulación guardada":"Movimiento guardado")+" · "+d.mes;
+      }catch(error){
+        status.textContent=error.code?"No se confirmó el guardado. Revisá el historial y la conexión.":error.message;
+      }finally{elitePaymentBusy=false;save.disabled=close.disabled=false;}
+    };
+    modal.showModal();
+  }
+}
+
 let gastosContabilidad = [];
 let cierresContables = [];
 let graficosContabilidad = {};
@@ -4163,7 +4270,8 @@ db.collection("gastos_contabilidad").onSnapshot((snap) => {
   var _a;
   techDocs = snap.docs.filter(doc=>doc.data().kind==='eliteTech').map(doc=>({...doc.data(),id:doc.id}));
   techReady=true;
-  gastosContabilidad = snap.docs.filter(doc=>doc.data().kind!=='eliteTech').map((doc) => __spreadValues({ id: doc.id }, doc.data()));
+  elitePaymentJournals=snap.docs.map(doc=>doc.data()).filter(g=>g.kind==='eliteSettlement');
+  gastosContabilidad = snap.docs.filter(doc=>!['eliteTech','eliteSettlement'].includes(doc.data().kind)).map((doc) => __spreadValues({ id: doc.id }, doc.data()));
   if (((_a = document.getElementById("elite-accounting-modal")) == null ? void 0 : _a.style.display) === "block") renderContabilidadElite();
 });
 db.collection("cierres_contables").onSnapshot((snap) => {
@@ -4260,7 +4368,7 @@ function obtenerEmpleadosAsignadosServicio(s,staff=todosLosEmpleados) {
     const clave = clavePersonal(email || nombre);
     if (vistos.has(clave)) continue;
     vistos.add(clave);
-    asignados.push({nombre, email, puesto, tarifaHora:tarifaPersonal(ficha)});
+    asignados.push({nombre, email, puesto,paymentKey:ficha?.id?"staff:"+ficha.id:"worker:"+clave, tarifaHora:tarifaPersonal(ficha)});
   }
   return asignados;
 }
@@ -4281,6 +4389,48 @@ function calcularPagoEmpleadosServicio(s, montoCobrado,staff) {
 }
 function detallePagoPersonal(e) {
   return e.nombre + ": " + (e.valido ? e.texto + " × $" + e.tarifaHora.toFixed(2) + "/h = " + dinero(e.monto) : "Revisar horario");
+}
+// Amounts in the settlement journal are integer cents. A payment settles an
+// existing allocation. It must never be counted as another operating expense.
+function elitePaymentPeople(d,journal){
+  const people=new Map();
+  function add(key,name,amount){
+    if(!people.has(key))people.set(key,{key,name,earned:0,paid:0});
+    people.get(key).earned+=eliteMoneyCents(amount);
+  }
+  add("owner:r","Rodrigo",d.rodrigo);
+  add("owner:d","Dayana",d.dayana);
+  for(const f of d.filas)for(const e of f.empleadosDetalle){
+    add(e.paymentKey||"worker:"+clavePersonal(e.email||e.nombre),e.nombre,e.monto);
+  }
+  for(const entry of journal?.entries||[]){
+    if(entry.voided)continue;
+    if(!Number.isSafeInteger(entry.cents)||entry.cents<=0)throw Error("Revisá el registro de pagos.");
+    add(entry.key,entry.name,0);
+    people.get(entry.key).paid+=entry.cents;
+  }
+  return [...people.values()].map(p=>({...p,owner:p.key.startsWith("owner:"),due:Math.max(0,p.earned-p.paid),extra:Math.max(0,p.paid-p.earned)}));
+}
+function eliteSettlementAmount(value){
+  if(!/^\d{1,9}(?:[.,]\d{1,2})?$/.test(String(value)))throw Error("Ingresá un importe positivo con hasta dos decimales.");
+  const amount=eliteMoneyCents(String(value).replace(",","."));
+  if(amount<1)throw Error("El importe debe ser mayor a cero.");
+  return amount;
+}
+function eliteJournalChange(saved,month,revision,action){
+  if(saved&&(saved.kind!=="eliteSettlement"||saved.month!==month))throw Error("Registro de pagos incompatible.");
+  const entries=[...(saved?.entries||[])];
+  if(entries.some(e=>e.id===action.id||e.voided?.id===action.id))return null;
+  if((saved?.revision||0)!==revision)throw Error("Los pagos cambiaron. Revisá el saldo actualizado antes de volver a guardar.");
+  if(action.cancel){
+    const i=entries.findIndex(e=>e.id===action.cancel);
+    if(i<0||entries[i].voided||!action.reason?.trim())throw Error("Revisá el movimiento y el motivo.");
+    entries[i]={...entries[i],voided:{id:action.id,at:action.at,reason:action.reason}};
+  }else{
+    if(!Number.isSafeInteger(action.cents)||action.cents<=0||!action.key||!action.name||!action.date)throw Error("Movimiento incompleto.");
+    entries.push(action);
+  }
+  return {kind:"eliteSettlement",monto:0,month,revision:revision+1,entries};
 }
 function eliteMoneyCents(value){
   const n=Math.round((Number(value)+Number.EPSILON)*100);
@@ -4411,6 +4561,7 @@ function renderContabilidadElite() {
   document.getElementById("acc-res-gastos").innerText = "-" + dinero(d.gastos);
   document.getElementById("acc-shortfall").textContent=dinero(d.faltanteNomina);
   document.getElementById("acc-history-note").textContent=d.tech.locked?"Mes cerrado. Vista recalculada con la regla actual. El informe conserva el cierre original por separado.":"";
+  eliteRenderPayments(d);
   techRender(d);
   if(!techReady||!techClosedReady) for(const id of ['techCost','acc-empresa-neto'])document.getElementById(id).textContent='Pendiente';
   renderDetalleEmpleadosContabilidad(d);
@@ -5806,8 +5957,20 @@ function eliteBuildAccounts(dates,sets){
     if(rows.length||name==="Gastos")tables.push({name,head,widths,rows});
   }
   const services=[],assignments=[],payments=[],hours=[],costs=[],closes=[],subscriptions=[],products=[],workers=new Map();
-  const review=[];
+  const review=[],balances=[],movements=[],journals=data(2).filter(g=>g.kind==="eliteSettlement");
+  const totals=[{paid:0,due:0,extra:0},{paid:0,due:0,extra:0}];
   for(const d of months){
+    const journal=journals.find(g=>g.month===d.mes);
+    for(const p of elitePaymentPeople(d,journal)){
+      const t=totals[p.owner?0:1];
+      t.paid+=p.paid;t.due+=p.due;t.extra+=p.extra;
+      balances.push([d.mes,p.owner?"Socio":"Personal",p.name,p.earned/100,p.paid/100,p.due/100,p.extra/100]);
+      if(p.extra)review.push([d.mes,p.name,"Exceso registrado de "+dinero(p.extra/100)]);
+    }
+    for(const e of journal?.entries||[]){
+      movements.push([d.mes,e.date,e.name,e.key.startsWith("owner:")?"Retiro":"Nómina",e.method,e.cents/100,e.voided?"Anulado":"Vigente",e.note||""]);
+      if(e.voided)review.push([e.voided.at.slice(0,10),e.name,"Anulación del "+e.date+" · "+e.voided.reason]);
+    }
     for(const f of d.filas){
       services.push([f.fecha,f.cliente,f.servicio,f.vendido,f.cobrado,f.pendiente]);
       assignments.push([f.fecha,f.cliente,f.pagoEmpleados,f.rodrigo,f.dayana,f.empresa]);
@@ -5815,7 +5978,7 @@ function eliteBuildAccounts(dates,sets){
       for(const e of f.empleadosDetalle){
         hours.push([f.fecha,e.nombre,f.servicio,e.valido?e.texto:"Revisar",e.tarifaHora,e.monto]);
         if(!e.valido)review.push([f.fecha,e.nombre,"Verificar horario del servicio"]);
-        const id=e.email||e.nombre;
+        const id=e.paymentKey||e.email||e.nombre;
         if(!workers.has(id))workers.set(id,{name:e.nombre,days:new Set(),minutes:0,pay:0,count:0});
         const w=workers.get(id);
         w.days.add(f.fecha);w.minutes+=e.minutos||0;w.pay+=eliteMoneyCents(e.monto);w.count++;
@@ -5844,11 +6007,14 @@ function eliteBuildAccounts(dates,sets){
     ["Nómina calculada",sum("pagoEmpleados")],["Base repartida tras nómina",sum("gananciaReal")],
     ["Rodrigo · 35%",sum("rodrigo")],["Dayana · 35%",sum("dayana")],["Empresa · 30% bruto",sum("empresa")],
     ["Nómina no cubierta por cobros",sum("faltanteNomina")],["Gastos operativos",sum("gastos")],
-    ["Tecnología con previsiones",tech],["Disponible de la empresa",sum("netoEmpresa")],["Resultado tras nómina y gastos",sum("resultado")]]);
+    ["Tecnología con previsiones",tech],["Disponible de la empresa",sum("netoEmpresa")],["Resultado tras nómina y gastos",sum("resultado")],
+    ["Retiros registrados de socios",totals[0].paid/100],["Pendiente de retiro",totals[0].due/100],
+    ["Pagos registrados al personal",totals[1].paid/100],["Nómina pendiente",totals[1].due/100],
+    ["Excedentes de socios",totals[0].extra/100],["Excedentes del personal",totals[1].extra/100]]);
   table("Criterios",["Concepto","Alcance del informe"],[126,410],[
     ["Período",key+" · USD. Se usa el mes del servicio y el estado de cobro actual."],
     ["Reparto","Cada mes se resta la nómina antes de repartir. Solo la empresa absorbe gastos y déficits. Los centavos residuales quedan en la empresa."],
-    ["Socios y personal","Asignaciones y nómina calculadas. No acreditan retiros, gastos personales ni pagos de sueldo. Se usan las tarifas de las fichas actuales o la tarifa predeterminada de 20 USD por hora."],
+    ["Socios y personal","Pagos y retiros según el mes asignado, con fecha real aparte. No se descuentan dos veces. Verificá pagos históricos sin registrar. Los excedentes no se trasladan entre meses. Se usan las tarifas de las fichas actuales o la tarifa predeterminada de 20 USD por hora."],
     ["Tecnología","Los importes previstos se incluyen en el disponible. Verificá si alguna factura también se registró como gasto operativo."],
     ["Cierres","Vista recalculada. Los resúmenes de cierres originales se muestran aparte y no se suman de nuevo."],
     ["Comprobantes",report.missing+" gastos sin recibo vinculado y "+report.unlinked+" recibos sin gasto vinculado en el período. Los comprobantes no se suman a los gastos."]]);
@@ -5858,6 +6024,8 @@ function eliteBuildAccounts(dates,sets){
   table("Servicios",["Fecha","Cliente","Servicio","Vendido","Cobrado","Pendiente"],[67,114,115,80,80,80],services);
   table("Asignaciones",["Fecha","Cliente","Nómina","Rodrigo","Dayana","Empresa"],[68,124,86,86,86,86],assignments);
   table("Cobros",["Fecha","Cliente","Depósitos","Saldos cobrados","Estado"],[68,155,95,120,98],payments);
+  table("Saldos",["Mes","Grupo","Nombre","Calculado","Pagado","Pendiente","Excedente"],[56,58,116,80,74,78,74],balances);
+  table("Movimientos",["Mes","Fecha real","Nombre","Tipo","Medio","USD","Estado","Nota"],[49,61,86,52,74,66,59,89],movements);
   table("Personal",["Empleado","Días","Servicios","Horas y min","Calculado"],[188,60,80,104,104],[...workers.values()].map(w=>[w.name,w.days.size,w.count,Math.floor(w.minutes/60)+" h "+w.minutes%60+" min",w.pay/100]));
   table("Jornadas",["Fecha","Empleado","Servicio","Tiempo","USD por h","Calculado"],[66,116,124,82,72,76],hours);
   table("Gastos",["Fecha","Tienda","Categoría","Detalle","USD","Recibo"],[66,99,100,147,72,52],costs);
@@ -6349,7 +6517,7 @@ function eliteQuarterReport(key,sets,range){
   };
   for(const doc of sets[2].docs){
     const g=doc.data();
-    if(g.kind==="eliteTech")continue;
+    if(g.kind==="eliteTech"||g.kind==="eliteSettlement")continue;
     const m=months.find(x=>String(g.fecha||"").startsWith(x.date+"-"));
     if(!m)continue;
     const value=cents(g.monto);
@@ -6360,7 +6528,7 @@ function eliteQuarterReport(key,sets,range){
   for(const i of [0,1,2,3]){
     for(const doc of sets[i].docs){
       const r=doc.data();
-      if(r.kind==="eliteTech")continue;
+      if(r.kind==="eliteTech"||r.kind==="eliteSettlement")continue;
       const raw=r.fecha_compra_texto||r.fecha_compra||r.fecha;
       const day=raw?.toDate?raw.toDate().toLocaleDateString("sv-SE",{timeZone:"America/Los_Angeles"}):String(raw||"").slice(0,10);
       const links=[r.recibo_url||r.foto_recibo_url,...(i===2&&Array.isArray(r.recibos_adicionales)?r.recibos_adicionales:[])];
@@ -16035,7 +16203,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
 
   function health(){
     let box=byId('elite-v900-health');if(!box){box=document.createElement('div');box.id='elite-v900-health';document.body.appendChild(box)}
-    box.textContent='Admin v9.0.79 · Suscripciones · Estimate ↔ Servicios ↔ Invoice · Inventario sin duplicados · Invoice/PDF corregido · Servicios ↔ Calendario · Inicio protegido · Nómina individual · Firebase '+(typeof db!=='undefined'?'OK':'pendiente')+' · Buscar '+(byId('buscarTrabajo')?'OK':'pendiente');
+    box.textContent='Admin v9.0.80 · Suscripciones · Estimate ↔ Servicios ↔ Invoice · Inventario sin duplicados · Invoice/PDF corregido · Servicios ↔ Calendario · Inicio protegido · Nómina individual · Firebase '+(typeof db!=='undefined'?'OK':'pendiente')+' · Buscar '+(byId('buscarTrabajo')?'OK':'pendiente');
   }
 
   function boot(){installSearch();guardServiceSave();health();console.info('[Elite Admin] v9.0.13 Stable activo · Estimate, Servicios e Invoice sincronizados')}
