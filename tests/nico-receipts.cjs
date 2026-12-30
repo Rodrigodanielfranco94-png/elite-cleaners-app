@@ -37,10 +37,13 @@ class Element {
 const Option=Element,document={createElement:()=>new Element()},productsBox=new Element();
 const fields={store:{value:'Walmart'},day:{value:'2026-12-29'},amount:{value:'6.50'},note:{}};
 const manual=()=>{};
-const api=eval('(()=>{'+part('function eliteReadReceiptText','function eliteQuarterReport')+
+const clearChoices=()=>{},message={};
+const sheets={};
+const XLSX={utils:{book_new:()=>({}),aoa_to_sheet:data=>({data}),book_append_sheet:(_,sheet,key)=>sheets[key]=sheet.data},write:()=>[]};
+const api=eval('(()=>{'+part('function eliteUPC','function eliteReceiptArchive')+
   part('function showProducts(draft)','async function loadProducts(draft)')+
   part('async function saveReceipt(draft,data)','const scanInfo=get(')+
-  'return {showProducts,eliteReadReceiptText,eliteReceiptGroups,eliteNicoCheck,eliteNicoPreview,saveReceipt}})()');
+  'return {eliteAmazonItems,eliteAmazonFields,eliteUPC,eliteReceiptCode,eliteCategory,eliteQuarterReport,eliteQuarterPDF,eliteReceiptExcel,eliteNicoMemory,showProducts,eliteReadReceiptText,eliteReceiptGroups,eliteNicoCheck,eliteNicoPreview,saveReceipt}})()');
 const day='2026-12-29';
 const ticket='Walmart\n12/29/2026\nJABON 123456789012 3.00 X\nJABON 123456789012 3.00 X\nSUBTOTAL 6.00\nTAX 0.50\nTOTAL 6.50';
 const info=api.eliteReadReceiptText(ticket,95,day);
@@ -79,5 +82,45 @@ const save=()=>api.saveReceipt(selected,{total:6.5,fecha:day,tienda:'Walmart'});
   assert.match((await save()).notice,/ya estaba archivada/);
   assert.equal(JSON.stringify([...rows]),before);
   assert.equal(rows.get('inventario/soap').cantidad,6);
+  assert.equal(api.eliteUPC('123456789012'),'123456789012');
+  assert.equal(api.eliteUPC('123456789013'),'');
+  assert.throws(()=>api.eliteReceiptCode('https://invalid.invalid/'));
+  assert.equal(api.eliteReceiptCode(' ABC 123 '),'ABC123');
+  assert.equal(api.eliteCategory('Fuel'),'Vehículo');
+  assert.equal(api.eliteAmazonItems("2 of: Soap $3.00\nShipping $1.50\nGrand Total: $7.50"),"2 x Soap $3.00");
+  assert.deepEqual(api.eliteAmazonFields('Order placed: December 28, 2026 Order 123-1234567-1234567 Grand Total: $1,203.50'),
+    {order:'123-1234567-1234567',day:'2026-12-28',amount:'1203.50'});
+  selected.text='Walmart\nXYZ CLEAN 444444444444 9.00 X';
+  selected.fileKey='other';
+  selected.url='https://example.invalid/test.jpg';
+  selected.requests=[];
+  selected.memory=new Map();
+  api.showProducts(selected);
+  const card=productsBox.children.find(e=>e.children.some(c=>c.placeholder==='UPC o EAN del envase'));
+  const upc=card.children.find(c=>c.placeholder==='UPC o EAN del envase');
+  upc.value='123456789012';upc.oninput();
+  assert.equal(selected.plans[0].target.stockId,'soap');
+  const purchase=()=>api.saveReceipt(selected,{total:9,fecha:'2026-12-28',tienda:'Walmart',categoria:'Lavandería',referencia:'TEST1234'});
+  const learned=await purchase();
+  assert.equal(learned.data.nico_vinculos.length,2);
+  selected.memory=api.eliteNicoMemory([{data:()=>learned.data}]);
+  assert.equal(parse(selected.text).all[0].learned,true);
+  selected.fileKey='differentPhoto';
+  const saved=JSON.stringify([...rows]);
+  assert.match((await purchase()).notice,/referencia/);
+  assert.equal(JSON.stringify([...rows]),saved);
+  assert.equal(rows.get('inventario/soap').cantidad,7);
+  const expense={id:'second',data:()=>rows.get('ledger/recibo_2026-12-28_900')};
+  const report=api.eliteQuarterReport('2026-T4',[{docs:[]},{docs:[]},{docs:[expense]},{docs:[]}]);
+  assert.equal(report.expenses,900);
+  api.eliteReceiptExcel(report);
+  assert.deepEqual(sheets['Categorías'][1],['Lavandería',9]);
+  assert.equal(sheets.Gastos[1][3],9);
+  assert.equal(sheets.Recibos[1][3],1);
+  const pdf=await api.eliteQuarterPDF({...report,rows:[]},null,()=>{});
+  assert.match(await pdf.text(),/Lavander/);
+  if(process.env.PDF_TEST)require('node:fs').writeFileSync(process.env.PDF_TEST,Buffer.from(await pdf.arrayBuffer()));
+  console.log('OK: UPC learning, second photo, Amazon, categories, PDF and Excel sheets');
   console.log('OK: OCR text, reconciliation, preview, rollback, expense, stock, requests and retry');
 })().catch(err=>{console.error(err);process.exitCode=1});
+
