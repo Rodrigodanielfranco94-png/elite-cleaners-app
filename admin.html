@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Elite Admin v9.0.80 — Pagos y retiros — Elite Cleaners Company</title>
+    <title>Elite Admin v9.0.81 — Pagos y retiros — Elite Cleaners Company</title>
     <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-storage.js"></script>
@@ -1763,7 +1763,7 @@ style="width:100%;"></textarea>
     </aside>
     <main class="acc-main" id="accounting-capture-area">
       <button class="acc-btn gray acc-close-mobile" onclick="cerrarContabilidadElite()">← Volver</button>
-      <header class="acc-topbar"><div class="acc-heading"><h2>Contabilidad <span style="font-size:12px;color:#64748b;font-weight:700">v9.0.80</span></h2><p id="accounting-subtitle">Resumen financiero y contable de tu empresa</p></div><div class="acc-controls"><select class="acc-control" id="accounting-month-name" onchange="sincronizarMesContable()"></select><select class="acc-control" id="accounting-year" onchange="sincronizarMesContable()"></select><button class="acc-btn green" onclick="cerrarMesContable()">🔒 Cerrar Mes Contable</button><button class="acc-btn red" onclick="abrirAgregarGasto()">＋ Gasto</button></div></header>
+      <header class="acc-topbar"><div class="acc-heading"><h2>Contabilidad <span style="font-size:12px;color:#64748b;font-weight:700">v9.0.81</span></h2><p id="accounting-subtitle">Resumen financiero y contable de tu empresa</p></div><div class="acc-controls"><select class="acc-control" id="accounting-month-name" onchange="sincronizarMesContable()"></select><select class="acc-control" id="accounting-year" onchange="sincronizarMesContable()"></select><button class="acc-btn green" onclick="cerrarMesContable()">🔒 Cerrar Mes Contable</button><button class="acc-btn red" onclick="abrirAgregarGasto()">＋ Gasto</button></div></header>
       <input type="month" id="accounting-month" onchange="sincronizarSelectoresDesdeMes()" style="display:none">
 
       <section class="acc-card acc-panel" style="margin:12px 0">
@@ -1784,7 +1784,7 @@ style="width:100%;"></textarea>
       <section class="acc-card acc-panel" style="margin:12px 0">
         <h3>Retiros de socios y pagos al personal</h3>
         <p style="font-size:14px;line-height:1.45">Elegí arriba el mes al que corresponde el pago. Registrá solo movimientos ya realizados. Verificá los pagos anteriores que todavía no se cargaron.</p>
-        <div id="acc-pay-status" role="status" style="color:#116555"></div>
+        <div id="ecc-week-admin" style="padding:12px 0"></div><div id="acc-pay-status" role="status" style="color:#116555"></div>
         <div id="acc-pay-list"></div>
       </section>
       <section id="acc-monthly-goal" class="acc-goal-card">
@@ -1802,10 +1802,10 @@ style="width:100%;"></textarea>
         <div class="acc-card acc-metric"><h3>Dinero Cobrado</h3><p>Depósitos + balances</p><div class="acc-icon acc-green">👛</div><strong id="acc-cobrado" class="acc-green">$0.00</strong></div>
         <div class="acc-card acc-metric"><h3>Pendiente por Cobrar</h3><p>Cuentas por cobrar</p><div class="acc-icon acc-orange">◷</div><strong id="acc-pendiente" class="acc-orange">$0.00</strong></div>
         <div class="acc-card acc-metric"><h3>Gastos Operativos</h3><p>Combustible, productos, etc.</p><div class="acc-icon acc-red">🛒</div><strong id="acc-gastos" class="acc-red">$0.00</strong></div>
-        <div class="acc-card acc-metric"><h3>Pago de Empleados</h3><p>Horas individuales × tarifa por hora</p><div class="acc-icon acc-purple">♙</div><strong id="acc-empleados" class="acc-purple">$0.00</strong></div>
+        <div class="acc-card acc-metric"><h3>Pago de Empleados</h3><p>Horas individuales y extras estimadas</p><div class="acc-icon acc-purple">♙</div><strong id="acc-empleados" class="acc-purple">$0.00</strong></div>
       </section>
       <section class="acc-card acc-panel acc-employee-panel">
-        <div class="acc-employee-heading"><div><h3>Pago semanal detallado por empleado</h3><p>Semana 1: días 1–7 · Semana 2: 8–14 · Semana 3: 15–21 · Semana 4: 22–28 · Semana 5: 29–fin de mes.</p></div><b class="acc-purple">Horas individuales</b></div>
+        <div class="acc-employee-heading"><div><h3>Pago semanal detallado por empleado</h3><p>De lunes a domingo · Se muestra el lunes inicial y el importe del mes. Tocá un nombre para ver la semana completa y su PDF.</p></div><b class="acc-purple">Horas individuales</b></div>
         <div id="acc-empleados-detalle" class="acc-employee-breakdown"></div>
       </section>
       <section class="acc-row3">
@@ -1848,7 +1848,7 @@ style="width:100%;"></textarea>
 </section>
 <section class="acc-lower"><div class="acc-left-stack"><div class="acc-card acc-panel"><h3>Ganancia Neta de los Últimos 12 Meses (Empresa)</h3><div class="acc-chart-wrap"><canvas id="acc-company-chart"></canvas></div></div><div class="acc-mini-grid"><div class="acc-card acc-panel"><h3>Estado de Trabajos del Mes</h3><div class="acc-mini-chart"><canvas id="acc-status-chart"></canvas></div></div><div class="acc-card acc-panel"><h3>Gastos Operativos del Mes</h3><div class="acc-mini-chart"><canvas id="acc-expense-chart"></canvas></div><div style="display:flex;justify-content:space-between;font-size:12px;font-weight:900;margin-top:10px"><span>Total Gastos</span><span id="acc-total-gastos">$0.00</span></div><div class="acc-gasto-list"><div class="acc-gasto-list-title"><span>Detalle de gastos</span><span>Toca un gasto para editarlo</span></div><div id="acc-gastos-list"></div></div></div></div></div>
         <div class="acc-card acc-table-card"><div class="acc-table-title">Detalle de Servicios / Trabajos</div><div class="acc-table-scroll"><table class="acc-table"><thead><tr><th>Fecha</th><th>Cliente</th><th>Servicio</th><th>Vendido</th><th>Cobrado</th><th>Pendiente</th><th>Empleado(s)</th><th>Pago Staff</th><th>Restante</th><th>Rodrigo 35%</th><th>Dayana 35%</th><th>Empresa 30%</th><th>Estado Pago</th></tr></thead><tbody id="accounting-table-body"></tbody><tfoot id="accounting-table-total"></tfoot></table></div></div>
-      </section><div class="acc-footer">Elite Admin v9.0.80 • Contabilidad Profesional para tu Empresa</div>
+      </section><div class="acc-footer">Elite Admin v9.0.81 • Contabilidad Profesional para tu Empresa</div>
     </main>
   </div>
 </div>
@@ -4182,7 +4182,7 @@ function eliteRenderPayments(d){
   for(const p of people){
     const box=el("div","",section);
     box.style.cssText="background:#f1f5f9;color:#142e49;padding:14px;border-radius:14px;overflow-wrap:anywhere;line-height:1.65";
-    el("strong",p.name,box);
+    if(p.owner)el("strong",p.name,box);else eccEmployeeButton(box,p,d.mes);
     el("div",(p.owner?"Asignado ":"Calculado ")+usd(p.earned)+" · "+(p.owner?"Retirado ":"Pagado ")+usd(p.paid),box);
     const badge=el("div",p.extra?"Excedente "+usd(p.extra):"Pendiente "+usd(p.due),box);
     badge.style.cssText="font-weight:750;color:"+(p.extra?"#b42318":p.due?"#92400e":"#116555");
@@ -4195,7 +4195,7 @@ function eliteRenderPayments(d){
   el("summary","Historial de "+d.mes+" · "+entries.length+" movimientos",history);
   for(const e of [...entries].reverse()){
     const row=el("div","",history);row.style.cssText="border-top:1px solid #cbd5e1;padding:10px 0;overflow-wrap:anywhere";
-    el("strong",e.date+" · "+e.name+" · "+usd(e.cents),row);
+    el("strong",e.date+(e.week?" · Semana "+eccDate(e.week):" · Sin semana")+" · "+e.name+" · "+usd(e.cents),row);
     el("div",e.method+(e.note?" · "+e.note:""),row);
     if(e.voided)el("small","Anulado · "+e.voided.at.slice(0,10)+" · "+e.voided.reason,row);
     else{
@@ -4219,8 +4219,23 @@ function eliteRenderPayments(d){
       n.style.cssText="display:block;width:100%;box-sizing:border-box;min-height:44px;padding:9px;font-size:16px;border:1px solid #94a3b8;border-radius:9px;background:white;color:#122f49";
       return n;
     }
+    let weekInput;
     let amount,date,method;
     if(!previous){
+      weekInput=input("Semana de trabajo","select");
+      const selected=document.querySelector("#ecc-week-admin select")?.value;
+      for(const w of eccDatesInMonth(d.mes)){
+        const slice=eccSummary(w,[d],journal?[journal]:[]);
+        const total=elitePaymentPeople(slice,slice).find(p=>p.key===person.key);
+        weekInput.add(new Option(eccDate(w.first).slice(0,5)+" – "+eccDate(w.last).slice(0,5)+" · "+usd(total?.due||0)+" pend. del mes",w.first));
+      }
+      if(selected)weekInput.value=selected;
+      const dueInfo=el("small","",form);
+      weekInput.onchange=()=>{
+        const w=eccWeek(weekInput.value);
+        dueInfo.textContent="Pago previsto el sábado "+eccDate(w.pay)+(w.first.slice(0,7)!==w.last.slice(0,7)?". Ingresá solo la parte de "+d.mes+".":"");
+      };
+      weekInput.onchange();
       amount=input("Importe en USD","text");amount.inputMode="decimal";amount.required=true;
       date=input("Fecha real","date");date.required=true;date.max=date.value=elitePayDay();
       method=input("Medio de pago","select");
@@ -4240,10 +4255,14 @@ function eliteRenderPayments(d){
       try{
         const at=new Date().toISOString();
         const action=previous?{id,at,cancel:previous.id,reason:note.value.trim()}:
-          {id,at,key:person.key,name:person.name,cents:eliteSettlementAmount(amount.value),date:date.value,method:method.value,note:note.value.trim()};
+          {id,at,week:weekInput.value,payday:eccWeek(weekInput.value).pay,key:person.key,name:person.name,cents:eliteSettlementAmount(amount.value),date:date.value,method:method.value,note:note.value.trim()};
         if(!previous){
           const duplicate=entries.some(e=>!e.voided&&e.key===action.key&&e.cents===action.cents&&e.date===action.date);
           const warnings=[duplicate?"Existe un movimiento igual para esa fecha.":"",action.cents>person.due?"Supera el pendiente en "+usd(action.cents-person.due)+".":""].filter(Boolean);
+          const partial=eccSummary(eccWeek(action.week),[d],journal?[journal]:[]);
+          const due=elitePaymentPeople(partial,partial).find(p=>p.key===action.key)?.due||0;
+          if(action.cents>due)warnings.push("Supera lo pendiente para esta semana dentro del mes.");
+          if(action.date<=eccWeek(action.week).last)warnings.push("La fecha es anterior al cierre de la semana.");
           if(warnings.length&&!confirm(warnings.join(" ")+" ¿Registrar de todos modos?"))return;
         }
         elitePaymentBusy=true;save.disabled=close.disabled=true;status.textContent="Guardando…";
@@ -4392,6 +4411,206 @@ function detallePagoPersonal(e) {
 }
 // Amounts in the settlement journal are integer cents. A payment settles an
 // existing allocation. It must never be counted as another operating expense.
+function eccToday(now=new Date()){
+  return now.toLocaleDateString("sv-SE",{timeZone:"America/Los_Angeles"});
+}
+function eccDay(day,n){
+  const d=new Date(day+"T12:00:00Z");
+  d.setUTCDate(d.getUTCDate()+n);
+  return d.toISOString().slice(0,10);
+}
+function eccWeek(day){
+  const first=eccDay(day,-((new Date(day+"T12:00:00Z").getUTCDay()+6)%7));
+  return {first,last:eccDay(first,6),pay:eccDay(first,12)};
+}
+function eccDate(day){return day.split("-").reverse().join("/")}
+function eccHours(n){return Math.floor(n/60)+" h "+String(n%60).padStart(2,"0")+" min"}
+function eccTime(s,slot,now){
+  const own=horarioDelPuesto(s,slot);
+  const j=jornadaIndividual(s,slot);
+  const live=s.estado==="en_progreso"&&!own.fin;
+  let minutes=j.minutos||0,valid=j.valido;
+  if(live){
+    const end=Number(s.pausa_activa_inicio_ms)||now;
+    const clock=new Date(end).toLocaleTimeString("en-GB",{timeZone:"America/Los_Angeles",hour:"2-digit",minute:"2-digit"});
+    const start=Number(s.inicio_ms||s.inicio_timestamp?.toMillis?.());
+    const t=calcularTiempoTrabajado(j.inicio,clock);
+    const timed=start>0&&!own.inicio;
+    valid=timed?end>=start&&end-start<=86400000:!!t.valido&&eccToday(new Date(end))===s.fecha;
+    minutes=valid?(timed?Math.floor((end-start)/60000):t.minutos):0;
+  }
+  // A group pause has no individual attribution on a manually overridden shift.
+  if(!own.inicio&&!own.fin)minutes-=Math.max(0,Number(s.pausa_total_minutos)||0);
+  if(minutes<0){minutes=0;valid=false}
+  minutes=Math.floor(minutes);
+  return {...j,minutos:minutes,valido:!!valid,texto:valid?eccHours(minutes):"Revisar horario",live};
+}
+function eccAccrue(book,day,e){
+  const key=e.paymentKey+"|"+eccWeek(day).first;
+  if(!book.has(key))book.set(key,{days:new Map(),regular:0});
+  const w=book.get(key),before=w.days.get(day)||0,n=e.valido?e.minutos:0;
+  if(n)w.days.set(day,before+n);
+  const seventh=w.days.size===7;
+  const regular=seventh?0:Math.max(0,Math.min(n,480-before,2400-w.regular));
+  const double=Math.min(n,Math.max(0,before+n-(seventh?480:720)));
+  const overtime=n-regular-double;
+  w.regular+=regular;
+  return {...e,regular,overtime,double,monto:Math.round((regular+1.5*overtime+2*double)*e.tarifaHora*100/60+1e-7)/100};
+}
+function eccStaffRows(sources,profile,first,now){
+  const jobs=new Map(),book=new Map(),rows=[],email=clavePersonal(profile.email);
+  if(!email)return rows;
+  for(const source of sources.values())for(const [id,s] of source)jobs.set(id,s);
+  for(const [id,s] of [...jobs].sort(([a,x],[b,y])=>String(x.fecha).localeCompare(String(y.fecha))||a.localeCompare(b))){
+    if(!["completado","en_progreso"].includes(s.estado)||!s.fecha||s.fecha<first||s.fecha>eccDay(first,6))continue;
+    const slot=[1,2,3].find(i=>clavePersonal(personalEnPuesto(s,i).email)===email);
+    if(!slot)continue;
+    const shift=eccTime(s,slot,now);
+    rows.push({day:s.fecha,paused:!!s.pausa_activa_inicio_ms,...eccAccrue(book,s.fecha,{...shift,paymentKey:email,tarifaHora:tarifaPersonal(profile)})});
+  }
+  return rows;
+}
+function eccDatesInMonth(month){
+  const dates=[];
+  for(let day=month+"-01";day.startsWith(month);day=eccDay(day,1)){
+    const w=eccWeek(day);
+    if(dates.at(-1)?.first!==w.first)dates.push(w);
+  }
+  return dates;
+}
+function eccSummary(week,months,journals){
+  const rows=months.flatMap(d=>d.filas).filter(f=>f.fecha>=week.first&&f.fecha<=week.last);
+  const amount=k=>rows.reduce((n,r)=>n+eliteMoneyCents(r[k]),0)/100;
+  const entries=journals.flatMap(j=>j.entries||[]).filter(e=>e.week===week.first);
+  return {filas:rows,rodrigo:amount("rodrigo"),dayana:amount("dayana"),empresa:amount("empresa"),payroll:amount("pagoEmpleados"),entries};
+}
+function eccMonthSet(month,period){
+  const ids=period?[...new Set([period.first.slice(0,7),period.last.slice(0,7)])]:[month];
+  return {months:ids.map(m=>obtenerDatosContabilidad(m)),journals:elitePaymentJournals.filter(j=>ids.includes(j.month))};
+}
+function eccIndividual(month,period,person,months,journals){
+  const work=months.flatMap(d=>d.filas).filter(f=>!period||f.fecha>=period.first&&f.fecha<=period.last)
+    .flatMap(f=>f.empleadosDetalle.filter(e=>e.paymentKey===person.key).map(e=>({...e,day:f.fecha,service:f.servicio})));
+  const payments=journals.flatMap(j=>j.entries||[]).filter(e=>!e.voided&&e.key===person.key);
+  const used=payments.filter(e=>!period||e.week===period.first);
+  const pendingAssignment=!!period&&payments.some(e=>!e.week);
+  const cents=work.reduce((n,r)=>n+eliteMoneyCents(r.monto),0),paid=used.reduce((n,r)=>n+r.cents,0);
+  const mins=k=>eccHours(work.reduce((n,r)=>n+(r[k]||0),0));
+  const tables=[];
+  const add=(name,head,widths,rows)=>tables.push({name,head,widths,rows});
+  const title=period?eccDate(period.first)+" al "+eccDate(period.last):month;
+  add("Resumen individual",["Concepto","Detalle"],[202,334],[
+    ["Trabajador",person.name],["Período",title],["Servicios completados",String(work.length)],["Horas acumuladas",mins("minutos")],
+    ["Ordinarias",mins("regular")],["Extra 1,5x",mins("overtime")],["Extra 2x",mins("double")],
+    ["Bruto estimado",dinero(cents/100)],["Pagos registrados",dinero(paid/100)],
+    [paid>cents?"Excedente":"Pendiente según registros",dinero(Math.abs(cents-paid)/100)],
+    ...(period?[["Pago previsto","Sábado "+eccDate(period.pay)]]:[]),
+    ...(pendingAssignment?[["Revisar pagos","Hay movimientos mensuales sin semana. Confirmá el saldo antes de pagar."]]:[]),
+    ...(work.some(r=>!r.valido)?[["Revisar horarios","Faltan horarios válidos. Esos trabajos figuran con cero horas."]]:[]),
+    ["Alcance","Resumen de servicios y pagos registrados. Estimación bruta antes de deducciones. No sustituye el recibo oficial de nómina."]]);
+  if(work.length)add("Servicios",["Fecha","Servicio","Inicio","Fin","Tiempo","USD/h","Bruto"],[66,133,62,62,82,59,72],work.map(r=>[r.day,r.service,r.inicio||"-",r.fin||"-",r.texto,r.tarifaHora,r.monto]));
+  if(used.length)add("Pagos realizados",["Fecha real","Medio","Semana desde","USD"],[118,144,146,128],used.map(e=>[e.date,e.method,e.week||"Sin asignar",e.cents/100]));
+  return {key:period?period.first:month,tables,ledger:new Map(),rows:[],months:[]};
+}
+function eccDetail(person,month,start=""){
+  const modal=document.createElement("dialog");
+  modal.style.cssText="width:min(810px,95vw);max-height:92vh;padding:18px;box-sizing:border-box;border:0;border-radius:18px;color:#16324f;background:white;overflow:auto";
+  document.body.append(modal);
+  function add(parent,tag,text){const n=document.createElement(tag);n.textContent=text;parent.append(n);return n}
+  const controls=add(modal,"div","");controls.style.cssText="display:flex;flex-wrap:wrap;gap:8px;align-items:center";
+  const select=add(controls,"select","");select.className="acc-control";select.style.maxWidth="100%";select.setAttribute("aria-label","Período de pago individual");
+  select.add(new Option("Mes "+month,""));
+  for(const w of eccDatesInMonth(month))select.add(new Option(eccDate(w.first)+" al "+eccDate(w.last),w.first));
+  select.value=start;
+  function button(label,fn){const b=add(controls,"button",label);b.type="button";b.className="acc-btn blue";b.onclick=fn;return b}
+  const status=add(modal,"p","");status.setAttribute("role","status");
+  const view=add(modal,"div","");view.style.overflow="auto";
+  let file,url;
+  function release(){if(url)URL.revokeObjectURL(url);file=url=null}
+  function download(){
+    if(!file)return;
+    const a=document.createElement("a");a.href=url;a.download=file.name;modal.append(a);a.click();a.remove();
+  }
+  const save=button("Descargar PDF",download);
+  const print=button("Imprimir",()=>{
+    if(!url)return;
+    const frame=document.createElement("iframe");
+    frame.title="Imprimir resumen individual";frame.style.cssText="position:absolute;width:1px;height:1px;opacity:0;border:0";
+    frame.onload=()=>{try{frame.contentWindow.focus();frame.contentWindow.print()}catch{status.textContent="Descargá el PDF y usá Imprimir en el visor."}};
+    frame.src=url;modal.append(frame);
+    setTimeout(()=>frame.remove(),120000);
+    status.textContent="Si no aparece la impresión, descargá el PDF y elegí Imprimir desde el visor.";
+  });
+  const share=button("Compartir",async()=>{
+    if(!file)return;
+    try{
+      if(navigator.canShare?.({files:[file]}))await navigator.share({files:[file],title:file.name});
+      else{download();status.textContent="Adjuntá el PDF descargado al mensaje del empleado.";}
+    }catch(e){if(e.name!=="AbortError")status.textContent="Descargá el PDF para adjuntarlo."}
+  });
+  button("Cerrar",()=>modal.close());
+  let version=0;
+  async function draw(){
+    const v=++version;
+    release();view.replaceChildren();save.disabled=print.disabled=share.disabled=true;
+    status.textContent="Preparando el detalle…";
+    try{
+      const period=select.value?eccWeek(select.value):null;
+      const {months,journals}=eccMonthSet(month,period);
+      const report=eccIndividual(month,period,person,months,journals);
+      for(const t of report.tables){
+        add(view,"h3",t.name);
+        const table=add(view,"table","");table.style.cssText="width:100%;border-collapse:collapse;font-size:14px;text-align:left;color:#15304c";
+        for(const [i,row] of [t.head,...t.rows].entries()){
+          const tr=add(table,"tr","");
+          for(const val of row)add(tr,i?"td":"th",typeof val==="number"?val.toFixed(2):val).style.cssText="padding:8px;min-width:58px;border-bottom:1px solid #e2e8f0;white-space:normal";
+        }
+      }
+      const blob=await eliteQuarterPDF(report);
+      if(v!==version||!modal.open)return;
+      file=new File([blob],"Elite-"+person.name.replace(/[^a-zA-Z0-9]+/g,"-")+"-"+report.key+".pdf",{type:"application/pdf"});
+      url=URL.createObjectURL(file);save.disabled=print.disabled=share.disabled=false;
+      status.textContent="Revisá el período y el destinatario antes de compartir.";
+    }catch(e){status.textContent="No se pudo preparar el PDF. "+e.message}
+  }
+  modal.onclose=()=>{version++;release();modal.remove()};
+  select.onchange=draw;modal.showModal();draw();
+}
+function eccEmployeeButton(host,p,month,start=""){
+  const b=document.createElement("button");b.type="button";b.textContent=p.name+" ↗";
+  b.style.cssText="background:none;border:0;text-align:left;font:inherit;font-weight:700;color:#1555a3;text-decoration:underline;padding:6px 0;cursor:pointer";
+  b.onclick=()=>eccDetail(p,month,start);host.append(b);
+}
+function eccSchedule(d){
+  const host=document.getElementById("ecc-week-admin");
+  const weeks=eccDatesInMonth(d.mes),today=eccToday();
+  const current=host.querySelector("select")?.value;
+  const defaultWeek=weeks.find(w=>w.pay===today)||weeks.find(w=>w.last<today&&w.pay>=today)||weeks.find(w=>w.first<=today&&w.last>=today)||weeks.at(-1);
+  host.replaceChildren();
+  const select=document.createElement("select");select.className="acc-control";select.style.maxWidth="100%";select.setAttribute("aria-label","Semana de trabajo");
+  for(const w of weeks)select.add(new Option(eccDate(w.first)+" – "+eccDate(w.last),w.first));
+  select.value=weeks.some(w=>w.first===current)?current:defaultWeek.first;
+  const detail=document.createElement("div");detail.style.cssText="line-height:1.65;font-size:14px";
+  host.append(select,detail);
+  function refresh(){
+    const w=eccWeek(select.value);
+    const {months,journals}=eccMonthSet(d.mes,w);
+    const info=eccSummary(w,months,journals);
+    detail.replaceChildren();
+    const line=(s)=>{const t=document.createElement("div");t.textContent=s;detail.append(t);return t};
+    line((today>w.last?"Semana cerrada":"Semana abierta")+" · Pago previsto el sábado "+eccDate(w.pay)).style.fontWeight="700";
+    line("Nómina "+dinero(info.payroll)+" · Rodrigo "+dinero(info.rodrigo)+" · Dayana "+dinero(info.dayana)+" · Empresa bruta "+dinero(info.empresa));
+    if(months.length>1)line("Semana entre dos meses. Registrá en cada mes la parte que le corresponde con la misma fecha real de pago.");
+    if(journals.some(j=>j.entries.some(e=>!e.voided&&!e.week)))line("Hay pagos sin semana asignada. Revisá el historial mensual antes de pagar.");
+    for(const p of elitePaymentPeople(info,info)){
+      const row=line("");
+      if(!p.owner)eccEmployeeButton(row,p,d.mes,w.first);else row.append(p.name);
+      row.append(" · "+dinero(p.earned/100)+" · Registrado "+dinero(p.paid/100)+" · "+(p.extra?"Excedente "+dinero(p.extra/100):"Pendiente "+dinero(p.due/100)));
+    }
+  }
+  select.onchange=refresh;refresh();
+}
+
 function elitePaymentPeople(d,journal){
   const people=new Map();
   function add(key,name,amount){
@@ -4465,11 +4684,15 @@ function eliteAllocate(filas,split){
 function obtenerDatosContabilidad(mesForzado,source) {
   var _a;
   const mes = mesForzado || ((_a = document.getElementById("accounting-month")) == null ? void 0 : _a.value) || mesActualInput();
-  const trabajos = (source?.services||todosLosServicios).filter((s) => (s.fecha || "").startsWith(mes) && s.estado !== "cancelado" && (Number(s.precio_total || 0) > 0 || s.estado==="completado")).sort((a,b)=>a.fecha.localeCompare(b.fecha)||String(a.id).localeCompare(String(b.id)));
+  const start=eccWeek(mes+"-01").first,book=new Map();
+  const eligible = (source?.services||todosLosServicios).filter((s) => s.fecha>=start && s.fecha<=mes+"-31" && s.estado !== "cancelado" && (Number(s.precio_total || 0) > 0 || s.estado==="completado")).sort((a,b)=>a.fecha.localeCompare(b.fecha)||String(a.id).localeCompare(String(b.id)));
+  const trabajos=eligible.filter(s=>s.fecha.startsWith(mes));
   const gastosMes = (source?.expenses||gastosContabilidad).filter((g) => (g.fecha || "").startsWith(mes));
-  const filas = trabajos.map((s) => {
+  const filas = eligible.map((s) => {
     const p = datosPagoServicio(s);
     const nomina = calcularPagoEmpleadosServicio(s, p.cobrado,source?.staff);
+    nomina.detalle=nomina.detalle.map(e=>eccAccrue(book,s.fecha,{...e,...eccTime(s,e.puesto,0)}));
+    nomina.total=nomina.detalle.reduce((n,e)=>n+eliteMoneyCents(e.monto),0)/100;
     const restanteEmpresaBruto = Math.max(p.cobrado - nomina.total, 0);
     return __spreadValues({
       id: s.id,
@@ -4482,7 +4705,7 @@ function obtenerDatosContabilidad(mesForzado,source) {
       porcentajeEmpleados: nomina.porcentajeTotal,
       restanteEmpresaBruto
     }, p);
-  });
+  }).filter(f=>f.fecha.startsWith(mes));
   const vendido = filas.reduce((a, b) => a + eliteMoneyCents(b.vendido), 0)/100;
   const depositos = filas.reduce((a, b) => a + eliteMoneyCents(b.depositos), 0)/100;
   const balances = filas.reduce((a, b) => a + eliteMoneyCents(b.balances), 0)/100;
@@ -4497,15 +4720,16 @@ function obtenerDatosContabilidad(mesForzado,source) {
       const actual = pagosPorEmpleado.get(clave) || {
         nombre: String(e.nombre || e.email || "Empleado").trim(),
         email: String(e.email || "").trim(),
+        paymentKey:e.paymentKey,
         tarifaHora: e.tarifaHora,
         monto: 0,
         servicios: 0,
-        semanas: [0, 0, 0, 0, 0]
+        semanas: eccDatesInMonth(mes).map(()=>0)
       };
       actual.monto += Number(e.monto || 0);
       actual.servicios += 1;
-      const dia = Number(String(f.fecha || "").slice(8, 10)) || 1;
-      const semana = Math.min(4, Math.floor((dia - 1) / 7));
+
+      const semana=eccDatesInMonth(mes).findIndex(w=>f.fecha>=w.first&&f.fecha<=w.last);
       actual.semanas[semana] += Number(e.monto || 0);
       pagosPorEmpleado.set(clave, actual);
     });
@@ -4516,6 +4740,7 @@ function obtenerDatosContabilidad(mesForzado,source) {
     if (!clave || pagosPorEmpleado.has(clave)) return;
     pagosPorEmpleado.set(clave, {
       nombre: String(e.nombre || e.email || "Empleado").trim(),
+      paymentKey:e.id?"staff:"+e.id:"worker:"+clave,
       email: String(e.email || "").trim(),
       tarifaHora: tarifaPersonal(e),
       monto: 0,
@@ -4564,6 +4789,7 @@ function renderContabilidadElite() {
   eliteRenderPayments(d);
   techRender(d);
   if(!techReady||!techClosedReady) for(const id of ['techCost','acc-empresa-neto'])document.getElementById(id).textContent='Pendiente';
+  eccSchedule(d);
   renderDetalleEmpleadosContabilidad(d);
   const pct = d.vendido > 0 ? Math.min(d.cobrado / d.vendido * 100, 100) : 0;
   document.getElementById("acc-progress-bar").style.width = pct.toFixed(1) + "%";
@@ -4587,24 +4813,24 @@ function renderDetalleEmpleadosContabilidad(d) {
   empleados.forEach((e) => {
     const card = document.createElement("div");
     card.className = "acc-employee-card";
-    const nombre = document.createElement("b");
-    nombre.textContent = e.nombre || "Empleado";
+    const nombre=document.createElement("div");
+    eccEmployeeButton(nombre,{key:e.paymentKey,name:e.nombre},d.mes);
     const info = document.createElement("small");
     info.textContent = "$" + e.tarifaHora.toFixed(2) + "/h · " + Number(e.servicios || 0) + (Number(e.servicios || 0) === 1 ? " trabajo completado" : " trabajos completados");
     const monto = document.createElement("strong");
     monto.textContent = dinero(e.monto || 0);
     const semanas = document.createElement("div");
     semanas.className = "acc-employee-weeks";
-    (e.semanas || [0, 0, 0, 0, 0]).forEach((valor, i) => {
+    for(const valor of eccDatesInMonth(d.mes)){
       const semana = document.createElement("div");
       semana.className = "acc-employee-week";
       const etiqueta = document.createElement("span");
-      etiqueta.textContent = "Sem " + (i + 1);
+      etiqueta.textContent=eccDate(valor.first).slice(0,5);
       const dineroSemana = document.createElement("strong");
-      dineroSemana.textContent = dinero(valor || 0);
+      dineroSemana.textContent=dinero(d.filas.filter(f=>f.fecha>=valor.first&&f.fecha<=valor.last).flatMap(f=>f.empleadosDetalle).filter(r=>r.paymentKey===e.paymentKey).reduce((n,e)=>n+e.monto,0));
       semana.append(etiqueta, dineroSemana);
       semanas.appendChild(semana);
-    });
+    } semanas.style.gridTemplateColumns="repeat(auto-fit,minmax(64px,1fr))";
     card.append(nombre, info, monto, semanas);
     cont.appendChild(card);
   });
@@ -5937,7 +6163,7 @@ async function eliteLoadAccounts(dates){
   const refs=["recibos_compra","compras_inventario","gastos_contabilidad","solicitudes_inventario","servicios","usuarios","cierres_contables"].map(name=>db.collection(name));
   refs[1]=refs[1].where("recibo_url",">","");
   refs[3]=refs[3].where("foto_recibo_url",">","");
-  refs[4]=refs[4].where("fecha",">=",dates[0]+"-01").where("fecha","<=",dates.at(-1)+"-31");
+  refs[4]=refs[4].where("fecha",">=",eccWeek(dates[0]+"-01").first).where("fecha","<=",dates.at(-1)+"-31");
   refs[5]=refs[5].where("rol","==","empleado");
   const sets=await Promise.all(refs.map(r=>r.get({source:"server"})));
   if(sets.some(s=>s.metadata?.fromCache||s.metadata?.hasPendingWrites))throw Error("Hay cambios sin sincronizar. Reintentá en unos segundos.");
@@ -5968,7 +6194,7 @@ function eliteBuildAccounts(dates,sets){
       if(p.extra)review.push([d.mes,p.name,"Exceso registrado de "+dinero(p.extra/100)]);
     }
     for(const e of journal?.entries||[]){
-      movements.push([d.mes,e.date,e.name,e.key.startsWith("owner:")?"Retiro":"Nómina",e.method,e.cents/100,e.voided?"Anulado":"Vigente",e.note||""]);
+      movements.push([d.mes,e.date,e.name,e.key.startsWith("owner:")?"Retiro":"Nómina",e.method,e.cents/100,e.voided?"Anulado":"Vigente",[e.week?"Semana "+e.week+" · Sábado "+e.payday:"",e.note].filter(Boolean).join(" · ")]);
       if(e.voided)review.push([e.voided.at.slice(0,10),e.name,"Anulación del "+e.date+" · "+e.voided.reason]);
     }
     for(const f of d.filas){
@@ -9601,10 +9827,10 @@ var __spreadValues = (a, b) => {
     localStorage.setItem("elite_goal_celebrated_" + d.mes, "1");
   };
   function weekly(d) {
-    const a = [0, 0, 0, 0, 0];
+    const periods=eccDatesInMonth(d.mes),a=periods.map(()=>0);
     d.filas.forEach((f) => {
-      const day = Number(String(f.fecha).slice(8, 10)) || 1;
-      const idx = Math.min(4, Math.floor((day - 1) / 7));
+
+      const idx=periods.findIndex(w=>f.fecha>=w.first&&f.fecha<=w.last);
       a[idx] += Number(f.vendido || 0);
     });
     return a;
@@ -9652,7 +9878,7 @@ var __spreadValues = (a, b) => {
     document.getElementById("acc-goal-record").textContent = rec && rec.data.vendido ? mesNombre(rec.k) + " · " + dinero(rec.data.vendido) : "—";
     if (typeof Chart !== "undefined") {
       if (goalWeekChart) goalWeekChart.destroy();
-      goalWeekChart = new Chart(document.getElementById("acc-goal-week-chart"), { type: "bar", data: { labels: ["Sem 1", "Sem 2", "Sem 3", "Sem 4", "Sem 5"], datasets: [{ data: weekly(d), backgroundColor: reached ? "#22c55e" : "#3b82f6", borderRadius: 6 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { callback: (v) => "$" + v } } } } });
+      goalWeekChart = new Chart(document.getElementById("acc-goal-week-chart"), { type: "bar", data: { labels: eccDatesInMonth(d.mes).map(w=>eccDate(w.first).slice(0,5)), datasets: [{ data: weekly(d), backgroundColor: reached ? "#22c55e" : "#3b82f6", borderRadius: 6 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { callback: (v) => "$" + v } } } } });
     }
     if (reached && !localStorage.getItem("elite_goal_celebrated_" + d.mes)) setTimeout(() => celebrarMetaElite(false), 350);
   };
@@ -16203,7 +16429,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
 
   function health(){
     let box=byId('elite-v900-health');if(!box){box=document.createElement('div');box.id='elite-v900-health';document.body.appendChild(box)}
-    box.textContent='Admin v9.0.80 · Suscripciones · Estimate ↔ Servicios ↔ Invoice · Inventario sin duplicados · Invoice/PDF corregido · Servicios ↔ Calendario · Inicio protegido · Nómina individual · Firebase '+(typeof db!=='undefined'?'OK':'pendiente')+' · Buscar '+(byId('buscarTrabajo')?'OK':'pendiente');
+    box.textContent='Admin v9.0.81 · Suscripciones · Estimate ↔ Servicios ↔ Invoice · Inventario sin duplicados · Invoice/PDF corregido · Servicios ↔ Calendario · Inicio protegido · Nómina individual · Firebase '+(typeof db!=='undefined'?'OK':'pendiente')+' · Buscar '+(byId('buscarTrabajo')?'OK':'pendiente');
   }
 
   function boot(){installSearch();guardServiceSave();health();console.info('[Elite Admin] v9.0.13 Stable activo · Estimate, Servicios e Invoice sincronizados')}
