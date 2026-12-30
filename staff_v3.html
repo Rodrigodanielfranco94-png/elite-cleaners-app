@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta name="theme-color" content="#000000">
-  <title>Elite Staff v9.6.5 · Elite Cleaners Company</title>
+  <title>Elite Staff v9.6.6 · Elite Cleaners Company</title>
 
   <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
   <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
@@ -269,6 +269,7 @@ function calcularPagoEmpleadoEnServicio(emp, servicio, jornada) {
   return jornada.minutos / 60 * tarifaPersonal(emp);
 }
 
+function eccUnconfirmed(s){return [s.estado_calendario,s.estado].some(x=>String(x||"").trim().toLowerCase().replace(/[ -]+/g,"_")==="no_seguro")}
 function eccToday(now=new Date()){
   return now.toLocaleDateString("sv-SE",{timeZone:"America/Los_Angeles"});
 }
@@ -320,7 +321,7 @@ function eccStaffRows(sources,profile,first,now){
   if(!email)return rows;
   for(const source of sources.values())for(const [id,s] of source)jobs.set(id,s);
   for(const [id,s] of [...jobs].sort(([a,x],[b,y])=>String(x.fecha).localeCompare(String(y.fecha))||a.localeCompare(b))){
-    if(!["completado","en_progreso"].includes(s.estado)||!s.fecha||s.fecha<first||s.fecha>eccDay(first,6))continue;
+    if(eccUnconfirmed(s)||!["completado","en_progreso"].includes(s.estado)||!s.fecha||s.fecha<first||s.fecha>eccDay(first,6))continue;
     const slot=[1,2,3].find(i=>clavePersonal(personalEnPuesto(s,i).email)===email);
     if(!slot)continue;
     const shift=eccTime(s,slot,now);
@@ -362,7 +363,8 @@ function eccStartIncome(user){
     function line(t){const el=document.createElement("div");el.style.cssText="font-size:14px;padding:8px 0;border-bottom:1px solid #324963";el.textContent=t;ui("list").append(el)}
     if(!hidden)line("Tarifa base "+money(tarifaPersonal(profile))+"/h");
     for(const r of rows)line(eccDate(r.day).slice(0,5)+" · "+r.texto+(hidden?"":" · "+money(r.monto)));
-    line("Extra 1,5× "+eccHours(sum("overtime"))+" · 2× "+eccHours(sum("double")));
+    if(sum("overtime"))line("Tarifa de 1,5× · "+eccHours(sum("overtime")));
+    if(sum("double"))line("Tarifa doble · "+eccHours(sum("double")));
     line("Estimación antes de deducciones. La fecha prevista no confirma el pago.");
   }
   ui("eye").onclick=()=>{hidden=!hidden;try{localStorage.setItem(pref,hidden?"hide":"show")}catch{}render()};
