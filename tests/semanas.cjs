@@ -28,6 +28,14 @@ function read(jobs,now){
  const list=new Map(jobs.map(j=>[j.id,j]));
  return view.eccStaffRows(new Map([["a",list],["b",list]]),person,w.first,now);
 }
+const red={...services[0],id:"testRed",precio_total:715,estado_calendario:"no_seguro"};
+const confirmed={...services[0],estado_calendario:"pendiente",estado_pago:"no_pagado"};
+const filtered=api.obtenerDatosContabilidad("2026-12",{...source,services:[red,confirmed,{...red,id:"open",estado:"no_iniciado",estado_pago:"no_pagado"}]});
+assert.deepEqual(filtered.filas.map(r=>r.id),[confirmed.id]);
+assert.equal(read([red,confirmed]).length,1);
+assert.equal(read([{...red,estado_calendario:"pendiente"}]).length,1);
+const simple=api.eccIndividual("2026-12",w,{key:"staff:staff1",name:"Ana"},[filtered],[]);
+assert(!JSON.stringify(simple).match(/Extra |tarifa doble|tarifa de 1,5x/));
 const staffWeek=read([...services,{...services[0],id:"other",empleado_email_2:"other@example.invalid"}]);
 assert.equal(staffWeek.length,7);
 assert.equal(staffWeek[5].overtime,480);

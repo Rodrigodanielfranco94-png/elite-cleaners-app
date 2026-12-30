@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Elite Admin v9.0.81 — Pagos y retiros — Elite Cleaners Company</title>
+    <title>Elite Admin v9.0.82 — Pagos y retiros — Elite Cleaners Company</title>
     <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-storage.js"></script>
@@ -1763,7 +1763,7 @@ style="width:100%;"></textarea>
     </aside>
     <main class="acc-main" id="accounting-capture-area">
       <button class="acc-btn gray acc-close-mobile" onclick="cerrarContabilidadElite()">← Volver</button>
-      <header class="acc-topbar"><div class="acc-heading"><h2>Contabilidad <span style="font-size:12px;color:#64748b;font-weight:700">v9.0.81</span></h2><p id="accounting-subtitle">Resumen financiero y contable de tu empresa</p></div><div class="acc-controls"><select class="acc-control" id="accounting-month-name" onchange="sincronizarMesContable()"></select><select class="acc-control" id="accounting-year" onchange="sincronizarMesContable()"></select><button class="acc-btn green" onclick="cerrarMesContable()">🔒 Cerrar Mes Contable</button><button class="acc-btn red" onclick="abrirAgregarGasto()">＋ Gasto</button></div></header>
+      <header class="acc-topbar"><div class="acc-heading"><h2>Contabilidad <span style="font-size:12px;color:#64748b;font-weight:700">v9.0.82</span></h2><p id="accounting-subtitle">Resumen financiero y contable de tu empresa</p></div><div class="acc-controls"><select class="acc-control" id="accounting-month-name" onchange="sincronizarMesContable()"></select><select class="acc-control" id="accounting-year" onchange="sincronizarMesContable()"></select><button class="acc-btn green" onclick="cerrarMesContable()">🔒 Cerrar Mes Contable</button><button class="acc-btn red" onclick="abrirAgregarGasto()">＋ Gasto</button></div></header>
       <input type="month" id="accounting-month" onchange="sincronizarSelectoresDesdeMes()" style="display:none">
 
       <section class="acc-card acc-panel" style="margin:12px 0">
@@ -1848,7 +1848,7 @@ style="width:100%;"></textarea>
 </section>
 <section class="acc-lower"><div class="acc-left-stack"><div class="acc-card acc-panel"><h3>Ganancia Neta de los Últimos 12 Meses (Empresa)</h3><div class="acc-chart-wrap"><canvas id="acc-company-chart"></canvas></div></div><div class="acc-mini-grid"><div class="acc-card acc-panel"><h3>Estado de Trabajos del Mes</h3><div class="acc-mini-chart"><canvas id="acc-status-chart"></canvas></div></div><div class="acc-card acc-panel"><h3>Gastos Operativos del Mes</h3><div class="acc-mini-chart"><canvas id="acc-expense-chart"></canvas></div><div style="display:flex;justify-content:space-between;font-size:12px;font-weight:900;margin-top:10px"><span>Total Gastos</span><span id="acc-total-gastos">$0.00</span></div><div class="acc-gasto-list"><div class="acc-gasto-list-title"><span>Detalle de gastos</span><span>Toca un gasto para editarlo</span></div><div id="acc-gastos-list"></div></div></div></div></div>
         <div class="acc-card acc-table-card"><div class="acc-table-title">Detalle de Servicios / Trabajos</div><div class="acc-table-scroll"><table class="acc-table"><thead><tr><th>Fecha</th><th>Cliente</th><th>Servicio</th><th>Vendido</th><th>Cobrado</th><th>Pendiente</th><th>Empleado(s)</th><th>Pago Staff</th><th>Restante</th><th>Rodrigo 35%</th><th>Dayana 35%</th><th>Empresa 30%</th><th>Estado Pago</th></tr></thead><tbody id="accounting-table-body"></tbody><tfoot id="accounting-table-total"></tfoot></table></div></div>
-      </section><div class="acc-footer">Elite Admin v9.0.81 • Contabilidad Profesional para tu Empresa</div>
+      </section><div class="acc-footer">Elite Admin v9.0.82 • Contabilidad Profesional para tu Empresa</div>
     </main>
   </div>
 </div>
@@ -4411,6 +4411,7 @@ function detallePagoPersonal(e) {
 }
 // Amounts in the settlement journal are integer cents. A payment settles an
 // existing allocation. It must never be counted as another operating expense.
+function eccUnconfirmed(s){return [s.estado_calendario,s.estado].some(x=>String(x||"").trim().toLowerCase().replace(/[ -]+/g,"_")==="no_seguro")}
 function eccToday(now=new Date()){
   return now.toLocaleDateString("sv-SE",{timeZone:"America/Los_Angeles"});
 }
@@ -4462,7 +4463,7 @@ function eccStaffRows(sources,profile,first,now){
   if(!email)return rows;
   for(const source of sources.values())for(const [id,s] of source)jobs.set(id,s);
   for(const [id,s] of [...jobs].sort(([a,x],[b,y])=>String(x.fecha).localeCompare(String(y.fecha))||a.localeCompare(b))){
-    if(!["completado","en_progreso"].includes(s.estado)||!s.fecha||s.fecha<first||s.fecha>eccDay(first,6))continue;
+    if(eccUnconfirmed(s)||!["completado","en_progreso"].includes(s.estado)||!s.fecha||s.fecha<first||s.fecha>eccDay(first,6))continue;
     const slot=[1,2,3].find(i=>clavePersonal(personalEnPuesto(s,i).email)===email);
     if(!slot)continue;
     const shift=eccTime(s,slot,now);
@@ -4501,7 +4502,7 @@ function eccIndividual(month,period,person,months,journals){
   const title=period?eccDate(period.first)+" al "+eccDate(period.last):month;
   add("Resumen individual",["Concepto","Detalle"],[202,334],[
     ["Trabajador",person.name],["Período",title],["Servicios completados",String(work.length)],["Horas acumuladas",mins("minutos")],
-    ["Ordinarias",mins("regular")],["Extra 1,5x",mins("overtime")],["Extra 2x",mins("double")],
+    ...(["overtime","double"].flatMap((key,i)=>work.some(r=>r[key]>0)?[[i?"Tiempo a tarifa doble":"Tiempo a tarifa de 1,5x",mins(key)]]:[])),
     ["Bruto estimado",dinero(cents/100)],["Pagos registrados",dinero(paid/100)],
     [paid>cents?"Excedente":"Pendiente según registros",dinero(Math.abs(cents-paid)/100)],
     ...(period?[["Pago previsto","Sábado "+eccDate(period.pay)]]:[]),
@@ -4685,7 +4686,7 @@ function obtenerDatosContabilidad(mesForzado,source) {
   var _a;
   const mes = mesForzado || ((_a = document.getElementById("accounting-month")) == null ? void 0 : _a.value) || mesActualInput();
   const start=eccWeek(mes+"-01").first,book=new Map();
-  const eligible = (source?.services||todosLosServicios).filter((s) => s.fecha>=start && s.fecha<=mes+"-31" && s.estado !== "cancelado" && (Number(s.precio_total || 0) > 0 || s.estado==="completado")).sort((a,b)=>a.fecha.localeCompare(b.fecha)||String(a.id).localeCompare(String(b.id)));
+  const eligible = (source?.services||todosLosServicios).filter((s) => !eccUnconfirmed(s) && s.fecha>=start && s.fecha<=mes+"-31" && s.estado !== "cancelado" && (Number(s.precio_total || 0) > 0 || s.estado==="completado")).sort((a,b)=>a.fecha.localeCompare(b.fecha)||String(a.id).localeCompare(String(b.id)));
   const trabajos=eligible.filter(s=>s.fecha.startsWith(mes));
   const gastosMes = (source?.expenses||gastosContabilidad).filter((g) => (g.fecha || "").startsWith(mes));
   const filas = eligible.map((s) => {
@@ -5565,7 +5566,7 @@ function eliteV51RenderDashboardExtra() {
   const enProgreso = (todosLosServicios || []).filter((s) => s.estado === "en_progreso").length;
   const pendientesPago = (todosLosServicios || []).filter((s) => {
     const p = datosPagoServicio(s);
-    return p.vendido > 0 && p.pendiente > 0;
+    return !eccUnconfirmed(s) && p.vendido > 0 && p.pendiente > 0;
   }).length;
   box.innerHTML = '<div class="elite-v51-dashboard-grid">\n    <div class="elite-v51-dash-card"><b>Trabajos de hoy</b><strong>'.concat(hoyJobs.length, '</strong></div>\n    <div class="elite-v51-dash-card"><b>En progreso</b><strong>').concat(enProgreso, '</strong></div>\n    <div class="elite-v51-dash-card"><b>Pagos por revisar</b><strong>').concat(pendientesPago, "</strong></div>\n  </div>");
   eliteV51Show(box, true);
@@ -5641,12 +5642,12 @@ async function eliteV51DeleteInventory(id) {
   if (confirm("¿Borrar este artículo?")) await db.collection("inventario").doc(id).delete();
 }
 function eliteV51OpenReports() {
-  const completed = (todosLosServicios || []).filter((s) => s.estado === "completado");
+  const completed = (todosLosServicios || []).filter((s) => !eccUnconfirmed(s) && s.estado === "completado");
   const sales = completed.reduce((a, s) => a + Number(s.precio_total || 0), 0);
   abrirEliteV5ModuleModal("Informes", "Centro de reportes operativos y financieros.", '<div class="elite-v51-dashboard-grid"><div class="elite-v51-dash-card"><b>Trabajos completados</b><strong>'.concat(completed.length, '</strong></div><div class="elite-v51-dash-card"><b>Ventas completadas</b><strong>').concat(dinero(sales), '</strong></div><div class="elite-v51-dash-card"><b>Clientes guardados</b><strong>').concat((todosLosClientes || []).length, '</strong></div></div><div class="elite-v51-module-grid"><button class="elite-v51-action" style="background:#2563eb;padding:15px" onclick="cerrarEliteV5ModuleModal();abrirContabilidadElite()">Informe contable</button><button class="elite-v51-action" style="background:#16a34a;padding:15px" onclick="cerrarEliteV5ModuleModal();eliteV51SetLayout(\'empleados\');eliteV5SetActive(\'empleados\')">Informe de nómina</button><button class="elite-v51-action" style="background:#7c3aed;padding:15px" onclick="exportarServiciosEliteV51()">Exportar servicios</button><button class="elite-v51-action" style="background:#f59e0b;padding:15px" onclick="window.print()">Imprimir reporte</button></div>'));
 }
 function exportarServiciosEliteV51() {
-  const data = (todosLosServicios || []).map((s) => ({ Fecha: s.fecha, Cliente: s.cliente, Tipo: s.tipo, Estado: s.estado, Precio: Number(s.precio_total || 0), Staff: [s.empleado_nombre, s.empleado_nombre_2, s.empleado_nombre_3].filter(Boolean).join(" & "), Dirección: s.direccion || "" }));
+  const data = (todosLosServicios || []).filter(s=>!eccUnconfirmed(s)).map((s) => ({ Fecha: s.fecha, Cliente: s.cliente, Tipo: s.tipo, Estado: s.estado, Precio: Number(s.precio_total || 0), Staff: [s.empleado_nombre, s.empleado_nombre_2, s.empleado_nombre_3].filter(Boolean).join(" & "), Dirección: s.direccion || "" }));
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(data), "Servicios");
   XLSX.writeFile(wb, "Elite_Servicios.xlsx");
@@ -8505,6 +8506,7 @@ function renderCentroOperacionesV601() {
   renderOpsDay();
 }
 function updateOpsMetrics(jobs) {
+  jobs=jobs.filter(s=>!eccUnconfirmed(s));
   const sold = jobs.reduce((a, s) => a + Number(s.precio_total || 0), 0);
   let collected = 0, pending = 0;
   const staff = /* @__PURE__ */ new Set();
@@ -16429,7 +16431,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
 
   function health(){
     let box=byId('elite-v900-health');if(!box){box=document.createElement('div');box.id='elite-v900-health';document.body.appendChild(box)}
-    box.textContent='Admin v9.0.81 · Suscripciones · Estimate ↔ Servicios ↔ Invoice · Inventario sin duplicados · Invoice/PDF corregido · Servicios ↔ Calendario · Inicio protegido · Nómina individual · Firebase '+(typeof db!=='undefined'?'OK':'pendiente')+' · Buscar '+(byId('buscarTrabajo')?'OK':'pendiente');
+    box.textContent='Admin v9.0.82 · Suscripciones · Estimate ↔ Servicios ↔ Invoice · Inventario sin duplicados · Invoice/PDF corregido · Servicios ↔ Calendario · Inicio protegido · Nómina individual · Firebase '+(typeof db!=='undefined'?'OK':'pendiente')+' · Buscar '+(byId('buscarTrabajo')?'OK':'pendiente');
   }
 
   function boot(){installSearch();guardServiceSave();health();console.info('[Elite Admin] v9.0.13 Stable activo · Estimate, Servicios e Invoice sincronizados')}
