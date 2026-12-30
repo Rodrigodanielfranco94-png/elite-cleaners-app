@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Elite Admin v9.0.83 — Pagos y retiros — Elite Cleaners Company</title>
+    <title>Elite Admin v9.0.84 — Pagos y retiros — Elite Cleaners Company</title>
     <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-storage.js"></script>
@@ -1763,7 +1763,7 @@ style="width:100%;"></textarea>
     </aside>
     <main class="acc-main" id="accounting-capture-area">
       <button class="acc-btn gray acc-close-mobile" onclick="cerrarContabilidadElite()">← Volver</button>
-      <header class="acc-topbar"><div class="acc-heading"><h2>Contabilidad <span style="font-size:12px;color:#64748b;font-weight:700">v9.0.83</span></h2><p id="accounting-subtitle">Resumen financiero y contable de tu empresa</p></div><div class="acc-controls"><select class="acc-control" id="accounting-month-name" onchange="sincronizarMesContable()"></select><select class="acc-control" id="accounting-year" onchange="sincronizarMesContable()"></select><button class="acc-btn green" onclick="cerrarMesContable()">🔒 Cerrar Mes Contable</button><button class="acc-btn red" onclick="abrirAgregarGasto()">＋ Gasto</button></div></header>
+      <header class="acc-topbar"><div class="acc-heading"><h2>Contabilidad <span style="font-size:12px;color:#64748b;font-weight:700">v9.0.84</span></h2><p id="accounting-subtitle">Resumen financiero y contable de tu empresa</p></div><div class="acc-controls"><select class="acc-control" id="accounting-month-name" onchange="sincronizarMesContable()"></select><select class="acc-control" id="accounting-year" onchange="sincronizarMesContable()"></select><button class="acc-btn green" onclick="cerrarMesContable()">🔒 Cerrar Mes Contable</button><button class="acc-btn red" onclick="abrirAgregarGasto()">＋ Gasto</button></div></header>
       <input type="month" id="accounting-month" onchange="sincronizarSelectoresDesdeMes()" style="display:none">
 
       <section class="acc-card acc-panel" style="margin:12px 0">
@@ -1848,7 +1848,7 @@ style="width:100%;"></textarea>
 </section>
 <section class="acc-lower"><div class="acc-left-stack"><div class="acc-card acc-panel"><h3>Ganancia Neta de los Últimos 12 Meses (Empresa)</h3><div class="acc-chart-wrap"><canvas id="acc-company-chart"></canvas></div></div><div class="acc-mini-grid"><div class="acc-card acc-panel"><h3>Estado de Trabajos del Mes</h3><div class="acc-mini-chart"><canvas id="acc-status-chart"></canvas></div></div><div class="acc-card acc-panel"><h3>Gastos Operativos del Mes</h3><div class="acc-mini-chart"><canvas id="acc-expense-chart"></canvas></div><div style="display:flex;justify-content:space-between;font-size:12px;font-weight:900;margin-top:10px"><span>Total Gastos</span><span id="acc-total-gastos">$0.00</span></div><div class="acc-gasto-list"><div class="acc-gasto-list-title"><span>Detalle de gastos</span><span>Toca un gasto para editarlo</span></div><div id="acc-gastos-list"></div></div></div></div></div>
         <div class="acc-card acc-table-card"><div class="acc-table-title">Detalle de Servicios / Trabajos</div><div class="acc-table-scroll"><table class="acc-table"><thead><tr><th>Fecha</th><th>Cliente</th><th>Servicio</th><th>Vendido</th><th>Cobrado</th><th>Pendiente</th><th>Empleado(s)</th><th>Pago Staff</th><th>Restante</th><th>Rodrigo 35%</th><th>Dayana 35%</th><th>Empresa 30%</th><th>Estado Pago</th></tr></thead><tbody id="accounting-table-body"></tbody><tfoot id="accounting-table-total"></tfoot></table></div></div>
-      </section><div class="acc-footer">Elite Admin v9.0.83 • Contabilidad Profesional para tu Empresa</div>
+      </section><div class="acc-footer">Elite Admin v9.0.84 • Contabilidad Profesional para tu Empresa</div>
     </main>
   </div>
 </div>
@@ -7024,11 +7024,180 @@ async function eliteQuarterPDF(report,load,progress){
   push("trailer\n<< /Size "+id+" /Root 1 0 R >>\nstartxref\n"+start+"\n%%EOF\n");
   return new Blob(parts,{type:"application/pdf"});
 }
+// Camera measurements use upright coordinates, even when the phone is sideways.
+function nicoMeasurePaper({data,width:w,height:h},prev){
+  const gray=new Uint8Array(w*h);
+  for(let i=0;i<gray.length;i++)gray[i]=data[i*4+1];
+  const at=(x,y)=>gray[Math.floor(y)*w+Math.floor(x)];
+  const median=a=>a.sort((a,b)=>a-b)[a.length>>1];
+  const mid=[],rim=[];
+  for(let y=h*.23;y<h*.77;y+=4){
+    for(let x=w*.42;x<w*.58;x+=3)mid.push(at(x,y));
+    for(const x of [.04,.08,.92,.96])rim.push(at(w*x,y));
+  }
+  const paper=median(mid),bg=median(rim);
+  const fail=hint=>({hint,gray});
+  if(paper<110)return fail("Buscá más luz y centrá el recibo.");
+  if(paper-bg<26)return fail("Usá un fondo oscuro y liso.");
+  const cutoff=bg+(paper-bg)*.63;
+  function span(n,pixel){
+    const mask=Array.from({length:n},(_,i)=>pixel(i)>cutoff);
+    function edge(dir){
+      let gap=0,last=Math.floor(n/2);
+      for(let i=last;i>=0&&i<n;i+=dir){
+        if(mask[i]){last=i;gap=0}
+        else if(++gap>=(n===h?20:6))break;
+      }
+      return last;
+    }
+    return [edge(-1),edge(1)];
+  }
+  const sides=[];
+  for(let j=0;j<17;j++){
+    const y=h*(.27+j*.028);
+    sides.push(span(w,x=>median([-16,-12,-8,-4,0,4,8,12,16].map(d=>at(x,y+d)))));
+  }
+  const left=median(sides.map(a=>a[0])),right=median(sides.map(a=>a[1])),width=right-left;
+  if(width<w*.19)return fail("Acercá la cámara al recibo.");
+  if(left<w*.025||right>w*.975||Math.abs((left+right)/2-w/2)>w*.12)return fail("Centrá el papel y dejá margen alrededor.");
+  if(sides.filter(([a,b])=>Math.abs(a-left)<w*.08&&Math.abs(b-right)<w*.08).length<13)return fail("Enderezá el papel sobre un fondo liso.");
+  const ends=[];
+  for(let j=0;j<15;j++){
+    const x=left+width*(.1+.8*j/14);
+    ends.push(span(h,y=>median([-8,-6,-4,-2,0,2,4,6,8].map(d=>at(x+d,y)))));
+  }
+  const top=median(ends.map(a=>a[0])),bottom=median(ends.map(a=>a[1])),height=bottom-top;
+  if(top<h*.025||bottom>h*.975)return fail("Alejá un poco la cámara. Mostrá los cuatro bordes.");
+  if(height<h*.6)return fail("Acercate hasta llenar el marco.");
+  if(height<width*1.12||Math.abs(top+bottom-h)>h*.2||ends.filter(([a,b])=>Math.abs(a-top)<h*.07&&Math.abs(b-bottom)<h*.07).length<12)return fail("Alineá el recibo con el marco.");
+  let edges=0,delta=0,n=0;
+  for(let y=top+6;y<bottom-6;y++)for(let x=left+5;x<right-5;x++){
+    const i=y*w+x;
+    edges+=Math.abs(gray[i]-gray[i+1])>36||Math.abs(gray[i]-gray[i+w])>36?1:0;
+    if(prev?.length===gray.length)delta+=Math.abs(gray[i]-prev[i]);
+    n++;
+  }
+  if(edges<n*.012)return fail("Enfocá las letras y evitá reflejos.");
+  if(!prev||prev.length!==gray.length||delta/n>6)return fail("Mantené el teléfono quieto.");
+  const x=Math.max(0,left-w*.075),y=Math.max(0,top-h*.1);
+  return {gray,hint:"Listo · Mantené el teléfono quieto",rect:[x/w,y/h,(Math.min(w,right+w*.075)-x)/w,(Math.min(h,bottom+h*.1)-y)/h]};
+}
+function nicoGuideDraw(canvas,video,rect,small){
+  const sideways=video.videoWidth>video.videoHeight;
+  const w=sideways?video.videoHeight:video.videoWidth,h=sideways?video.videoWidth:video.videoHeight;
+  const [x,y,r,b]=rect||[0,0,1,1],scale=small?360/h:Math.min(1,3800/h);
+  const width=Math.round(w*r*scale),height=Math.round(h*b*scale);
+  if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height}
+  const c=canvas.getContext("2d",{willReadFrequently:small});
+  c.setTransform(scale,0,0,scale,-x*w*scale,-y*h*scale);
+  if(sideways){c.translate(w,0);c.rotate(Math.PI/2)}
+  c.drawImage(video,0,0);
+  return small?c.getImageData(0,0,width,height):canvas;
+}
+async function nicoGuide(onPhoto,manual){
+  const modal=document.createElement("dialog");
+  if(!modal.showModal||!navigator.mediaDevices?.getUserMedia){manual();return}
+  modal.style.cssText="padding:0;border:none;margin:0;max-width:none;max-height:none;width:100%;height:100%;background:#061222;color:white;overflow:auto";
+  modal.innerHTML=`<style>
+    .ng-shell{height:100%;box-sizing:border-box;display:grid;grid-template-rows:auto minmax(120px,1fr) auto;gap:10px;padding:max(10px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom));font:16px/1.3 system-ui}
+    .ng-shell header,.ng-shell footer{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;background:none;position:static;padding:0}
+    .ng-shell button{padding:11px 14px;min-height:44px;font:600 15px system-ui;background:#204169;color:#fff;border:0;border-radius:12px;width:auto}
+    .ng-shell button[hidden]{display:none}
+    .ng-shell button[data-main]{background:#1364e8;flex:1}
+    .ng-shell section{position:relative;overflow:hidden;background:black;border-radius:14px;height:100%;padding:0;margin:0}
+    .ng-shell video,.ng-shell img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+    .ng-shell i{position:absolute;border:2px solid white;border-radius:9px;box-shadow:0 0 0 200vmax #01091688;box-sizing:border-box}
+    .ng-shell p{text-align:center;margin:4px auto 10px;max-width:44em}
+    @media(orientation:landscape) and (max-height:550px){.ng-shell{grid-template-columns:1fr 190px;grid-template-rows:1fr auto}.ng-shell section{grid-row:1/3;grid-column:1}.ng-shell header{align-self:start}.ng-shell button{font-size:14px;padding:9px}.ng-shell footer button{flex:1}}
+  </style><div class="ng-shell">
+    <header><b>Nico · Recibos</b><button type="button" data-light hidden>Luz</button><button type="button" data-close>Cerrar</button></header>
+    <section><video muted playsinline autoplay></video><i hidden></i><img hidden alt="Revisá que se lean los artículos y el total"></section>
+    <div><p role="status">Permití el acceso a la cámara trasera.</p><footer>
+    <button type="button" data-main disabled>Capturar ahora</button><button type="button" data-retry hidden>Reintentar</button><button type="button" data-native>Usar cámara normal</button>
+    </footer></div></div>`;
+  const q=s=>modal.querySelector(s),v=q("video"),pic=q("img"),frame=q("i"),status=q("p"),main=q("[data-main]"),retry=q("[data-retry]"),light=q("[data-light]");
+  let stream,timer,prev,streak=0,started,file,url,round=0,auto=true,lit=false;
+  const sample=document.createElement("canvas");
+  function stop(){
+    round++;clearInterval(timer);stream?.getTracks().forEach(t=>t.stop());stream=null;v.srcObject=null;
+    light.hidden=frame.hidden=true;
+  }
+  function dispose(){
+    stop();if(url)URL.revokeObjectURL(url);modal.remove();
+    document.removeEventListener("visibilitychange",hide);window.removeEventListener("pagehide",close);
+  }
+  function close(){if(modal.open)modal.close();dispose()}
+  function hide(){if(document.hidden&&!file){stop();main.disabled=true;retry.hidden=false;status.textContent="Cámara en pausa. Reintentá cuando estés listo."}}
+  function error(){
+    stop();main.disabled=true;retry.hidden=false;
+    status.textContent="No pude usar la cámara guiada. Revisá los permisos o usá la cámara normal.";
+  }
+  function tick(){
+    if(!modal.open||!modal.isConnected){stop();return}
+    if(!v.videoWidth||!v.videoHeight||v.readyState<2){if(performance.now()-started>18000)error();return}
+    main.disabled=false;
+    const wide=v.videoWidth>v.videoHeight,scale=Math.min(v.clientWidth/v.videoWidth,v.clientHeight/v.videoHeight);
+    const fw=v.videoWidth*scale*(wide ? .88:.72),fh=v.videoHeight*scale*(wide ? .72:.88);
+    frame.hidden=false;frame.style.cssText="width:"+fw+"px;height:"+fh+"px;left:50%;top:50%;transform:translate(-50%,-50%)";
+    if(!auto)return;
+    if(performance.now()-started>18000){
+      auto=false;retry.hidden=false;status.textContent="No se pudo capturar. Usá una superficie oscura y lisa, dejá visibles las cuatro esquinas o capturá manualmente.";return;
+    }
+    const result=nicoMeasurePaper(nicoGuideDraw(sample,v,null,true),prev);
+    prev=result.gray;
+    streak=result.rect?streak+1:0;
+    frame.style.borderColor=streak?"#41efb4":"white";
+    const msg=result.hint+(wide?" · Encabezado a la izquierda.":"");
+    if(status.textContent!==msg)status.textContent=msg;
+    if(streak>=6)capture(result.rect);
+  }
+  async function capture(rect){
+    if(main.disabled||!stream)return;
+    main.disabled=true;clearInterval(timer);
+    const id=round;
+    try{
+      const canvas=nicoGuideDraw(document.createElement("canvas"),v,rect,false);
+      const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/jpeg",.96));
+      if(id!==round)return;
+      if(!blob)throw Error();
+      stop();file=new File([blob],"recibo.jpg",{type:"image/jpeg"});
+      url=URL.createObjectURL(blob);pic.src=url;pic.hidden=false;
+      main.disabled=false;main.textContent="Usar foto";retry.hidden=false;retry.textContent="Repetir";
+      status.textContent="Verificá que se vean la tienda, los productos y el total antes de continuar.";
+    }catch{if(id===round)error()}
+  }
+  async function start(){
+    stop();const id=round;
+    if(url)URL.revokeObjectURL(url);file=url=prev=null;pic.hidden=true;retry.hidden=true;
+    main.disabled=true;main.textContent="Capturar ahora";lit=false;light.textContent="Luz";auto=true;streak=0;
+    status.textContent="Centrá el recibo. La foto se tomará automáticamente.";
+    try{
+      const camera=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:"environment"},width:{ideal:3840},height:{ideal:2160}}});
+      if(id!==round||!modal.open){camera.getTracks().forEach(t=>t.stop());return}
+      stream=camera;v.muted=true;v.srcObject=stream;await v.play();
+      if(id!==round)return;
+      const track=stream.getVideoTracks()[0];
+      light.hidden=!track.getCapabilities?.()?.torch;
+      light.onclick=async()=>{try{await track.applyConstraints({advanced:[{torch:!lit}]});lit=!lit;light.textContent=lit?"Apagar luz":"Luz"}catch{light.hidden=true}};
+      started=performance.now();
+      timer=setInterval(()=>{try{tick()}catch{error()}},200);
+    }catch{if(id===round)error()}
+  }
+  q("[data-close]").onclick=close;
+  q("[data-native]").onclick=()=>{close();manual()};
+  main.onclick=()=>{if(file){const photo=file;close();onPhoto(photo)}else capture(null)};
+  retry.onclick=start;modal.oncancel=e=>{e.preventDefault();close()};
+  document.body.append(modal);modal.showModal();
+  document.addEventListener("visibilitychange",hide);window.addEventListener("pagehide",close);
+  await start();
+}
+
 function eliteReceiptArchive(container) {
   container.innerHTML = `<section id="elite-receipts">
     <strong>Recibos de compra</strong>
     <button type="button" data-toggle-history aria-expanded="false">Ver recibos guardados</button>
     <form><fieldset>
+      <button type="button" data-guide style="background:#1263df;width:100%;margin-bottom:10px;min-height:48px">Captura guiada con Nico</button>
       <div class="rc-row">
         <button type="button" data-camera>Tomar foto</button>
         <button type="button" data-gallery>Elegir de Fotos</button>
@@ -7068,7 +7237,7 @@ function eliteReceiptArchive(container) {
         <button type="submit" style="width:100%;background:#087747;margin-top:12px">Guardar recibo</button>
         <div hidden data-matches style="padding:12px;margin-top:12px;border:1px solid #60a5fa;border-radius:12px"></div>
       </div>
-      <small>La lectura automática usa fechas de EE. UU. Si la lectura es clara, el recibo se guarda en 6 segundos. Revisá los productos nuevos antes de confirmar. Nico revisa coincidencias antes de registrar un gasto. Las importaciones digitales requieren confirmación.</small>
+      <small>Con captura guiada, revisá los datos y tocá Guardar recibo. La lectura automática usa fechas de EE. UU. En Tomar foto y Elegir de Fotos, las lecturas claras se guardan en 6 segundos. Revisá los productos nuevos antes de confirmar. Nico revisa coincidencias antes de registrar un gasto. Las importaciones digitales requieren confirmación.</small>
     </fieldset></form>
     <div role="status" data-message></div>
     <div data-history hidden style="display:grid;gap:12px;min-width:0">
@@ -7803,7 +7972,7 @@ function eliteReceiptArchive(container) {
       await draft.ready;
       if(!active())return;
       const review=showProducts(draft);
-      if(draft.doubleCheck||draft.digital||fields.category.value!=="Productos / Insumos"||!info.auto||review||!draft.requests){
+      if(draft.origin==="guided"||draft.doubleCheck||draft.digital||fields.category.value!=="Productos / Insumos"||!info.auto||review||!draft.requests){
         manual();
         if(!info.amount||!draft.plans?.some(p=>Number(p.input.value)>0))scanInfo.textContent="Lectura incompleta. Acercá la cámara a los productos y al total o pegá el texto de la foto. No se guardó ningún gasto.";
         else if(review)scanInfo.textContent=draft.warning||"Completé las coincidencias. Revisá las cantidades antes de guardar.";
@@ -7831,10 +8000,15 @@ function eliteReceiptArchive(container) {
   for (const [button,input] of [["camera","capture"],["gallery","library"],["import","electronic"],["amazon","order"]]) {
     const picker=get("[data-"+input+"]");
     get("[data-"+button+"]").onclick=()=>picker.click();
-    picker.onchange=async()=>{
-      let file=picker.files[0];
-      if(!file || saving) return;
-      picker.value="";
+    picker.onchange=()=>{const file=picker.files[0];picker.value="";return handleReceipt(file,button)};
+  }
+  get("[data-guide]").onclick=()=>{
+    if(saving)return;
+    if(selected)manual();
+    nicoGuide(file=>{if(root.isConnected)handleReceipt(file,"guided")},()=>get("[data-capture]").click());
+  };
+  async function handleReceipt(file,button){
+      if(!file||saving)return;
       const original=file,digital=button==="import"||button==="amazon";
       let pdfText="";
       if(digital&&(file.type==="application/pdf"||/\.pdf$/i.test(file.name))){
@@ -7885,7 +8059,6 @@ function eliteReceiptArchive(container) {
       };
       preview.src=url; preview.hidden=false;
       get("[data-fields]").hidden=false;
-    };
   }
   form.onsubmit=async e=>{
     e.preventDefault();
@@ -16550,7 +16723,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
 
   function health(){
     let box=byId('elite-v900-health');if(!box){box=document.createElement('div');box.id='elite-v900-health';document.body.appendChild(box)}
-    box.textContent='Admin v9.0.83 · Suscripciones · Estimate ↔ Servicios ↔ Invoice · Inventario sin duplicados · Invoice/PDF corregido · Servicios ↔ Calendario · Inicio protegido · Nómina individual · Firebase '+(typeof db!=='undefined'?'OK':'pendiente')+' · Buscar '+(byId('buscarTrabajo')?'OK':'pendiente');
+    box.textContent='Admin v9.0.84 · Suscripciones · Estimate ↔ Servicios ↔ Invoice · Inventario sin duplicados · Invoice/PDF corregido · Servicios ↔ Calendario · Inicio protegido · Nómina individual · Firebase '+(typeof db!=='undefined'?'OK':'pendiente')+' · Buscar '+(byId('buscarTrabajo')?'OK':'pendiente');
   }
 
   function boot(){installSearch();guardServiceSave();health();console.info('[Elite Admin] v9.0.13 Stable activo · Estimate, Servicios e Invoice sincronizados')}
