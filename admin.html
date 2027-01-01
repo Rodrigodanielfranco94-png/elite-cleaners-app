@@ -1412,7 +1412,7 @@ body.elite-v5-body{
 <select id="estado_calendario" style="width:100%; padding:14px; margin-bottom:10px; border-radius:12px; border:1px solid #2c2c2e; background:#2c2c2e; color:white; font-size:15px;">
     <option value="pendiente">🟣 Confirmada</option>
     <option value="completado">Realizada (color según pago)</option>
-    <option value="no_seguro">🔴 Sin confirmar</option>
+    <option value="no_seguro" selected>🔴 Sin confirmar</option>
     <option value="cita">🟢 Cita extra</option>
 </select>
 
@@ -2668,7 +2668,7 @@ async function asignarTrabajo() {
       hora: valor("hora"),
       hora_final_estimada: valor("hora_final_estimada"),
       repetir: valor("repetir", "ninguno") || "ninguno",
-      estado_calendario: valor("estado_calendario", "pendiente") || "pendiente",
+      estado_calendario: valor("estado_calendario", "no_seguro") || "no_seguro",
       estado: editId ? valor("estado_trabajo", servicioActual.estado || "no_iniciado") || "no_iniciado" : "no_iniciado",
       pies_cuadrados: valor("pies_cuadrados"),
       habitaciones: valor("habitaciones"),
@@ -2984,7 +2984,8 @@ async function sincronizarRepeticionesServicio(data, repeticion, documentoOrigen
       serie_id: serieId,
       serie_origen_id: serieId,
       estado: "no_iniciado",
-      estado_calendario: "pendiente",
+      estado_calendario: "no_seguro",
+      estado_pago: "pendiente", pago_completo: false, fecha_pago_balance: "", metodo_pago_balance: "",
       hora_inicio: "--:--",
       hora_fin: "--:--",
       hora_llegada: "--:--",
@@ -17328,7 +17329,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
         const available=(byDate.get(date)||[]).some(item=>!isGenerated(item)||isProtected(item)||item===((byDate.get(date)||[])[0]));
         if(available)continue;
         const ref=db.collection("servicios").doc(stableId(seriesId,date));
-        operations.push({type:"set",ref,data:Object.assign({},template,{fecha:date,hora:canonicalTime,repetir:repeat,frecuencia:repeat,serie_id:seriesId,serie_origen_id:seriesId,estado:"no_iniciado",estado_calendario:"pendiente",hora_inicio:"--:--",hora_fin:"--:--",hora_llegada:"--:--",hora_pausa:"--:--",hora_regreso:"--:--",firma_cliente:false,contrato_firmado:false,deposito_pagado:false,balance_pagado:false,fecha_pago_deposito:"",metodo_pago_deposito:"",comprobante_deposito:"",repeticion_generada:true,timestamp:firebase.firestore.FieldValue.serverTimestamp(),actualizado_en:firebase.firestore.FieldValue.serverTimestamp()}),merge:false});
+        operations.push({type:"set",ref,data:Object.assign({},template,{fecha:date,hora:canonicalTime,repetir:repeat,frecuencia:repeat,serie_id:seriesId,serie_origen_id:seriesId,estado:"no_iniciado",estado_calendario:"no_seguro",estado_pago:"pendiente",pago_completo:false,fecha_pago_balance:"",metodo_pago_balance:"",hora_inicio:"--:--",hora_fin:"--:--",hora_llegada:"--:--",hora_pausa:"--:--",hora_regreso:"--:--",firma_cliente:false,contrato_firmado:false,deposito_pagado:false,balance_pagado:false,fecha_pago_deposito:"",metodo_pago_deposito:"",comprobante_deposito:"",repeticion_generada:true,timestamp:firebase.firestore.FieldValue.serverTimestamp(),actualizado_en:firebase.firestore.FieldValue.serverTimestamp()}),merge:false});
       }
       await commitOperations(operations);
       console.info("[Elite Admin] Serie sincronizada sin duplicados:",source.cliente,repeat,canonicalTime);
