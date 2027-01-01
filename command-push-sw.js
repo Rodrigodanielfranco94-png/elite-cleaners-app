@@ -1,7 +1,7 @@
 /* Elite Command only. No fetch interception or access to Admin/Staff. */
-importScripts('./command-notice-state.js?v=2');
+importScripts('./command-notice-state.js?v=3');
 const notices=self.EliteCommandNotices;
-const destination=new URL('empresa.html#command',self.location.href).href;
+const destination=new URL('empresa.html#nico-notices',self.location.href).href;
 // Handle our own known NICO notifications before Firebase's generic foreground routing.
 // On iOS, the showNotification call must be kept alive by the push event itself.
 self.addEventListener('push',event=>{
@@ -24,8 +24,13 @@ self.addEventListener('notificationclick',event=>{
     const windows=await self.clients.matchAll({type:'window',includeUncontrolled:true});
     const match=windows.find(w=>new URL(w.url).pathname===new URL(destination).pathname);
     if(match){
-      const client=await match.navigate(destination)||match;
-      return client.focus();
+      // Hash navigation activates the Nico panel without losing the running app.
+      // The message is a fallback for installed iOS apps that restore an existing window.
+      let client=match;
+      try{client=await match.navigate(destination)||match;}catch(_){}
+      await client.focus();
+      try{client.postMessage({type:'elite-command:open-notices-v3'});}catch(_){}
+      return client;
     }
     return self.clients.openWindow(destination);
   })());
