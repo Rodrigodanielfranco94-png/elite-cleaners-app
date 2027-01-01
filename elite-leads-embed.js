@@ -60,7 +60,7 @@
   }
   dismiss.addEventListener('click',()=>{toast.hidden=true;});
   test.addEventListener('click',()=>{if(connected)notify('PRUEBA: así te avisará NICO cuando llegue una solicitud. No se creó ningún cliente.',true);});
-  view.addEventListener('click',()=>{toast.hidden=true;location.hash='#command';showPanel();if(wrapper.scrollIntoView)wrapper.scrollIntoView({block:'start'});});
+  view.addEventListener('click',()=>{toast.hidden=true;if(typeof window.commandOpen==='function')window.commandOpen();else location.hash='#command';showPanel();if(wrapper.scrollIntoView)wrapper.scrollIntoView({block:'start'});});
   function isFromFrame(source){
     if(!source||!frame||!frame.contentWindow)return false;
     try{
@@ -126,12 +126,16 @@
   open.addEventListener('click',()=>{optedOut=false;connect(true);});
   close.addEventListener('click',hidePanel);
   stop.addEventListener('click',()=>{optedOut=true;reset();});
-  if(document.getElementById('command')){
-    window.addEventListener('hashchange',function(){
-      if(location.hash==='#command'){if(!optedOut&&!frame)connect(false);}
+  const command=document.getElementById('command');
+  if(command){
+    function syncCommand(){
+      if(!command.hidden&&location.hash==='#command'){if(!optedOut&&!frame)connect(false);}
       else if(frame)hidePanel();
-    });
-    if(location.hash==='#command')connect(false);
+    }
+    window.addEventListener('hashchange',syncCommand);
+    window.addEventListener('popstate',syncCommand);
+    if(typeof MutationObserver==='function')new MutationObserver(syncCommand).observe(command,{attributes:true,attributeFilter:['hidden']});
+    syncCommand();
   }
   window.addEventListener('pagehide',function(){if(frame)reset();});
 })();
