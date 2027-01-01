@@ -28,7 +28,7 @@
   const close=make('button','Ocultar bandeja');close.type='button';close.className='pill';close.hidden=true;close.style.minHeight='44px';
   const stop=make('button','Desactivar avisos aquí');stop.type='button';stop.className='pill';stop.hidden=true;stop.style.minHeight='44px';
   const test=make('button','Probar aviso de NICO');test.type='button';test.className='pill';test.hidden=true;test.style.minHeight='44px';
-  const status=make('p','Abre la bandeja para conectar los avisos de NICO en esta sesión.');
+  const status=make('p','Los avisos se conectan al entrar a Command; abre la bandeja para revisar solicitudes.');
   status.setAttribute('role','status');
   status.style.cssText='font-size:.84rem;line-height:1.45;color:#c6d2e3;margin:10px 0 0';
   const fallback=make('a','Abrir acceso privado en Safari ↗');
@@ -47,7 +47,7 @@
   const view=make('button','Ver solicitudes');view.type='button';view.className='pill';view.style.cssText='min-height:44px;background:#f3d28e;color:#12213a';
   const dismiss=make('button','Cerrar aviso');dismiss.type='button';dismiss.className='pill';dismiss.style.minHeight='44px';
   toastActions.append(view,dismiss);toast.append(toastTitle,toastText,toastActions);document.body.append(toast);
-  let frame=null,sender=null,senderOrigin=null,nonce=null,timeout=0,ready=false,lastTotal=null,connected=false;
+  let frame=null,sender=null,senderOrigin=null,nonce=null,timeout=0,ready=false,lastTotal=null,connected=false,optedOut=false;
   function notify(message,isTest=false){
     toastTitle.textContent=isTest?'NICO · Aviso de prueba':'NICO · Nueva solicitud';
     toastText.textContent=message;toast.hidden=false;
@@ -106,8 +106,8 @@
     }
   }
   window.addEventListener('message',receive);
-  open.addEventListener('click',function(){
-    if(frame){showPanel();return;}
+  function connect(show){
+    if(frame){if(show)showPanel();return;}
     if(location.origin!==COMMAND_ORIGIN||window.top!==window){
       status.textContent='Este entorno no admite el acceso integrado. Usa el acceso privado alternativo.';
       return;
@@ -117,15 +117,21 @@
     frame.setAttribute('referrerpolicy','strict-origin-when-cross-origin');
     frame.style.cssText='display:block;width:100%;height:clamp(620px,82vh,880px);border:1px solid #8995a3;border-radius:12px;background:#f4f6f8';
     status.textContent='Abriendo Elite Leads. Google puede solicitar iniciar sesión con la cuenta de Elite Cleaners.';
-    showPanel();stop.hidden=false;
+    if(show)showPanel();else hidePanel();stop.hidden=false;
     host.append(frame);frame.src=EMBED_URL;
     timeout=setTimeout(function(){
       if(!ready)status.textContent='Google no confirmó el acceso integrado. Abre el enlace privado en Safari con la cuenta empresarial; los avisos siguen activos.';
     },22000);
-  });
-  close.addEventListener('click',hidePanel);stop.addEventListener('click',reset);
-  if(document.getElementById('command'))window.addEventListener('hashchange',function(){
-    if(frame&&location.hash!=='#command')hidePanel();
-  });
+  }
+  open.addEventListener('click',()=>{optedOut=false;connect(true);});
+  close.addEventListener('click',hidePanel);
+  stop.addEventListener('click',()=>{optedOut=true;reset();});
+  if(document.getElementById('command')){
+    window.addEventListener('hashchange',function(){
+      if(location.hash==='#command'){if(!optedOut&&!frame)connect(false);}
+      else if(frame)hidePanel();
+    });
+    if(location.hash==='#command')connect(false);
+  }
   window.addEventListener('pagehide',function(){if(frame)reset();});
 })();
