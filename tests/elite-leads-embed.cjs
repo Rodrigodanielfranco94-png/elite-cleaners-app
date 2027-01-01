@@ -12,14 +12,15 @@ class E {
   querySelector(s){if(s.startsWith('a[href='))return old;return null}
 }
 const body=new E('body'),section=new E('section'),row=new E('div'),old=new E('a');old.href='https://script.google.com/macros/s/AKfycbxBll6ZeRpIo9bq4tK_CpqZufJvF9KilmgQNDzyFaPHo2zR132jtQQRkLluUif5Vqlf/exec';row.append(old);section.append(row);
+const command=new E('main');command.hidden=true;let mutation;class MutationObserver{constructor(fn){mutation=fn;}observe(){}}
 const listeners={},win={addEventListener:(k,f)=>listeners[k]=f};win.top=win;
 const location={origin:'https://rodrigodanielfranco94-png.github.io',hash:'#home'};
-const sandbox={window:win,document:{body,getElementById:id=>id==='website-leads'?section:id==='command'?{}:null,createElement:tag=>new E(tag)},location,URL,clearTimeout(){},setTimeout(){return 1}};
+const sandbox={window:win,document:{body,getElementById:id=>id==='website-leads'?section:id==='command'?command:null,createElement:tag=>new E(tag)},location,URL,MutationObserver,clearTimeout(){},setTimeout(){return 1}};
 vm.runInNewContext(fs.readFileSync(require('path').join(__dirname,'..','elite-leads-embed.js'),'utf8'),sandbox);
 const [title,copy,controls,status,host]=section.children[0].children;const [open,close,stop,test,fallback]=controls.children;const toast=body.children[0], [toastTitle,toastText,toastActions]=toast.children;const [view,dismiss]=toastActions.children;
 assert.equal(host.children.length,0);
 assert.match(old.href,/accounts\.google\.com/);
-location.hash='#command';listeners.hashchange();assert.equal(host.children.length,1);assert.equal(host.hidden,true);
+command.hidden=false;location.hash='#command';mutation();assert.equal(host.children.length,1);assert.equal(host.hidden,true);
 open.listeners.click();assert.equal(host.hidden,false);
 const frame=host.children[0],frameWindow={};frame.contentWindow=frameWindow;
 let sent=[];const child={parent:frameWindow,postMessage:(m,o)=>sent.push({m,o})};
@@ -47,11 +48,11 @@ inbox(0,false);assert.equal(test.hidden,true);assert.equal(toast.hidden,true);
 inbox(3);assert.match(toastText.textContent,/Llegaron 2 nuevas solicitudes/);
 dismiss.listeners.click();test.listeners.click();assert.match(toastTitle.textContent,/prueba/);assert.match(toastText.textContent,/PRUEBA/);dismiss.listeners.click();
 close.listeners.click();assert.equal(host.children.length,1);assert.equal(host.hidden,true);assert.equal(open.hidden,false);
-location.hash='#home';listeners.hashchange();assert.equal(host.children.length,1);
+command.hidden=true;location.hash='#home';mutation();assert.equal(host.children.length,1);
 inbox(4);assert.equal(toast.hidden,false);view.listeners.click();assert.equal(location.hash,'#command');assert.equal(host.hidden,false);assert.equal(toast.hidden,true);
 stop.listeners.click();assert.equal(host.children.length,0);assert.equal(open.hidden,false);assert.equal(test.hidden,true);assert.equal(toast.hidden,true);
 inbox(5);assert.equal(toast.hidden,true);
-location.hash='#home';listeners.hashchange();location.hash='#command';listeners.hashchange();assert.equal(host.children.length,0);
+command.hidden=true;location.hash='#home';mutation();command.hidden=false;location.hash='#command';mutation();assert.equal(host.children.length,0);
 open.listeners.click();listeners.pagehide();assert.equal(host.children.length,0);
 assert.match(fallback.href,/accounts\.google\.com/);
 console.log('OK: lazy load, verified handshake, aggregate alerts, deduplication, test button, hide/navigation, disconnect and forged message rejection');
