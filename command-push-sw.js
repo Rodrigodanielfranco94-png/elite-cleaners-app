@@ -1,21 +1,40 @@
 /* Elite Command only. No fetch interception or access to Admin/Staff. */
+importScripts('./command-notice-state.js?v=2');
+const notices=self.EliteCommandNotices;
+const destination=new URL('empresa.html#command',self.location.href).href;
+// Handle our own known NICO notifications before Firebase's generic foreground routing.
+// On iOS, the showNotification call must be kept alive by the push event itself.
+self.addEventListener('push',event=>{
+  let payload;
+  try{payload=event.data?.json();}catch(_){return;}
+  const n=notices.noticeContent(payload);
+  if(!n)return; // Unknown messages continue through the Firebase SDK unchanged.
+  const item=notices.makeItem(payload);
+  event.stopImmediatePropagation();
+  const display=self.registration.showNotification(n.title,{body:n.body,tag:'nico-'+item.id,icon:new URL('assets/Logo.png',self.location.href).href,data:{eliteCommand:true,receipt:item}});
+  event.waitUntil(Promise.all([display,notices.save([item],true)]));
+});
 self.addEventListener('notificationclick',event=>{
   if(!event.notification.data?.eliteCommand)return;
   event.stopImmediatePropagation();
   event.notification.close();
-  const dest='https://rodrigodanielfranco94-png.github.io/elite-cleaners-app/empresa.html#command';
-  event.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(async windows=>{
-    const match=windows.find(w=>w.url.startsWith(dest.split('#')[0]));
-    if(match){await match.navigate(dest);return match.focus();}
-    return self.clients.openWindow(dest);
-  }));
+  const receipt=event.notification.data.receipt;
+  event.waitUntil((async()=>{
+    if(receipt)await notices.save([receipt],true);
+    const windows=await self.clients.matchAll({type:'window',includeUncontrolled:true});
+    const match=windows.find(w=>new URL(w.url).pathname===new URL(destination).pathname);
+    if(match){
+      const client=await match.navigate(destination)||match;
+      return client.focus();
+    }
+    return self.clients.openWindow(destination);
+  })());
 });
+self.addEventListener('install',event=>event.waitUntil(self.skipWaiting()));
+self.addEventListener('activate',event=>event.waitUntil(self.clients.claim()));
 importScripts('https://www.gstatic.com/firebasejs/11.10.0/firebase-app-compat.js');
 importScripts('https://www.gstatic.com/firebasejs/11.10.0/firebase-messaging-compat.js');
 firebase.initializeApp({"apiKey":"AIzaSyDjlK7tmBumdxCgyLzPaTzMUdPjbYZvAW8","authDomain":"elite-command-notifications.firebaseapp.com","projectId":"elite-command-notifications","storageBucket":"elite-command-notifications.firebasestorage.app","messagingSenderId":"263740760267","appId":"1:263740760267:web:8bc64dfa6bb0127530bb4e"});
-importScripts('./command-notice-state.js?v=1');
+
 const messaging=firebase.messaging();
-messaging.onBackgroundMessage(payload=>{
-  // Firebase shows the notification payload. Persist only the generic local unread state.
-  return self.EliteCommandNotices.receive(payload);
-});
+messaging.onBackgroundMessage(payload=>notices.receive(payload));

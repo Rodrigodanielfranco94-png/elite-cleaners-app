@@ -113,11 +113,13 @@ if(section&&location.origin===ORIGIN&&!section.querySelector('[data-command-push
       if(!registration.active) await Promise.race([navigator.serviceWorker.ready,new Promise((_,reject)=>setTimeout(()=>reject(Error('El servicio de notificaciones no está listo.')),15000))]);
       if(!registration.active)throw Error('El servicio de notificaciones aún no está activo.');
       if(!foregroundListening){
-        onMessage(messaging,payload=>{
-          if(window.EliteCommandNotices)window.EliteCommandNotices.receive(payload);
-          else if(navigator.setAppBadge)navigator.setAppBadge(1).catch(()=>{});
-          const n=payload.notification;
-          if(n?.title&&n?.body&&Notification.permission==='granted')registration.showNotification(n.title,{body:n.body,data:{eliteCommand:true},tag:'elite-command-foreground-'+Date.now()}).catch(()=>{});
+        onMessage(messaging,async payload=>{
+          // Compatibility for older workers; the current worker directly handles known NICO pushes.
+          const receipt=await window.EliteCommandNotices?.receive(payload).catch(()=>null);
+          const n=window.EliteCommandNotices?.noticeContent(payload)||payload.notification;
+          if(n?.title&&n?.body&&Notification.permission==='granted'){
+            registration.showNotification(n.title,{body:n.body,data:{eliteCommand:true,receipt},tag:'nico-'+(receipt?.id||Date.now())}).catch(()=>{});
+          }
         });
         foregroundListening=true;
       }
