@@ -1,6 +1,8 @@
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
 import { getMessaging, getToken, deleteToken, isSupported, onMessage } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-messaging.js';
 import { CONFIG, VAPID_KEY, PRIVATE_URL } from './command-push-config.mjs';
+function pairChecksum(s){let h=2166136261;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);return (h>>>0).toString(16).padStart(8,'0');}
+function encodePairCode(id,token){if(!/^[a-f0-9]{32}$/.test(id)||typeof token!=='string'||token.length<40||token.length>2048||!/^[\x21-\x7E]+$/.test(token))throw Error('El registro de notificaciones no tiene el formato esperado.');const hex=Array.from(token,c=>c.charCodeAt(0).toString(16).padStart(2,'0')).join('');return 'nico2.'+id+'.'+hex+'.'+pairChecksum(id+'.'+hex);}
 const ORIGIN='https://rodrigodanielfranco94-png.github.io';
 const section=document.getElementById('website-leads');
 if(section&&location.origin===ORIGIN&&!section.querySelector('[data-command-push]')){
@@ -29,15 +31,15 @@ if(section&&location.origin===ORIGIN&&!section.querySelector('[data-command-push
   const pairLink=make('a','Abrir vinculación segura ↗');pairLink.className='pill';pairLink.style.cssText='margin:8px 0;display:inline-flex;min-height:44px;align-items:center;white-space:normal';
   pairLink.href='https://accounts.google.com/AccountChooser?Email=elitecleanerscompany%40gmail.com&continue='+encodeURIComponent(PRIVATE_URL+'?mode=pair');
   pairLink.target='_blank';pairLink.rel='noopener noreferrer';
-  const manualCode=make('textarea');manualCode.hidden=true;manualCode.readOnly=true;manualCode.setAttribute('aria-label','Código privado para copiar');manualCode.style.cssText='width:100%;font-size:16px;min-height:70px';
+  const manualCode=make('textarea');manualCode.hidden=true;manualCode.readOnly=true;manualCode.spellcheck=false;manualCode.setAttribute('autocapitalize','off');manualCode.setAttribute('autocorrect','off');manualCode.setAttribute('aria-label','Código privado para copiar');manualCode.style.cssText='width:100%;font-size:16px;min-height:70px';
   pairBox.append(pairHelp,copyPair,manualCode,pairLink);box.append(pairBox);
   let pairCode='',pairCreated=0;
   const managePair=make('a','Administrar dispositivos / pruebas ↗');managePair.className='pill';managePair.href=pairLink.href;managePair.target='_blank';managePair.rel='noopener noreferrer';managePair.style.cssText='display:inline-flex;margin:10px 0 0;align-items:center;min-height:44px;white-space:normal';box.append(managePair);
   managePair.hidden=!iOS;
   copyPair.addEventListener('click',async()=>{
     if(!pairCode||Date.now()-pairCreated>1800000){message('El código caducó. Pulsa Conectar dispositivo para generar uno nuevo.');pairBox.hidden=true;return;}
-    try{await navigator.clipboard.writeText(pairCode);manualCode.hidden=true;message('Código copiado. Pulsa Abrir vinculación segura y pégalo allí.');}
-    catch(_){manualCode.value=pairCode;manualCode.hidden=false;manualCode.focus();manualCode.select();message('Mantén pulsado el código, selecciona Copiar y abre el enlace seguro.');}
+    try{await navigator.clipboard.writeText(pairCode);manualCode.hidden=true;message('Código seguro copiado. Pulsa Abrir vinculación segura y pégalo allí sin escribirlo.');}
+    catch(_){manualCode.value=pairCode;manualCode.hidden=false;manualCode.focus();manualCode.select();manualCode.setSelectionRange(0,pairCode.length);message('Mantén pulsado el código, selecciona Copiar y abre el enlace seguro.');}
   });
   async function preparePair(){
     if(busy)return;
@@ -51,8 +53,8 @@ if(section&&location.origin===ORIGIN&&!section.querySelector('[data-command-push
       message('Generando el registro privado de este dispositivo…');
       const token=await withLimit(getToken(messaging,{vapidKey:VAPID_KEY,serviceWorkerRegistration:registration}),30000,'Firebase no respondió a tiempo. Comprueba tu conexión e inténtalo otra vez.');
       if(!token)throw Error('No se recibió un registro de notificación.');
-      pairCreated=Date.now();pairCode='NICO1.'+deviceId()+'.'+pairCreated+'.'+token;manualCode.value='';manualCode.hidden=true;pairBox.hidden=false;
-      message('Permiso concedido. Copia el código privado y completa la vinculación en la cuenta empresarial.');
+      pairCreated=Date.now();pairCode=encodePairCode(deviceId(),token);manualCode.value='';manualCode.hidden=true;pairBox.hidden=false;
+      message('Permiso concedido. Código seguro listo (versión 4). Copia el código privado y completa la vinculación en la cuenta empresarial.');
     }catch(e){message('No se pudo preparar el dispositivo: '+(e.message||'Error desconocido.'));}
     finally{busy=false;connect.disabled=false;}
   }
