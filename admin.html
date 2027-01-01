@@ -2984,7 +2984,7 @@ async function sincronizarRepeticionesServicio(data, repeticion, documentoOrigen
       serie_id: serieId,
       serie_origen_id: serieId,
       estado: "no_iniciado",
-      estado_calendario: "pendiente",
+      estado_calendario: fechaTexto >= "2027-01-01" ? "no_seguro" : "pendiente",
       hora_inicio: "--:--",
       hora_fin: "--:--",
       hora_llegada: "--:--",
@@ -4357,6 +4357,13 @@ function abrirContabilidadElite() {
 function cerrarContabilidadElite() {
   eliteResetReport();
   document.getElementById("elite-accounting-modal").style.display = "none";
+}
+function eliteCanCompletePayment2027(s) {
+  const date = String(s?.fecha || "");
+  const today = new Intl.DateTimeFormat("en-CA", {timeZone:"America/Los_Angeles",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
+  const part = t => today.find(p => p.type === t)?.value;
+  const key = `${part("year")}-${part("month")}-${part("day")}`;
+  return /^\d{4}-\d{2}-\d{2}$/.test(date) && date <= key && (["completado","terminado"].includes(s.estado) || s.estado_calendario === "completado");
 }
 function elitePaymentState(s) {
   const estado = String((s == null ? void 0 : s.estado_pago) || "").trim().toLowerCase();
@@ -16235,6 +16242,10 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
   }
   async function updatePayment(id, data, message) {
     const ref = db.collection("servicios").doc(String(id));
+    if (data.balance_pagado === true || data.estado_pago === "pagado_completo") {
+      const current = await ref.get();
+      if (!current.exists || !eliteCanCompletePayment2027(current.data())) { alert("Solo puedes confirmar el pago completo de una limpieza realizada."); return; }
+    }
     await ref.update(data);
     const fresh = await ref.get(), service = __spreadValues({ id: fresh.id }, fresh.data() || {});
     updateLocal(id, service);
@@ -16832,7 +16843,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     const habitual=source.cliente_habitual===true||source.deposito_requerido===false||String(source.proceso_cliente||"").toLowerCase()==="habitual";
     const total=Math.max(0,Number(source.precio_total||0));
     Object.assign(copy,{
-      fecha:date,hora:time||source.hora||"",estado:"no_iniciado",estado_calendario:"pendiente",
+      fecha:date,hora:time||source.hora||"",estado:"no_iniciado",estado_calendario:date>="2027-01-01"?"no_seguro":"pendiente",
       repetir:"ninguno",frecuencia:"ninguno",hora_inicio:"--:--",hora_fin:"--:--",hora_llegada:"--:--",
       hora_pausa:"--:--",hora_regreso:"--:--",pausa_total_minutos:0,tiempo_trabajado_minutos:0,millas_reales:"",
       firma_cliente:false,contrato_firmado:false,deposito_requerido:!habitual,deposito_pagado:false,estado_pago:"no_pagado",pago_completo:false,acuerdo_requerido:!habitual,cliente_habitual:habitual,proceso_cliente:habitual?"habitual":"nuevo",notificacion_deposito:false,notificacion_balance:false,fecha_pago_balance:"",metodo_pago_balance:"",comprobante_balance:"",
@@ -17660,6 +17671,8 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     var data = {};
 
     if(opcion === "1"){
+      const current = await db.collection("servicios").doc(id).get();
+      if (!current.exists || !eliteCanCompletePayment2027(current.data())) return alert("Solo puedes marcar como pagada una limpieza realizada.");
       if(!confirm("¿Marcar este servicio como PAGADO COMPLETO?")) return;
 
       data = {
