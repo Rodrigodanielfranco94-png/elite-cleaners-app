@@ -16821,7 +16821,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     const habitual=source.cliente_habitual===true||source.deposito_requerido===false||String(source.proceso_cliente||"").toLowerCase()==="habitual";
     const total=Math.max(0,Number(source.precio_total||0));
     Object.assign(copy,{
-      fecha:date,hora:time||source.hora||"",estado:"no_iniciado",estado_calendario:"pendiente",
+      fecha:date,hora:time||source.hora||"",estado:"no_iniciado",estado_calendario:"no_seguro",estado_pago:"pendiente",pago_completo:false,fecha_pago_balance:"",metodo_pago_balance:"",
       repetir:"ninguno",frecuencia:"ninguno",hora_inicio:"--:--",hora_fin:"--:--",hora_llegada:"--:--",
       hora_pausa:"--:--",hora_regreso:"--:--",pausa_total_minutos:0,tiempo_trabajado_minutos:0,millas_reales:"",
       firma_cliente:false,contrato_firmado:false,deposito_requerido:!habitual,deposito_pagado:false,
