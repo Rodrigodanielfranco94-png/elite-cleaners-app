@@ -13,13 +13,14 @@ class E {
 }
 const body=new E('body'),section=new E('section'),row=new E('div'),old=new E('a');old.href='https://script.google.com/macros/s/AKfycbxBll6ZeRpIo9bq4tK_CpqZufJvF9KilmgQNDzyFaPHo2zR132jtQQRkLluUif5Vqlf/exec';row.append(old);section.append(row);
 const listeners={},win={addEventListener:(k,f)=>listeners[k]=f};win.top=win;
-const location={origin:'https://rodrigodanielfranco94-png.github.io',hash:'#command'};
+const location={origin:'https://rodrigodanielfranco94-png.github.io',hash:'#home'};
 const sandbox={window:win,document:{body,getElementById:id=>id==='website-leads'?section:id==='command'?{}:null,createElement:tag=>new E(tag)},location,URL,clearTimeout(){},setTimeout(){return 1}};
 vm.runInNewContext(fs.readFileSync(require('path').join(__dirname,'..','elite-leads-embed.js'),'utf8'),sandbox);
 const [title,copy,controls,status,host]=section.children[0].children;const [open,close,stop,test,fallback]=controls.children;const toast=body.children[0], [toastTitle,toastText,toastActions]=toast.children;const [view,dismiss]=toastActions.children;
 assert.equal(host.children.length,0);
 assert.match(old.href,/accounts\.google\.com/);
-open.listeners.click();
+location.hash='#command';listeners.hashchange();assert.equal(host.children.length,1);assert.equal(host.hidden,true);
+open.listeners.click();assert.equal(host.hidden,false);
 const frame=host.children[0],frameWindow={};frame.contentWindow=frameWindow;
 let sent=[];const child={parent:frameWindow,postMessage:(m,o)=>sent.push({m,o})};
 const outsider={postMessage:(m,o)=>sent.push({m,o})};outsider.parent=outsider;
@@ -50,6 +51,7 @@ location.hash='#home';listeners.hashchange();assert.equal(host.children.length,1
 inbox(4);assert.equal(toast.hidden,false);view.listeners.click();assert.equal(location.hash,'#command');assert.equal(host.hidden,false);assert.equal(toast.hidden,true);
 stop.listeners.click();assert.equal(host.children.length,0);assert.equal(open.hidden,false);assert.equal(test.hidden,true);assert.equal(toast.hidden,true);
 inbox(5);assert.equal(toast.hidden,true);
+location.hash='#home';listeners.hashchange();location.hash='#command';listeners.hashchange();assert.equal(host.children.length,0);
 open.listeners.click();listeners.pagehide();assert.equal(host.children.length,0);
 assert.match(fallback.href,/accounts\.google\.com/);
 console.log('OK: lazy load, verified handshake, aggregate alerts, deduplication, test button, hide/navigation, disconnect and forged message rejection');
