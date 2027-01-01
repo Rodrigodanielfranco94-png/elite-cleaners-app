@@ -20,6 +20,43 @@ if(section&&location.origin===ORIGIN&&!section.querySelector('[data-command-push
   const iOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
   const installed=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
   instructions.hidden=!iOS||installed;
+  // iOS Home Screen apps may block third-party Google cookies in embedded frames.
+  // Pair directly inside the installed app, then complete registration in the owner-only Google page.
+  const pairBox=make('div');pairBox.hidden=true;pairBox.style.cssText='margin-top:12px;padding-top:10px;border-top:1px solid #8c7754';
+  const pairHelp=make('p','1. Copia el código privado. 2. Abre la vinculación segura y pégalo allí. 3. Pulsa Vincular mi dispositivo y haz las pruebas. No compartas el código por chat ni correo.');
+  pairHelp.style.cssText='font-size:.9rem;line-height:1.45';
+  const copyPair=button('Copiar código privado');
+  const pairLink=make('a','Abrir vinculación segura ↗');pairLink.className='pill';pairLink.style.cssText='margin:8px 0;display:inline-flex;min-height:44px;align-items:center;white-space:normal';
+  pairLink.href='https://accounts.google.com/AccountChooser?Email=elitecleanerscompany%40gmail.com&continue='+encodeURIComponent(PRIVATE_URL+'?mode=pair');
+  pairLink.target='_blank';pairLink.rel='noopener noreferrer';
+  const manualCode=make('textarea');manualCode.hidden=true;manualCode.readOnly=true;manualCode.setAttribute('aria-label','Código privado para copiar');manualCode.style.cssText='width:100%;font-size:16px;min-height:70px';
+  pairBox.append(pairHelp,copyPair,manualCode,pairLink);box.append(pairBox);
+  let pairCode='',pairCreated=0;
+  const managePair=make('a','Administrar dispositivos / pruebas ↗');managePair.className='pill';managePair.href=pairLink.href;managePair.target='_blank';managePair.rel='noopener noreferrer';managePair.style.cssText='display:inline-flex;margin:10px 0 0;align-items:center;min-height:44px;white-space:normal';box.append(managePair);
+  managePair.hidden=!iOS;
+  copyPair.addEventListener('click',async()=>{
+    if(!pairCode||Date.now()-pairCreated>1800000){message('El código caducó. Pulsa Conectar dispositivo para generar uno nuevo.');pairBox.hidden=true;return;}
+    try{await navigator.clipboard.writeText(pairCode);manualCode.hidden=true;message('Código copiado. Pulsa Abrir vinculación segura y pégalo allí.');}
+    catch(_){manualCode.value=pairCode;manualCode.hidden=false;manualCode.focus();manualCode.select();message('Mantén pulsado el código, selecciona Copiar y abre el enlace seguro.');}
+  });
+  async function preparePair(){
+    if(busy)return;
+    busy=true;connect.disabled=true;pairBox.hidden=true;message('Solicitando permiso de notificaciones al iPhone…');
+    try{
+      // Permission is requested synchronously from the real tap, before any asynchronous preparation.
+      const permission=Notification.permission==='granted'?'granted':await Notification.requestPermission();
+      if(permission!=='granted'){message('El iPhone no concedió el permiso. Revisa Ajustes → Notificaciones → Elite Command y vuelve a intentarlo.');return;}
+      message('Preparando el servicio de notificaciones del iPhone…');deviceId();
+      await withLimit(setupWorker(),25000,'El servicio de notificaciones no terminó de cargar.');
+      message('Generando el registro privado de este dispositivo…');
+      const token=await withLimit(getToken(messaging,{vapidKey:VAPID_KEY,serviceWorkerRegistration:registration}),30000,'Firebase no respondió a tiempo. Comprueba tu conexión e inténtalo otra vez.');
+      if(!token)throw Error('No se recibió un registro de notificación.');
+      pairCreated=Date.now();pairCode='NICO1.'+deviceId()+'.'+pairCreated+'.'+token;manualCode.value='';manualCode.hidden=true;pairBox.hidden=false;
+      message('Permiso concedido. Copia el código privado y completa la vinculación en la cuenta empresarial.');
+    }catch(e){message('No se pudo preparar el dispositivo: '+(e.message||'Error desconocido.'));}
+    finally{busy=false;connect.disabled=false;}
+  }
+  function withLimit(p,ms,err){let handle;return Promise.race([p,new Promise((_,reject)=>{handle=setTimeout(()=>reject(Error(err)),ms);})]).finally(()=>clearTimeout(handle));}
   const rand=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('');
   let id=null,registration=null,messaging=null,frame=null,sender=null,senderOrigin=null,nonce=null,ready=false,registered=false,waiting=null,timeout=null,busy=false;
   function deviceId(){if(!id){try{id=localStorage.getItem('eliteCommandPushDeviceV1');if(!/^[a-f0-9]{32}$/.test(id||'')){id=rand();localStorage.setItem('eliteCommandPushDeviceV1',id);}}catch(_){throw Error('No se puede guardar el identificador del dispositivo.');}}return id;}
@@ -63,7 +100,7 @@ if(section&&location.origin===ORIGIN&&!section.querySelector('[data-command-push
     if(frame)frame.remove();frame=null;sender=null;senderOrigin=null;nonce=null;ready=false;connect.hidden=false;state(false);
   }
   async function setupWorker(){
-    if(registration&&messaging)return;
+    if(registration?.active&&messaging)return;
     if(!(await isSupported()))throw Error('Este navegador no permite notificaciones Web Push.');
     const app=initializeApp(CONFIG,'elite-command-push');
     messaging=getMessaging(app);
@@ -79,10 +116,11 @@ if(section&&location.origin===ORIGIN&&!section.querySelector('[data-command-push
   connect.addEventListener('click',async()=>{
     if(busy)return;
     if(iOS&&!installed){message('Añade Elite Command a la pantalla de inicio del iPhone y ábrelo desde ese icono.');return;}
-    if(!('Notification'in window)||!('serviceWorker'in navigator)||!('PushManager'in window)){message('Este navegador no admite las notificaciones necesarias.');return;}
-    busy=true;connect.disabled=true;
+    if(!('Notification'in window)||!('serviceWorker'in navigator)||!('PushManager'in window)){message('Este navegador no admite las notificaciones necesarias. Abre Elite Command desde su icono de la pantalla de inicio.');return;}
+    if(iOS){preparePair();return;}
+    busy=true;connect.disabled=true;message('Preparando conexión privada de NICO…');
     try{
-      deviceId();await setupWorker();cleanup();
+      deviceId();await withLimit(setupWorker(),25000,'El servicio de notificaciones no terminó de cargar.');cleanup();
       frame=make('iframe');frame.hidden=true;frame.title='Autorización privada de notificaciones de NICO';
       frame.setAttribute('sandbox','allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox');
       frame.setAttribute('referrerpolicy','strict-origin-when-cross-origin');
