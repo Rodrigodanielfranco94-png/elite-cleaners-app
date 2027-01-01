@@ -75,7 +75,7 @@ dialog{background:#09162b;color:white;border:1px solid #a58a55;border-radius:22p
 <a class="launch" href="admin.html"><i data-icon="chart"></i><span>Elite Admin</span></a>
 <a class="launch" href="staff_v3.html?v=964"><i data-icon="people"></i><span>Elite Staff</span></a>
 <button class="launch" onclick="commandOpen()"><i data-icon="rocket"></i><span>Elite Command</span></button>
-<a class="launch" href="https://elite-command-oficina-ia-prueba-iphone.rodrigodanielfranco9.chatgpt.site" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer"><i data-icon="house"></i><span>Oficinas virtuales</span></a>
+<button class="launch" onclick="window.EliteVirtualOffice.open()"><i data-icon="house"></i><span>Oficinas virtuales</span></button>
 <button class="primary new row center" onclick="meet(false)"><i data-icon="cam"></i>Nueva reunión</button></nav>
 <button id="status" onclick="summary()">Conectando con Elite Admin…</button>
 </main>
@@ -312,6 +312,7 @@ function popup(title,html){
 function closePanel(){if(clip)stopVoice();recognizer?.abort();$('panel').close()}
 $('panel').onclose=()=>recognizer?.abort()
 function openNicoFromPush(){
+ window.EliteVirtualOffice?.close();
  if(!started){commandClose();window.scrollTo(0,0)}
  if(location.hash==='#nico-notices')history.replaceState(null,'',location.pathname+location.search+(started?'#reunion':''))
  if($('panel').open&&$('nicoNoticeState'))return
@@ -337,6 +338,7 @@ function login(){
  }
 }
 function resetData(){
+ window.EliteVirtualOffice?.close();
  session++;unsub?.();unsub=null;connected=false;live=false;current='Rodrigo';rows=demo;reason='Vista de ejemplo'
  if(started)leave(true);closePanel();refresh()
 }
@@ -526,4 +528,4 @@ async function ask(q){
  reduced.addEventListener('change',refresh);
  refresh();
 })();
-</script><script src="./elite-leads-embed.js?v=2"></script><script src="./command-notice-state.js?v=4"></script><script type="module" src="./command-push.mjs?v=5"></script></body></html>
+</script><script src="./elite-leads-embed.js?v=2"></script><script src="./command-notice-state.js?v=4"></script><script type="module" src="./command-push.mjs?v=5"></script><script src="./command-office.js?v=1"></script></body></html>
