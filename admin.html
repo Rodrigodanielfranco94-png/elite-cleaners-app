@@ -16908,11 +16908,29 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     return "¡Hola "+firstName(service.cliente)+"!\n\nSomos Elite Cleaners Company. Este es un breve recordatorio de que la limpieza de su hogar está programada para el "+localDateSpanish(service.fecha)+", a las "+formatAMPM(service.hora)+". Si hay algo que le gustaría informarnos antes de nuestra llegada, puede responder a este mensaje. ¡Esperamos verle pronto!\n\n— Rodrigo y Dayana";
   }
   window.eliteBuildHumanReminder=humanReminder;
+  function smartWhatsAppConfirmation(s){
+    let phone=String(s.whatsapp||s.telefono||"").replace(/\D/g,"");
+    if(phone.length===10)phone="1"+phone;
+    if(phone.length<11||phone.length>15)return null;
+    const message="Hello "+(s.cliente||"")+"! This is Elite Cleaners Company. Please confirm your cleaning appointment on "+s.fecha+" at "+formatAMPM(s.hora)+". Reply CONFIRM to confirm this appointment, or RESCHEDULE if you need a different time. Thank you!";
+    return "https://wa.me/"+phone+"?text="+encodeURIComponent(message);
+  }
+  window.enviarConfirmacionWhatsApp=function(id){
+    const s=(window.todosLosServicios||[]).find(x=>String(x.id||x.firestore_id)===String(id));
+    if(!s||!s.fecha||!s.hora)return alert("No se encontró una cita válida.");
+    if(["cancelado","completado","terminado"].some(v=>s.estado===v||s.estado_calendario===v))return alert("Esta cita no requiere confirmación.");
+    const url=smartWhatsAppConfirmation(s);
+    if(!url)return alert("Revisa el teléfono del cliente.");
+    if(!window.confirm("Abrir WhatsApp para solicitar confirmación de esta cita del "+s.fecha+"? El mensaje se preparará en inglés y tú decides si lo envías."))return false;
+    window.open(url,"_blank","noopener,noreferrer");
+    return true;
+  };
   window.enviarRecordatorio=function(id){
     const s=(window.todosLosServicios||[]).find(x=>String(x.id||x.firestore_id)===String(id));
     if(!s)return alert("No se encontró el trabajo.");
     const phone=s.whatsapp||s.telefono||"";
     if(!phone)return alert("El cliente no tiene un teléfono registrado.");
+    if(window.confirm("¿Prefieres solicitar confirmación por WhatsApp?\nAceptar: WhatsApp\nCancelar: continuar con la opción de SMS."))return window.enviarConfirmacionWhatsApp(id);
     const preview=humanReminderSpanish(s);
     const confirmed=window.confirm(
       "¿Abrir la aplicación Mensajes para preparar este recordatorio?\n\n"+
