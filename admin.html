@@ -1410,9 +1410,9 @@ body.elite-v5-body{
 
 <span class="label-text">Estado del calendario</span>
 <select id="estado_calendario" style="width:100%; padding:14px; margin-bottom:10px; border-radius:12px; border:1px solid #2c2c2e; background:#2c2c2e; color:white; font-size:15px;">
-    <option value="pendiente">🟣 Pendiente / Agendado</option>
-    <option value="completado">🟡 Terminado</option>
-    <option value="no_seguro">🔴 No seguro</option>
+    <option value="pendiente">🟣 Confirmada</option>
+    <option value="completado">Realizada (color según pago)</option>
+    <option value="no_seguro">🔴 Sin confirmar</option>
     <option value="cita">🟢 Cita extra</option>
 </select>
 
@@ -3839,9 +3839,9 @@ function enviarRecordatorio(id) {
 
     <label>Estado calendario</label>
     <select id="edit-cal-estado">
-      <option value="pendiente">🟣 Pendiente / Agendado</option>
-      <option value="completado">🟡 Terminado</option>
-      <option value="no_seguro">🔴 No seguro</option>
+      <option value="pendiente">🟣 Confirmada</option>
+      <option value="completado">Realizada (color según pago)</option>
+      <option value="no_seguro">🔴 Sin confirmar</option>
       <option value="cita">🟢 Cita extra</option>
     </select>
 
@@ -18445,6 +18445,12 @@ nicoClockWatch(false);
   color:#991b1b!important;
 }
 </style>
+<style id="elite-smart-scheduling-colors">
+.ops-month-job.smart-confirmed,.ops-event-box.smart-confirmed{background:#f3e8ff!important;color:#6b21a8!important;border:1px solid #c084fc!important}
+.ops-month-job.smart-unpaid,.ops-event-box.smart-unpaid{background:#ffedd5!important;color:#9a3412!important;border:1px solid #f59e0b!important}
+.ops-month-job.smart-paid,.ops-event-box.smart-paid{background:#dcfce7!important;color:#166534!important;border:1px solid #22c55e!important}
+.ops-month-job.smart-cancelled,.ops-event-box.smart-cancelled{background:#e5e7eb!important;color:#374151!important;border:1px solid #9ca3af!important}
+</style>
 <script id="elite-v9040-no-seguro-rojo-only-js">
 (function(){
   "use strict";
@@ -18453,24 +18459,18 @@ nicoClockWatch(false);
     NO cambia fechas, recurrencias, pagos, clientes ni Estimates.
     Solo cambia la clase visual devuelta por la Agenda.
   */
-  window.opsStateClass = function(s){
-    if (String((s && s.estado_calendario) || "").trim().toLowerCase() === "no_seguro") {
-      return "no-seguro";
-    }
-    const fecha = String((s && s.fecha) || "");
-    const autoTerminado = fecha >= "2026-01-01" && fecha <= "2026-07-31";
-    const done = autoTerminado || (s && (s.estado === "completado" || s.estado_calendario === "completado" || s.estado === "terminado"));
-    return done ? "completed" : (s && s.estado === "en_progreso") ? "progress" : "pending";
-  };
-
-  window.opsStateLabel = function(s){
-    if (String((s && s.estado_calendario) || "").trim().toLowerCase() === "no_seguro") {
-      return "No seguro";
-    }
-    const fecha = String((s && s.fecha) || "");
-    const autoTerminado = fecha >= "2026-01-01" && fecha <= "2026-07-31";
-    const done = autoTerminado || (s && (s.estado === "completado" || s.estado_calendario === "completado" || s.estado === "terminado"));
-    return done ? "Terminado" : (s && s.estado === "en_progreso") ? "En progreso" : "No iniciado";
+  function smartState(s, today = new Date().toLocaleDateString("sv-SE",{timeZone:"America/Los_Angeles"})){
+    s=s||{};
+    const future=String(s.fecha||"")>today;
+    if(s.estado==="cancelado"||s.estado_calendario==="cancelado")return "smart-cancelled";
+    const done=!future&&["completado","terminado"].some(v=>s.estado===v||s.estado_calendario===v);
+    if(done)return elitePaymentState(s).completo?"smart-paid":"smart-unpaid";
+    if(s.estado_calendario==="no_seguro"||!s.estado_calendario)return "no-seguro";
+    return ["pendiente","cita","confirmado"].includes(s.estado_calendario)&&!(future&&s.estado==="completado")?"smart-confirmed":"no-seguro";
+  }
+  window.opsStateClass=smartState;
+  window.opsStateLabel=function(s){
+    return {"smart-paid":"Realizada y pagada","smart-unpaid":"Realizada · pendiente de pago","smart-confirmed":"Confirmada","no-seguro":"Sin confirmar","smart-cancelled":"Cancelada"}[smartState(s)];
   };
 })();
 </script>
