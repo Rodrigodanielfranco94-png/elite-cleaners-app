@@ -30,10 +30,20 @@
     if(page)try{root.localStorage.setItem(k,JSON.stringify(v));}catch(_){}
     try{const cache=await root.caches.open(CACHE);await cache.put(k,new Response(JSON.stringify(v),{headers:{'Content-Type':'application/json'}}));}catch(_){}
   }
-  async function history(){
+  // Archive the explicitly identified Jan 1 test session only; retain the raw receipts.
+  const cleanupCutoff=Date.parse('2027-01-01T12:22:00-08:00');
+  const fakeStart=Date.parse('2027-01-01T05:25:00-08:00');
+  const fakeEnd=Date.parse('2027-01-01T05:26:00-08:00');
+  function archivedTest(item){
+    return !!item&&((item.at<cleanupCutoff&&/^Aviso de prueba de NICO(?: · (?:residencial|comercial))?$/.test(item.label))||
+      (item.label==='Nueva solicitud residencial'&&item.at>=fakeStart&&item.at<fakeEnd));
+  }
+  function visible(items){return items.filter(item=>!archivedTest(item));}
+  async function rawHistory(){
     const [current,legacy]=await Promise.all([backing(historyKey),backing(legacyLatest)]);
     return merge(...current,legacy);
   }
+  async function history(){return visible(await rawHistory());}
   async function seenIds(){
     const [current,legacy]=await Promise.all([backing(seenKey),backing(legacyRead)]);
     return [...new Set([...current.flatMap(x=>Array.isArray(x)?x:[]),...legacy.map(x=>x?.id)].filter(x=>typeof x==='string'&&/^[\w:.-]{1,160}$/.test(x)))].slice(-100);
@@ -66,16 +76,16 @@
   function run(task){const operation=chain.then(task);chain=operation.catch(()=>{});return operation;}
   function save(items,relay=false){
     return run(async()=>{
-      const old=await history(), next=merge(old,items);
+      const old=await rawHistory(), next=merge(old,items), active=visible(next);
       await write(historyKey,next);
       const seen=await seenIds();
-      const unread=next.filter(item=>!seen.includes(item.id)).length;
+      const unread=active.filter(item=>!seen.includes(item.id)).length;
       await badge(unread);
       if(page)await refresh();
       else if(relay&&root.clients){
         const windows=await root.clients.matchAll({type:'window',includeUncontrolled:true});
         for(const client of windows)try{
-          if(new URL(client.url).pathname===new URL('empresa.html',base).pathname)client.postMessage({type:'elite-command:records-v2',items:next});
+          if(new URL(client.url).pathname===new URL('empresa.html',base).pathname)client.postMessage({type:'elite-command:records-v2',items:active});
         }catch(_){}
       }
     });
@@ -118,7 +128,20 @@
     readWorker();
     return run(showPanel);
   }
-  root.EliteCommandNotices={receive,refresh,open,makeItem,noticeContent,save,history};
+  // Reconcile the icon badge and dismiss only matching NICO receipts if the OS exposes them.
+  function reconcile(){
+    return run(async()=>{
+      const [items,seen]=await Promise.all([history(),seenIds()]);
+      await badge(items.filter(item=>!seen.includes(item.id)).length);
+      if(!page&&typeof root.registration?.getNotifications==='function')try{
+        const notifications=await root.registration.getNotifications();
+        for(const notification of notifications){
+          if(notification.data?.eliteCommand&&archivedTest(safeItem(notification.data.receipt)))notification.close();
+        }
+      }catch(_){}
+    });
+  }
+  root.EliteCommandNotices={receive,refresh,open,makeItem,noticeContent,save,history,reconcile};
   if(page){
     const sync=()=>{refresh().then(s=>badge(s.unread.length)).catch(()=>{});readWorker();route();};
     sync();root.addEventListener('pageshow',sync);root.addEventListener('hashchange',route);
@@ -134,7 +157,7 @@
       if(!event.source?.url)return;
       try{if(new URL(event.source.url).pathname!==new URL('empresa.html',base).pathname)return;}catch(_){return;}
       if(event.data?.type==='elite-command:request-records-v2'){
-        event.waitUntil(history().then(items=>event.source.postMessage({type:'elite-command:records-v2',items})));
+        event.waitUntil(reconcile().then(()=>history()).then(items=>event.source.postMessage({type:'elite-command:records-v2',items})));
       }else if(event.data?.type==='elite-command:mark-read-v3'&&Array.isArray(event.data.ids)){
         event.waitUntil(run(async()=>{
           const items=await history(), seen=await seenIds();

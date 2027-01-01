@@ -1,5 +1,5 @@
 /* Elite Command only. No fetch interception or access to Admin/Staff. */
-importScripts('./command-notice-state.js?v=3');
+importScripts('./command-notice-state.js?v=4');
 const notices=self.EliteCommandNotices;
 const destination=new URL('empresa.html#nico-notices',self.location.href).href;
 // Handle our own known NICO notifications before Firebase's generic foreground routing.
@@ -36,7 +36,7 @@ self.addEventListener('notificationclick',event=>{
   })());
 });
 self.addEventListener('install',event=>event.waitUntil(self.skipWaiting()));
-self.addEventListener('activate',event=>event.waitUntil(self.clients.claim()));
+self.addEventListener('activate',event=>event.waitUntil(Promise.all([self.clients.claim(),notices.reconcile()])));
 importScripts('https://www.gstatic.com/firebasejs/11.10.0/firebase-app-compat.js');
 importScripts('https://www.gstatic.com/firebasejs/11.10.0/firebase-messaging-compat.js');
 firebase.initializeApp({"apiKey":"AIzaSyDjlK7tmBumdxCgyLzPaTzMUdPjbYZvAW8","authDomain":"elite-command-notifications.firebaseapp.com","projectId":"elite-command-notifications","storageBucket":"elite-command-notifications.firebasestorage.app","messagingSenderId":"263740760267","appId":"1:263740760267:web:8bc64dfa6bb0127530bb4e"});
