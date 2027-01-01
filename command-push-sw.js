@@ -13,9 +13,9 @@ self.addEventListener('notificationclick',event=>{
 importScripts('https://www.gstatic.com/firebasejs/11.10.0/firebase-app-compat.js');
 importScripts('https://www.gstatic.com/firebasejs/11.10.0/firebase-messaging-compat.js');
 firebase.initializeApp({"apiKey":"AIzaSyDjlK7tmBumdxCgyLzPaTzMUdPjbYZvAW8","authDomain":"elite-command-notifications.firebaseapp.com","projectId":"elite-command-notifications","storageBucket":"elite-command-notifications.firebasestorage.app","messagingSenderId":"263740760267","appId":"1:263740760267:web:8bc64dfa6bb0127530bb4e"});
+importScripts('./command-notice-state.js?v=1');
 const messaging=firebase.messaging();
-messaging.onBackgroundMessage(()=>{
-  // Firebase shows each notification payload in the background automatically.
-  // Use an unread indicator, not an invented total.
-  if(self.navigator.setAppBadge) return self.navigator.setAppBadge(1).catch(()=>{});
+messaging.onBackgroundMessage(payload=>{
+  // Firebase shows the notification payload. Persist only the generic local unread state.
+  return self.EliteCommandNotices.receive(payload);
 });
