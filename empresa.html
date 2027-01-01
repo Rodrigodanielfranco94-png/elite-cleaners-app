@@ -5,7 +5,7 @@
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 77% 16%,#132741,transparent 43%),linear-gradient(155deg,#071429,#020914 75%);color:#faf7f0;font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;min-height:100vh;min-height:100dvh;--gold:#ffda86;--line:#33435c;color-scheme:dark}
 button,a,input,textarea{font:inherit;color:inherit}button,a{cursor:pointer;background:none;border:0;padding:0;text-decoration:none;-webkit-tap-highlight-color:transparent}button:active,a:active{transform:scale(.985)}button:focus-visible,a:focus-visible{outline:2px solid #ffe39a;outline-offset:4px}svg{width:1.6em;height:1.6em;flex:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.65;fill:none;vertical-align:middle}h1,h2,p{margin:0}h1,h2,.serif{font:600 1.95em Georgia,serif}small{color:#b6c6dc;font-size:.78em}b{font-weight:600}[hidden]{display:none!important}.gold{color:var(--gold)}.row{display:flex;align-items:center;gap:12px}.between{justify-content:space-between}.center{justify-content:center}
 #home{margin:auto;position:relative;isolation:isolate;max-width:510px;min-height:100dvh;overflow:hidden;padding:max(20px,env(safe-area-inset-top)) 6% max(16px,env(safe-area-inset-bottom));display:flex;flex-direction:column;justify-content:center;gap:clamp(13px,2.1dvh,23px)}
-#brand{line-height:1.04;font-size:1.18em;letter-spacing:-.4px}#brand svg{font-size:1.36em;border-right:1px solid #ffe4a1;padding-right:9px;width:2em}.bell{width:46px;height:42px;border-left:1px solid #a08654;position:relative}.bell.has-unread:after{content:'';position:absolute;right:4px;top:4px;background:#ffc24c;border-radius:50%;width:8px;height:8px}
+#brand{line-height:1.04;font-size:1.18em;letter-spacing:-.4px}#brand svg{font-size:1.36em;border-right:1px solid #ffe4a1;padding-right:9px;width:2em}.bell{width:46px;height:42px;border-left:1px solid #a08654;position:relative}.bell.has-unread:after{content:attr(data-unread);position:absolute;right:0;top:0;background:#d82e42;color:#fff;border-radius:999px;min-width:19px;height:19px;padding:0 4px;display:grid;place-items:center;font:700 12px/1 system-ui;box-sizing:border-box;pointer-events:none}
 .wave{position:absolute;z-index:-1;width:100%;left:0;top:4%;height:24%;pointer-events:none}.bottom{bottom:-7%;top:auto;transform:scale(-1,1);opacity:.7}
 #intro,#modules{display:grid;gap:clamp(10px,1.65dvh,19px)}
 .glass,.launch,.talk{border:1px solid transparent;background:linear-gradient(155deg,#10223edb,#040e20 55%,#0b1930) padding-box,linear-gradient(168deg,#8bb3df,#f8d890 28%,#5c4a30 64%,#d0ae69) border-box;box-shadow:inset 0 2px 9px #8bbfff19,0 7px 15px #0004}
@@ -310,6 +310,12 @@ function popup(title,html){
 }
 function closePanel(){if(clip)stopVoice();recognizer?.abort();$('panel').close()}
 $('panel').onclose=()=>recognizer?.abort()
+function openNicoFromPush(){
+ if(!started){commandClose();window.scrollTo(0,0)}
+ if(location.hash==='#nico-notices')history.replaceState(null,'',location.pathname+location.search+(started?'#reunion':''))
+ if($('panel').open&&$('nicoNoticeState'))return
+ openNicoNotices()
+}
 function openNicoNotices(){
  popup('Notificaciones de NICO','<p id="nicoNoticeState" role="status">Consultando avisos de este dispositivo…</p><a class="primary" href="https://accounts.google.com/AccountChooser?Email=elitecleanerscompany%40gmail.com&continue=https%3A%2F%2Fscript.google.com%2Fmacros%2Fs%2FAKfycbxBll6ZeRpIo9bq4tK_CpqZufJvF9KilmgQNDzyFaPHo2zR132jtQQRkLluUif5Vqlf%2Fexec" target="_blank" rel="noopener noreferrer">Ver solicitudes y buscador</a> <button class="pill" onclick="summary()">Resumen de hoy</button>')
  if(window.EliteCommandNotices)window.EliteCommandNotices.open()
@@ -519,4 +525,4 @@ async function ask(q){
  reduced.addEventListener('change',refresh);
  refresh();
 })();
-</script><script src="./elite-leads-embed.js?v=2"></script><script src="./command-notice-state.js?v=2"></script><script type="module" src="./command-push.mjs?v=5"></script></body></html>
+</script><script src="./elite-leads-embed.js?v=2"></script><script src="./command-notice-state.js?v=3"></script><script type="module" src="./command-push.mjs?v=5"></script></body></html>

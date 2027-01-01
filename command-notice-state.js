@@ -17,7 +17,7 @@
   function merge(...lists){
     const map=new Map();
     for(const list of lists)for(const raw of Array.isArray(list)?list:[]){const item=safeItem(raw);if(item&&!map.has(item.id))map.set(item.id,item);}
-    return [...map.values()].sort((a,b)=>b.at-a.at).slice(0,20);
+    return [...map.values()].sort((a,b)=>b.at-a.at).slice(0,100);
   }
   async function backing(k){
     let cached=null,local=null;
@@ -38,8 +38,9 @@
     const [current,legacy]=await Promise.all([backing(seenKey),backing(legacyRead)]);
     return [...new Set([...current.flatMap(x=>Array.isArray(x)?x:[]),...legacy.map(x=>x?.id)].filter(x=>typeof x==='string'&&/^[\w:.-]{1,160}$/.test(x)))].slice(-100);
   }
-  function badge(on){
-    try{const method=on?'setAppBadge':'clearAppBadge';if(typeof root.navigator[method]==='function')return Promise.resolve(on?root.navigator[method](1):root.navigator[method]()).catch(()=>{});}catch(_){}
+  function badge(count){
+    const n=Math.max(0,Math.trunc(Number(count)||0));
+    try{const method=n?'setAppBadge':'clearAppBadge';if(typeof root.navigator[method]==='function')return Promise.resolve(n?root.navigator[method](n):root.navigator[method]()).catch(()=>{});}catch(_){}
     return Promise.resolve();
   }
   function noticeContent(payload){
@@ -59,7 +60,7 @@
     const [items,seen]=await Promise.all([history(),seenIds()]);
     const unread=items.filter(item=>!seen.includes(item.id));
     const bell=document.getElementById('nicoBell');
-    if(bell){bell.classList.toggle('has-unread',unread.length>0);bell.setAttribute('aria-label',unread.length?'Notificaciones de NICO: '+unread.length+' pendientes':'Notificaciones de NICO');}
+    if(bell){bell.classList.toggle('has-unread',unread.length>0);bell.setAttribute('data-unread',String(unread.length));bell.setAttribute('aria-label',unread.length?'Notificaciones de NICO: '+unread.length+' pendientes':'Notificaciones de NICO');}
     return {items,seen,unread};
   }
   function run(task){const operation=chain.then(task);chain=operation.catch(()=>{});return operation;}
@@ -68,7 +69,7 @@
       const old=await history(), next=merge(old,items);
       await write(historyKey,next);
       const seen=await seenIds();
-      const unread=next.some(item=>!seen.includes(item.id));
+      const unread=next.filter(item=>!seen.includes(item.id)).length;
       await badge(unread);
       if(page)await refresh();
       else if(relay&&root.clients){
@@ -80,13 +81,16 @@
     });
   }
   function receive(payload){const item=makeItem(payload);return save([item],true).then(()=>item);}
-  function readWorker(){
+  function tellWorker(message){
     if(!page||!root.navigator.serviceWorker)return;
     try{
-      const target=root.navigator.serviceWorker.controller;
-      if(target){target.postMessage({type:'elite-command:request-records-v2'});return;}
-      root.navigator.serviceWorker.getRegistration(new URL('empresa.html',base).href).then(reg=>reg?.active?.postMessage({type:'elite-command:request-records-v2'})).catch(()=>{});
+      const scope=new URL('empresa.html',base).href;
+      root.navigator.serviceWorker.getRegistration(scope).then(reg=>{if(reg?.scope===scope)reg.active?.postMessage(message);}).catch(()=>{});
     }catch(_){}
+  }
+  function readWorker(){tellWorker({type:'elite-command:request-records-v2'});}
+  function route(){
+    if(page&&root.location.hash==='#nico-notices'&&typeof root.openNicoFromPush==='function')root.openNicoFromPush();
   }
   async function showPanel(){
     if(!page)return;
@@ -101,9 +105,13 @@
         const time=document.createElement('small');time.style.cssText='display:block;margin-top:5px';time.textContent=new Date(item.at).toLocaleString('es-US',{dateStyle:'short',timeStyle:'short'})+(state.unread.some(x=>x.id===item.id)?' · Leído ahora.':' · Leído.');
         row.append(name,time);detail.append(row);
       }
-      await write(seenKey,[...new Set([...state.seen,...state.items.map(item=>item.id)])].slice(-100));
+      if(state.unread.length){
+        const ids=state.items.map(item=>item.id);
+        await write(seenKey,[...new Set([...state.seen,...ids])].slice(-100));
+        tellWorker({type:'elite-command:mark-read-v3',ids});
+      }
     }else detail.textContent='No hay avisos nuevos registrados en este dispositivo. Puedes revisar las solicitudes en la bandeja privada.';
-    const after=await refresh();await badge(after.unread.length>0);
+    const after=await refresh();await badge(after.unread.length);
   }
   function open(){
     if(!page)return Promise.resolve();
@@ -112,19 +120,30 @@
   }
   root.EliteCommandNotices={receive,refresh,open,makeItem,noticeContent,save,history};
   if(page){
-    const sync=()=>{refresh().catch(()=>{});readWorker();};
-    sync();root.addEventListener('pageshow',sync);
+    const sync=()=>{refresh().then(s=>badge(s.unread.length)).catch(()=>{});readWorker();route();};
+    sync();root.addEventListener('pageshow',sync);root.addEventListener('hashchange',route);
     document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync();});
     root.navigator.serviceWorker?.addEventListener('message',event=>{
       if(event.data?.type==='elite-command:records-v2'&&Array.isArray(event.data.items)){
         save(event.data.items).then(()=>{if(document.getElementById('nicoNoticeState'))run(showPanel).catch(()=>{});}).catch(()=>{});
       }else if(event.data?.type==='elite-command:notice')sync();
+      else if(event.data?.type==='elite-command:open-notices-v3'&&typeof root.openNicoFromPush==='function')root.openNicoFromPush();
     });
   }else{
     root.addEventListener('message',event=>{
-      if(event.data?.type!=='elite-command:request-records-v2'||!event.source?.url)return;
+      if(!event.source?.url)return;
       try{if(new URL(event.source.url).pathname!==new URL('empresa.html',base).pathname)return;}catch(_){return;}
-      event.waitUntil(history().then(items=>event.source.postMessage({type:'elite-command:records-v2',items})));
+      if(event.data?.type==='elite-command:request-records-v2'){
+        event.waitUntil(history().then(items=>event.source.postMessage({type:'elite-command:records-v2',items})));
+      }else if(event.data?.type==='elite-command:mark-read-v3'&&Array.isArray(event.data.ids)){
+        event.waitUntil(run(async()=>{
+          const items=await history(), seen=await seenIds();
+          const allowed=new Set(items.map(x=>x.id));
+          const next=[...new Set([...seen,...event.data.ids.filter(id=>allowed.has(id))])].slice(-100);
+          await write(seenKey,next);
+          await badge(items.filter(x=>!next.includes(x.id)).length);
+        }));
+      }
     });
   }
 })(self);
