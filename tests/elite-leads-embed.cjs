@@ -11,12 +11,12 @@ class E {
   remove(){this.parentElement.children=this.parentElement.children.filter(x=>x!==this)}
   querySelector(s){if(s.startsWith('a[href='))return old;return null}
 }
-const section=new E('section'),row=new E('div'),old=new E('a');old.href='https://script.google.com/macros/s/AKfycbxBll6ZeRpIo9bq4tK_CpqZufJvF9KilmgQNDzyFaPHo2zR132jtQQRkLluUif5Vqlf/exec';row.append(old);section.append(row);
+const body=new E('body'),section=new E('section'),row=new E('div'),old=new E('a');old.href='https://script.google.com/macros/s/AKfycbxBll6ZeRpIo9bq4tK_CpqZufJvF9KilmgQNDzyFaPHo2zR132jtQQRkLluUif5Vqlf/exec';row.append(old);section.append(row);
 const listeners={},win={addEventListener:(k,f)=>listeners[k]=f};win.top=win;
 const location={origin:'https://rodrigodanielfranco94-png.github.io',hash:'#command'};
-const sandbox={window:win,document:{getElementById:id=>id==='website-leads'?section:id==='command'?{}:null,createElement:tag=>new E(tag)},location,URL,clearTimeout(){},setTimeout(){return 1}};
+const sandbox={window:win,document:{body,getElementById:id=>id==='website-leads'?section:id==='command'?{}:null,createElement:tag=>new E(tag)},location,URL,clearTimeout(){},setTimeout(){return 1}};
 vm.runInNewContext(fs.readFileSync(require('path').join(__dirname,'..','elite-leads-embed.js'),'utf8'),sandbox);
-const [title,copy,controls,status,host]=section.children[0].children;const [open,close,fallback]=controls.children;
+const [title,copy,controls,status,host]=section.children[0].children;const [open,close,stop,test,fallback]=controls.children;const toast=body.children[0], [toastTitle,toastText,toastActions]=toast.children;const [view,dismiss]=toastActions.children;
 assert.equal(host.children.length,0);
 assert.match(old.href,/accounts\.google\.com/);
 open.listeners.click();
@@ -36,7 +36,20 @@ listeners.message({origin:'https://x-script.googleusercontent.com',source:child,
 assert.doesNotMatch(status.textContent,/Bandeja privada abierta/);
 listeners.message({origin:'https://x-script.googleusercontent.com',source:child,data:{type:'elite-leads:ready',nonce}});
 assert.match(status.textContent,/Bandeja privada abierta/);
-close.listeners.click();assert.equal(host.children.length,0);assert.equal(open.hidden,false);
-open.listeners.click();location.hash='#home';listeners.hashchange();assert.equal(host.children.length,0);
+const inbox=(total,active=true,source=child,origin='https://x-script.googleusercontent.com',n=nonce)=>listeners.message({origin,source,data:{type:'elite-leads:inbox',nonce:n,active,total}});
+inbox(0);assert.equal(toast.hidden,true);assert.match(status.textContent,/NICO conectado/);assert.equal(test.hidden,false);
+inbox(1);assert.equal(toast.hidden,false);assert.match(toastText.textContent,/Llegó una nueva solicitud/);
+dismiss.listeners.click();assert.equal(toast.hidden,true);
+inbox(1);assert.equal(toast.hidden,true);
+inbox(99,true,outsider);inbox(99,true,child,'https://other-script.googleusercontent.com');inbox(99,true,child,'https://x-script.googleusercontent.com','b'.repeat(36));assert.equal(toast.hidden,true);
+inbox(0,false);assert.equal(test.hidden,true);assert.equal(toast.hidden,true);
+inbox(3);assert.match(toastText.textContent,/Llegaron 2 nuevas solicitudes/);
+dismiss.listeners.click();test.listeners.click();assert.match(toastTitle.textContent,/prueba/);assert.match(toastText.textContent,/PRUEBA/);dismiss.listeners.click();
+close.listeners.click();assert.equal(host.children.length,1);assert.equal(host.hidden,true);assert.equal(open.hidden,false);
+location.hash='#home';listeners.hashchange();assert.equal(host.children.length,1);
+inbox(4);assert.equal(toast.hidden,false);view.listeners.click();assert.equal(location.hash,'#command');assert.equal(host.hidden,false);assert.equal(toast.hidden,true);
+stop.listeners.click();assert.equal(host.children.length,0);assert.equal(open.hidden,false);assert.equal(test.hidden,true);assert.equal(toast.hidden,true);
+inbox(5);assert.equal(toast.hidden,true);
+open.listeners.click();listeners.pagehide();assert.equal(host.children.length,0);
 assert.match(fallback.href,/accounts\.google\.com/);
-console.log('OK: lazy load, valid handshake, spoofed origin/source/nonce rejected, fallback, close, navigation cleanup');
+console.log('OK: lazy load, verified handshake, aggregate alerts, deduplication, test button, hide/navigation, disconnect and forged message rejection');
