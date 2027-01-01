@@ -101,19 +101,28 @@ if(section&&location.origin===ORIGIN&&!section.querySelector('[data-command-push
     clearTimeout(timeout);if(waiting){clearTimeout(waiting.timer);waiting.reject(Error('Conexión cerrada.'));waiting=null;}
     if(frame)frame.remove();frame=null;sender=null;senderOrigin=null;nonce=null;ready=false;connect.hidden=false;state(false);
   }
-  async function setupWorker(){
-    if(registration?.active&&messaging)return;
-    if(!(await isSupported()))throw Error('Este navegador no permite notificaciones Web Push.');
-    const app=initializeApp(CONFIG,'elite-command-push');
-    messaging=getMessaging(app);
-    registration=await navigator.serviceWorker.register('./command-push-sw.js',{scope:'./empresa.html'});
-    // Wait for the worker on the exact command scope; do not register another scope.
-    if(!registration.active) await Promise.race([navigator.serviceWorker.ready,new Promise((_,reject)=>setTimeout(()=>reject(Error('El servicio de notificaciones no está listo.')),15000))]);
-    onMessage(messaging,payload=>{
-      if(navigator.setAppBadge)navigator.setAppBadge(1).catch(()=>{});
-      const n=payload.notification;
-      if(n?.title&&n?.body&&Notification.permission==='granted')registration.showNotification(n.title,{body:n.body,data:{eliteCommand:true},tag:'elite-command-foreground-'+Date.now()}).catch(()=>{});
-    });
+  let setupPromise=null, foregroundListening=false;
+  async function setupWorker(existing){
+    if(registration?.active&&messaging&&foregroundListening)return;
+    if(setupPromise)return setupPromise;
+    setupPromise=(async()=>{
+      if(!(await isSupported()))throw Error('Este navegador no permite notificaciones Web Push.');
+      if(!messaging) messaging=getMessaging(initializeApp(CONFIG,'elite-command-push'));
+      registration=existing||await navigator.serviceWorker.register('./command-push-sw.js',{scope:'./empresa.html'});
+      // Wait for the worker on the exact command scope; do not register another scope.
+      if(!registration.active) await Promise.race([navigator.serviceWorker.ready,new Promise((_,reject)=>setTimeout(()=>reject(Error('El servicio de notificaciones no está listo.')),15000))]);
+      if(!registration.active)throw Error('El servicio de notificaciones aún no está activo.');
+      if(!foregroundListening){
+        onMessage(messaging,payload=>{
+          if(window.EliteCommandNotices)window.EliteCommandNotices.receive(payload);
+          else if(navigator.setAppBadge)navigator.setAppBadge(1).catch(()=>{});
+          const n=payload.notification;
+          if(n?.title&&n?.body&&Notification.permission==='granted')registration.showNotification(n.title,{body:n.body,data:{eliteCommand:true},tag:'elite-command-foreground-'+Date.now()}).catch(()=>{});
+        });
+        foregroundListening=true;
+      }
+    })();
+    try{await setupPromise;}finally{setupPromise=null;}
   }
   connect.addEventListener('click',async()=>{
     if(busy)return;
@@ -160,6 +169,21 @@ if(section&&location.origin===ORIGIN&&!section.querySelector('[data-command-push
     catch(e){message(e.message||'No se pudo desvincular.');}
     finally{busy=false;remove.disabled=false;}
   });
-  // No notification permission prompt or device registration occurs automatically.
-  if(navigator.clearAppBadge)navigator.clearAppBadge().catch(()=>{});
+  // Observe an existing subscription only; never prompt, create, or re-register a device on load.
+  async function resumeExisting(){
+    if(!('Notification'in window)||!('serviceWorker'in navigator)||Notification.permission!=='granted')return;
+    if(iOS&&!installed)return;
+    try{
+      const scope=new URL('./empresa.html',location.href).href;
+      const reg=await navigator.serviceWorker.getRegistration(scope);
+      if(!reg||reg.scope!==scope||!reg.active||!await reg.pushManager.getSubscription())return;
+      await setupWorker(reg);
+      if(iOS&&!busy&&!pairCode){
+        connect.textContent='Volver a vincular';
+        message('Permiso concedido y suscripción local activa. Consulta el registro privado en Administrar dispositivos / pruebas. No necesitas volver a vincular si ya recibes avisos.');
+      }
+      reg.update().catch(()=>{});
+    }catch(_){/* Keep the manual connection available. */}
+  }
+  resumeExisting();
 }
