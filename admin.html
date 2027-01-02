@@ -7831,8 +7831,24 @@ function eliteReceiptArchive(container) {
   for (const [button,input] of [["camera","capture"],["gallery","library"],["import","electronic"],["amazon","order"]]) {
     const picker=get("[data-"+input+"]");
     get("[data-"+button+"]").onclick=()=>picker.click();
-    picker.onchange=async()=>{
-      let file=picker.files[0];
+    if(button==="camera"){
+      const smart=document.createElement("button");
+      smart.type="button";smart.textContent="Elite Smart Scan";
+      get("[data-"+button+"]").parentElement.after(smart);
+      smart.onclick=async()=>{
+        if(saving||smart.disabled)return;
+        smart.disabled=true;
+        try{
+          if(!window.eliteOpenSmartCamera){message.textContent="Usá Tomar foto.";return;}
+          const photo=await window.eliteOpenSmartCamera();
+          if(photo&&root.isConnected&&!saving)await acceptPhoto(photo);
+          else if(root.isConnected)message.textContent="Podés usar Tomar foto si la cámara inteligente no está disponible.";
+        }catch(e){message.textContent="Usá Tomar foto para continuar.";}
+        finally{smart.disabled=false;}
+      };
+    }
+    picker.onchange=()=>acceptPhoto(picker.files[0]);
+    async function acceptPhoto(file){
       if(!file || saving) return;
       picker.value="";
       const original=file,digital=button==="import"||button==="amazon";
@@ -18261,6 +18277,9 @@ function nicoClockWatch(staff){
 }
 nicoClockWatch(false);
 </script>
+<script src="assets/elite-smart-scan.js"></script>
+<script src="assets/elite-receipt-frame.js"></script>
+<script src="assets/elite-smart-camera.js"></script>
 </body>
 </html>
 
