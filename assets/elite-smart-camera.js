@@ -11,7 +11,15 @@ root.eliteOpenSmartCamera=async function(){
  const status=document.createElement("div");status.setAttribute("role","status");status.textContent="Colocá el recibo completo sobre una superficie oscura.";
  const capture=document.createElement("button"),cancel=document.createElement("button");capture.textContent="Tomar foto manualmente";cancel.textContent="Cancelar";capture.disabled=true;
  const auto=document.createElement("input");auto.type="checkbox";auto.checked=true;const label=document.createElement("label");label.append(auto," Captura automática");
- panel.append(video,status,label,capture,cancel);document.body.append(panel);
+ const stage=document.createElement("div");stage.style.cssText="position:relative;width:100%;height:60vh;max-width:720px";
+ const outline=document.createElement("div");outline.style.cssText="position:absolute;pointer-events:none;border:3px solid #fbbf24;border-radius:8px;box-sizing:border-box;left:15%;top:8%;width:70%;height:84%";
+ stage.append(video,outline);panel.append(stage,status,label,capture,cancel);
+ function showFrame(f,ready){
+ const vw=video.videoWidth,vh=video.videoHeight;if(!vw||!vh)return;
+ const sw=stage.clientWidth,sh=stage.clientHeight,scale=Math.min(sw/vw,sh/vh),w=vw*scale,h=vh*scale;
+ const b=f||{x:.15,y:.08,width:.7,height:.84};
+ Object.assign(outline.style,{left:((sw-w)/2+b.x*w)+"px",top:((sh-h)/2+b.y*h)+"px",width:b.width*w+"px",height:b.height*h+"px",borderColor:ready&&f?"#22c55e":"#fbbf24"});
+ }document.body.append(panel);
  let timer,done=false,busy=false,last=null,count=0;
  const sample=document.createElement("canvas"),ctx=sample.getContext("2d",{willReadFrequently:true});
  function finish(file){if(done)return;done=true;clearInterval(timer);stream.getTracks().forEach(t=>t.stop());panel.remove();window.removeEventListener("pagehide",close);resolve(file);}
@@ -19,7 +27,7 @@ root.eliteOpenSmartCamera=async function(){
  window.addEventListener("pagehide",close);cancel.onclick=close;
  function snap(){if(done||busy||!video.videoWidth)return;busy=true;try{const c=document.createElement("canvas");c.width=video.videoWidth;c.height=video.videoHeight;c.getContext("2d").drawImage(video,0,0);c.toBlob(b=>{if(!b){busy=false;status.textContent="No se pudo capturar. Intentá otra vez.";return;}finish(new File([b],"recibo-"+Date.now()+".jpg",{type:"image/jpeg"}));},"image/jpeg",.94);}catch(e){busy=false;status.textContent="No se pudo capturar.";}}
  capture.onclick=snap;video.srcObject=stream;
- video.play().then(()=>{if(done)return;timer=setInterval(()=>{if(done||busy||!video.videoWidth)return;capture.disabled=false;try{sample.width=160;sample.height=Math.max(16,Math.round(160*video.videoHeight/video.videoWidth));ctx.drawImage(video,0,0,sample.width,sample.height);const d=ctx.getImageData(0,0,sample.width,sample.height).data;const q=root.EliteSmartScan.analyze(d,sample.width,sample.height),f=root.EliteReceiptFrame.locate(d,sample.width,sample.height);count=q.ready&&f?(root.EliteReceiptFrame.stable(last,f)?count+1:1):0;last=f;status.textContent=q.issue==="lighting"?"Buscá más luz":q.issue==="overexposed"?"Evitá el reflejo":q.issue==="blur"?"Mantené el teléfono firme":!f?"Encuadrá el recibo completo":"Mantené el recibo estable";if(auto.checked&&count>=5)snap();}catch(e){status.textContent="Usá la captura manual.";clearInterval(timer);}},250);}).catch(close);
+ video.play().then(()=>{if(done)return;timer=setInterval(()=>{if(done||busy||!video.videoWidth)return;capture.disabled=false;try{sample.width=160;sample.height=Math.max(16,Math.round(160*video.videoHeight/video.videoWidth));ctx.drawImage(video,0,0,sample.width,sample.height);const d=ctx.getImageData(0,0,sample.width,sample.height).data;const q=root.EliteSmartScan.analyze(d,sample.width,sample.height),f=root.EliteReceiptFrame.locate(d,sample.width,sample.height);count=q.ready&&f?(root.EliteReceiptFrame.stable(last,f)?count+1:1):0;last=f;showFrame(f,q.ready);status.textContent=q.issue==="lighting"?"Buscá más luz":q.issue==="overexposed"?"Evitá el reflejo":q.issue==="blur"?"Mantené el teléfono firme":!f?"Encuadrá el recibo completo":"Mantené el recibo estable";if(auto.checked&&count>=5)snap();}catch(e){status.textContent="Usá la captura manual.";clearInterval(timer);}},250);}).catch(close);
  });
 };
 })(window);
