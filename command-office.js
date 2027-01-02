@@ -3,7 +3,7 @@
   'use strict';
   const ROOT = 'https://wfwojwnbtcpeaumudyjl.supabase.co';
   const API_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Indmd29qd25idGNwZWF1bXVkeWpsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk0ODIwMzIsImV4cCI6MjA5NTA1ODAzMn0.ln6meZvxfSZwtTSnF8PhI7B9tB0hCb6xPfg1_q6jgFE';
-  const HTML_SHA = Object.freeze({'office.html':'9981561eaed7287b3d7c21539feabe9f115a6446d7aa36aa9ab469c53566b64d','office-v2.html':'6072e5c7a955017d98d43112b0712f8d6ab1558e7fd8f7ec99e126bc7c1d805e','office-v3.html':'75c80b554bdc4a875b87217ab36280cd4c3a6a7b8d61fd38af4f23ec5b19ee51'});
+  const HTML_SHA = Object.freeze({'office.html':'9981561eaed7287b3d7c21539feabe9f115a6446d7aa36aa9ab469c53566b64d','office-v2.html':'6072e5c7a955017d98d43112b0712f8d6ab1558e7fd8f7ec99e126bc7c1d805e','office-v3.html':'75c80b554bdc4a875b87217ab36280cd4c3a6a7b8d61fd38af4f23ec5b19ee51','office-v4.html':'6b4f605e593eac728491c15db7b537202817aa06af5e2814c7c02bcfb3a8ade0'});
   const htmlPath=path=>Object.prototype.hasOwnProperty.call(HTML_SHA,path);
   const PROTOCOL = 'elite-private-office/v1';
   const AUTHORIZED = new Set([
@@ -69,7 +69,32 @@
     promise.catch(()=>{if(session.cache.get(path)===promise)session.cache.delete(path)});
     return promise;
   }
-  async function open(preferred='office-v3.html'){
+  // Fixed read-only projection of the private office registry; no Firebase access.
+  const taskAgents=new Set(['nico','kenji','gabriel','sofia','lucas','valentina','emma','isabella','mateo','leonardo','lucia','victoria','sebastian','camila','natalia','andres','daniela']);
+  const taskStates=new Set(['pendiente','bloqueada','seguimiento','verificada']);
+  const taskFields=['task_key','agent_id','title','state','source','evidence','next_step','observed_at'];
+  function isTaskRow(r){return r&&typeof r.task_key==='string'&&/^[a-z0-9-]{1,40}$/.test(r.task_key)&&taskAgents.has(r.agent_id)&&taskStates.has(r.state)&&['title','source','evidence','next_step'].every(k=>typeof r[k]==='string'&&r[k].length>=1&&r[k].length<=700)&&typeof r.observed_at==='string'&&r.observed_at.length<=60&&Number.isFinite(Date.parse(r.observed_at))}
+  async function readTasks(session,frame){
+    const send=(packet)=>{if(active===session&&iframe===frame)frame.contentWindow.postMessage({protocol:PROTOCOL,channel:session.channel,type:'tasks',...packet},'*')};
+    if(session.taskPending)return;
+    if(Date.now()-(session.taskLastRead||0)<60000){send(session.taskPacket||{status:'error'});return}
+    session.taskPending=true;session.taskLastRead=Date.now();
+    let packet={status:'error'};
+    try{
+      const result=await auth.getSession();const s=result.data?.session;
+      if(result.error||!s?.access_token||s.user?.id!==session.uid||active!==session)throw Error('Sesión expirada');
+      const url=new URL(ROOT+'/rest/v1/elite_office_tasks');
+      url.searchParams.set('select',taskFields.join(','));
+      url.searchParams.set('order','agent_id.asc,task_key.asc');url.searchParams.set('limit','41');
+      const res=await fetch(url,{method:'GET',headers:{apikey:API_KEY,Authorization:'Bearer '+s.access_token,Accept:'application/json'},cache:'no-store',signal:session.abort.signal});
+      if(!res.ok)throw Error('Acceso denegado');
+      const rows=await res.json();
+      if(!Array.isArray(rows)||!rows.length||rows.length>40||!rows.every(isTaskRow)||new Set(rows.map(r=>r.task_key)).size!==rows.length)throw Error('Registro inválido');
+      packet={status:'verified',rows:rows.map(r=>Object.fromEntries(taskFields.map(k=>[k,r[k]])))};
+    }catch{}
+    session.taskPending=false;session.taskPacket=packet;send(packet);
+  }
+  async function open(preferred='office-v4.html'){
     makeView();close();const attempt=++generation;previousFocus=document.activeElement;
     savedOverflow=document.body.style.overflow;document.body.style.overflow='hidden';
     inertBefore=Array.from(document.querySelectorAll('main'),el=>[el,el.inert]);for(const [el] of inertBefore)el.inert=true;
@@ -87,7 +112,7 @@
       if(attempt!==generation)return;
       const session={uid:data.user.id,channel:crypto.randomUUID(),abort:new AbortController(),cache:new Map()};
       active=session;status.textContent='Cargando la oficina privada…';
-      const versions=['office-v3.html','office-v2.html','office.html'];let index=versions.indexOf(preferred);if(index<0)throw Error('Versión inválida');let file;while(index<versions.length&&active===session){try{file=await readFile(versions[index],session);break}catch(error){if(index===versions.length-1||active!==session)throw error;index++}}if(!file)return;
+      const versions=['office-v4.html','office-v3.html','office-v2.html','office.html'];let index=versions.indexOf(preferred);if(index<0)throw Error('Versión inválida');let file;while(index<versions.length&&active===session){try{file=await readFile(versions[index],session);break}catch(error){if(index===versions.length-1||active!==session)throw error;index++}}if(!file)return;
       if(attempt!==generation||active!==session)return;
       const html=new TextDecoder().decode(file.bytes);
       if(!html.includes('__OFFICE_CHANNEL__')||!html.includes('__OFFICE_PARENT__'))throw Error('Versión inválida');
@@ -101,6 +126,7 @@
     const session=active,frame=iframe,d=e.data;
     if(!session||!frame||e.source!==frame.contentWindow||e.origin!=='null'||d?.protocol!==PROTOCOL||d?.channel!==session.channel)return;
     if(d.type==='ready'){status.hidden=true;frame.hidden=false;return}
+    if(d.type==='get-tasks'){await readTasks(session,frame);return}
     if(d.type!=='get-media'||typeof d.path!=='string'||htmlPath(d.path)||!allowed(d.path))return;
     let url=null;try{const f=await readFile(d.path,session);url='data:'+f.mime+';base64,'+f.body}catch{}
     if(active===session&&iframe===frame)frame.contentWindow.postMessage({protocol:PROTOCOL,channel:session.channel,type:'media',path:d.path,url},'*');
