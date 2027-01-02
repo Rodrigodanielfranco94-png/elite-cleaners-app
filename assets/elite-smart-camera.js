@@ -23,9 +23,26 @@ root.eliteOpenSmartCamera=async function(){
  let timer,done=false,busy=false,last=null,count=0;
  const sample=document.createElement("canvas"),ctx=sample.getContext("2d",{willReadFrequently:true});
  function finish(file){if(done)return;done=true;clearInterval(timer);stream.getTracks().forEach(t=>t.stop());panel.remove();window.removeEventListener("pagehide",close);resolve(file);}
- function close(){finish(null);}
+ let reviewURL=null;
+ function close(){if(reviewURL)URL.revokeObjectURL(reviewURL);finish(null);}
+ async function review(original,frame){
+ clearInterval(timer);stream.getTracks().forEach(t=>t.stop());
+ let cropped=original;
+ try{if(frame&&root.EliteReceiptCrop)cropped=await root.EliteReceiptCrop.crop(original,frame);}catch(e){}
+ if(done)return;
+ const img=document.createElement("img");img.style.cssText="max-width:100%;max-height:65vh;object-fit:contain";
+ const full=document.createElement("button"),use=document.createElement("button"),toggle=document.createElement("button");
+ full.textContent="Usar foto completa";use.textContent="Usar recorte";toggle.textContent="Comparar original y recorte";
+ let shown=cropped;
+ function preview(){if(reviewURL)URL.revokeObjectURL(reviewURL);reviewURL=URL.createObjectURL(shown);img.src=reviewURL;}
+ function choose(file){if(reviewURL)URL.revokeObjectURL(reviewURL);finish(file);}
+ full.onclick=()=>choose(original);use.onclick=()=>choose(cropped);toggle.onclick=()=>{shown=shown===original?cropped:original;preview();};
+ use.hidden=toggle.hidden=cropped===original;
+ status.textContent="Verificá que se vean todos los productos y el total.";
+ panel.replaceChildren(img,status,full,use,toggle,cancel);preview();
+ }
  window.addEventListener("pagehide",close);cancel.onclick=close;
- function snap(){if(done||busy||!video.videoWidth)return;busy=true;try{const c=document.createElement("canvas");c.width=video.videoWidth;c.height=video.videoHeight;c.getContext("2d").drawImage(video,0,0);c.toBlob(b=>{if(!b){busy=false;status.textContent="No se pudo capturar. Intentá otra vez.";return;}finish(new File([b],"recibo-"+Date.now()+".jpg",{type:"image/jpeg"}));},"image/jpeg",.94);}catch(e){busy=false;status.textContent="No se pudo capturar.";}}
+ function snap(){if(done||busy||!video.videoWidth)return;busy=true;const frame=count>=5?last:null;try{const c=document.createElement("canvas");c.width=video.videoWidth;c.height=video.videoHeight;c.getContext("2d").drawImage(video,0,0);c.toBlob(b=>{if(!b){busy=false;status.textContent="No se pudo capturar. Intentá otra vez.";return;}review(new File([b],"recibo-"+Date.now()+".jpg",{type:"image/jpeg"}),frame);},"image/jpeg",.94);}catch(e){busy=false;status.textContent="No se pudo capturar.";}}
  capture.onclick=snap;video.srcObject=stream;
  video.play().then(()=>{if(done)return;timer=setInterval(()=>{if(done||busy||!video.videoWidth)return;capture.disabled=false;try{sample.width=160;sample.height=Math.max(16,Math.round(160*video.videoHeight/video.videoWidth));ctx.drawImage(video,0,0,sample.width,sample.height);const d=ctx.getImageData(0,0,sample.width,sample.height).data;const q=root.EliteSmartScan.analyze(d,sample.width,sample.height),f=root.EliteReceiptFrame.locate(d,sample.width,sample.height);count=q.ready&&f?(root.EliteReceiptFrame.stable(last,f)?count+1:1):0;last=f;showFrame(f,q.ready);status.textContent=q.issue==="lighting"?"Buscá más luz":q.issue==="overexposed"?"Evitá el reflejo":q.issue==="blur"?"Mantené el teléfono firme":!f?"Encuadrá el recibo completo":"Mantené el recibo estable";if(auto.checked&&count>=5)snap();}catch(e){status.textContent="Usá la captura manual.";clearInterval(timer);}},250);}).catch(close);
  });
