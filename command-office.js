@@ -3,7 +3,8 @@
   'use strict';
   const ROOT = 'https://wfwojwnbtcpeaumudyjl.supabase.co';
   const API_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Indmd29qd25idGNwZWF1bXVkeWpsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk0ODIwMzIsImV4cCI6MjA5NTA1ODAzMn0.ln6meZvxfSZwtTSnF8PhI7B9tB0hCb6xPfg1_q6jgFE';
-  const HTML_SHA = '9981561eaed7287b3d7c21539feabe9f115a6446d7aa36aa9ab469c53566b64d';
+  const HTML_SHA = Object.freeze({'office.html':'9981561eaed7287b3d7c21539feabe9f115a6446d7aa36aa9ab469c53566b64d','office-v2.html':'6072e5c7a955017d98d43112b0712f8d6ab1558e7fd8f7ec99e126bc7c1d805e'});
+  const htmlPath=path=>Object.prototype.hasOwnProperty.call(HTML_SHA,path);
   const PROTOCOL = 'elite-private-office/v1';
   const AUTHORIZED = new Set([
     'bc75629e1350c1918f6640564c539fb89489b4510eb982ae8c6d9da1646f9619',
@@ -11,7 +12,7 @@
   ]);
   const digest = async bytes => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)), b=>b.toString(16).padStart(2,'0')).join('');
   const enc = new TextEncoder();
-  const allowed = path => path === 'office.html' || /^(portraits|voices)\/[a-z0-9-]+\.(webp|jpg|jpeg|mp3)$/.test(path);
+  const allowed = path => htmlPath(path) || /^(portraits|voices)\/[a-z0-9-]+\.(webp|jpg|jpeg|mp3)$/.test(path);
   let view, iframe, status, generation=0, active=null, savedOverflow='';
   let previousFocus, inertBefore=[];
   function makeView(){
@@ -58,17 +59,17 @@
       if(!res.ok)throw Error('No se pudo acceder al archivo privado');
       const rows=await res.json();
       const row=Array.isArray(rows)&&rows.length===1?rows[0]:null;
-      const mime=path==='office.html'?'text/html':path.endsWith('.mp3')?'audio/mpeg':path.endsWith('.webp')?'image/webp':'image/jpeg';
+      const mime=htmlPath(path)?'text/html':path.endsWith('.mp3')?'audio/mpeg':path.endsWith('.webp')?'image/webp':'image/jpeg';
       if(!row||row.mime!==mime||typeof row.body!=='string'||row.body.length>1100000||!/^[A-Za-z0-9+/=]+$/.test(row.body)||!/^[0-9a-f]{64}$/.test(row.sha256))throw Error('Archivo privado no disponible');
       const bytes=Uint8Array.from(atob(row.body),c=>c.charCodeAt(0));
-      if(await digest(bytes)!==row.sha256||(path==='office.html'&&row.sha256!==HTML_SHA))throw Error('No se pudo verificar el archivo');
+      if(await digest(bytes)!==row.sha256||(htmlPath(path)&&row.sha256!==HTML_SHA[path]))throw Error('No se pudo verificar el archivo');
       return {mime,body:row.body,bytes};
     })();
     session.cache.set(path,promise);
     promise.catch(()=>{if(session.cache.get(path)===promise)session.cache.delete(path)});
     return promise;
   }
-  async function open(){
+  async function open(preferred='office-v2.html'){
     makeView();close();const attempt=++generation;previousFocus=document.activeElement;
     savedOverflow=document.body.style.overflow;document.body.style.overflow='hidden';
     inertBefore=Array.from(document.querySelectorAll('main'),el=>[el,el.inert]);for(const [el] of inertBefore)el.inert=true;
@@ -86,25 +87,25 @@
       if(attempt!==generation)return;
       const session={uid:data.user.id,channel:crypto.randomUUID(),abort:new AbortController(),cache:new Map()};
       active=session;status.textContent='Cargando la oficina privada…';
-      const file=await readFile('office.html',session);
+      const file=await readFile(preferred,session).catch(error=>{if(preferred==='office-v2.html'&&active===session)return readFile('office.html',session);throw error});
       if(attempt!==generation||active!==session)return;
       const html=new TextDecoder().decode(file.bytes);
       if(!html.includes('__OFFICE_CHANNEL__')||!html.includes('__OFFICE_PARENT__'))throw Error('Versión inválida');
       iframe=document.createElement('iframe');iframe.id='eliteOfficeFrame';iframe.title='Sede digital de Elite Command';iframe.setAttribute('sandbox','allow-scripts');iframe.setAttribute('referrerpolicy','no-referrer');iframe.hidden=true;
       view.append(iframe);
       iframe.srcdoc=html.replace('__OFFICE_CHANNEL__',session.channel).replace('__OFFICE_PARENT__',location.origin);
-      setTimeout(()=>{if(active===session&&iframe?.hidden){status.hidden=false;status.textContent='La oficina tardó demasiado en abrir. Vuelve a Inicio e inténtalo otra vez.'}},20000);
+      setTimeout(()=>{if(active===session&&iframe?.hidden){status.hidden=false;status.textContent='La oficina tardó demasiado en abrir. Vuelve a Inicio e inténtalo otra vez.';if(preferred==='office-v2.html'){const b=document.createElement('button');b.type='button';b.className='pill';b.textContent='Abrir versión anterior';b.addEventListener('click',()=>open('office.html'));status.append(document.createElement('br'),b)}}},20000);
     }catch(e){if(attempt===generation){status.hidden=false;status.textContent='No se pudo abrir la oficina privada. Revisa la conexión y vuelve a intentarlo desde Inicio.'}}
   }
   window.addEventListener('message',async e=>{
     const session=active,frame=iframe,d=e.data;
     if(!session||!frame||e.source!==frame.contentWindow||e.origin!=='null'||d?.protocol!==PROTOCOL||d?.channel!==session.channel)return;
     if(d.type==='ready'){status.hidden=true;frame.hidden=false;return}
-    if(d.type!=='get-media'||typeof d.path!=='string'||d.path==='office.html'||!allowed(d.path))return;
+    if(d.type!=='get-media'||typeof d.path!=='string'||htmlPath(d.path)||!allowed(d.path))return;
     let url=null;try{const f=await readFile(d.path,session);url='data:'+f.mime+';base64,'+f.body}catch{}
     if(active===session&&iframe===frame)frame.contentWindow.postMessage({protocol:PROTOCOL,channel:session.channel,type:'media',path:d.path,url},'*');
   });
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&view&&!view.hidden)close()});
   document.addEventListener('visibilitychange',()=>{if(document.hidden)close()});
-  window.EliteVirtualOffice=Object.freeze({open,close});
+  window.EliteVirtualOffice=Object.freeze({open:()=>open(),close});
 })();
